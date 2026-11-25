@@ -1,5 +1,5 @@
 # ============================================
-# welcomekenya.co.ke / bnb.co.ke robots.txt
+# bnb.co.ke robots.txt
 # ============================================
 
 User-agent: *
@@ -18,6 +18,14 @@ Allow: /property-type/
 Allow: /listing/
 Allow: /static/
 Allow: /media/
+
+# ---------- Blog ----------
+Allow: /blog/
+Allow: /blog/detail/
+Allow: /blog/category/
+Disallow: /blog/search
+Disallow: /blog/preview/
+Disallow: /blog/draft/
 
 # ---------- Backend & auth (mounted at /auth/) ----------
 Disallow: /auth/

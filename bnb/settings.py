@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     'whitenoise.runserver_nostatic',
     'django.contrib.staticfiles',
     'listings',
+    'blog',
     'auth.apps.AuthConfig',  # Use AppConfig class directly
     'django.contrib.sitemaps',
 ]

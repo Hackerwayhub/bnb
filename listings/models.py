@@ -19,7 +19,7 @@ class Listing(models.Model):
     ]
 
     LOCATIONS = [
-        ('safaritravelexperiences', 'safari'),
+
         ('kilimani', 'Kilimani'),
         ('westlands', 'Westlands'),
 
@@ -112,19 +112,15 @@ class Listing(models.Model):
         ('kabete', 'Kabete'),
         ('kangemi', 'Kangemi'),
         ('karen', 'Karen'),
-        ('kawangware', 'Kawangware'),
         ('milimani', 'Milimani'),
         ('muthaiga', 'Muthaiga'),
-        ('mwiki', 'Mwiki'),
         ('nairobi_west', 'Nairobi West'),
         ('ongata_rongai', 'Ongata Rongai'),
-        ('ruai', 'Ruai'),
         ('ruaka', 'Ruaka'),
         ('ruaraka', 'Ruaraka'),
         ('runda', 'Runda'),
         ('saika', 'Saika'),
         ('syokimau', 'Syokimau'),
-        ('thogoto', 'Thogoto'),
         ('upper_hill', 'Upper Hill'),
         ('nyali', 'Nyali'),
         ('mtwapa', 'Mtwapa'),
@@ -137,17 +133,7 @@ class Listing(models.Model):
         ('nanyuki', 'Nanyuki'),
         ('nyeri_town', 'Nyeri Town'),
         ('embu_town', 'Embu Town'),
-        ('narok_town', 'Narok Town'),
-        ('kisii_town', 'Kisii Town'),
-        ('voi', 'Voi'),
-        ('isiolo_town', 'Isiolo Town'),
-        ('bomet', 'Bomet'),
-        ('kakamega_town', 'Kakamega Town'),
         ('limuru', 'Limuru'),
-
-
-        ('dubai', 'Dubai'),
-        ('usa', 'usa'),
         ('Kenya', 'Kenya'),
     ]
 

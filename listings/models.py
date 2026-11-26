@@ -461,8 +461,9 @@ class Listing(models.Model):
 
     def call_link(self):
         return f"tel:{self.host_phone}"
+
     def admin_whatsapp_link(self):
-        """WhatsApp link with admin number, booking message, and hidden host contact code"""
+        """WhatsApp link with admin number, booking message, and hidden masked host code"""
         message = f"Hello! I'd like to inquire about this property:\n"
         message += f"Property: {self.title}\n"
         message += f"Location: {self.get_location_display()} - {self.specific_location}\n"
@@ -478,29 +479,41 @@ class Listing(models.Model):
         message += f"Property Type: {self.get_property_type_display()}\n"
 
         # Add the listing URL
-        domain = "bnb.co.ke"  # Replace with your domain or use settings.SITE_URL
+        domain = "bnb.co.ke"
         listing_url = f"https://{domain}/listing/{self.slug}/"
         message += f"\nView Property: {listing_url}\n"
 
         # ============================================================
-        # HIDDEN HOST CONTACT CODE
+        # MASKED HOST CONTACT CODE (Ticket Reference Style)
         # ============================================================
-        # Format the host number to start with 07 instead of +254
-        host_num = str(self.host_phone).replace('+', '')
-        if host_num.startswith('254'):
-            host_num = '0' + host_num[3:]
-        elif not host_num.startswith('0'):
-            host_num = '0' + host_num
+        import uuid
 
-        # Append the hidden code block
-        message += f"\n\n###code {host_num}"
+        # 1. Clean the host number
+        host_num = str(self.host_phone).replace('+', '').replace(' ', '')
+        if host_num.startswith('254'):
+            host_num = host_num[3:]
+        elif host_num.startswith('0'):
+            host_num = host_num[1:]
+
+        # 2. Format the number into groups (e.g., 712345678 -> 712-345-678)
+        if len(host_num) >= 9:
+            formatted_num = f"{host_num[:3]}-{host_num[3:6]}-{host_num[6:]}"
+        else:
+            formatted_num = host_num
+
+        # 3. Generate a consistent 4-character hex code based on the listing ID
+        # (uuid5 uses the namespace and ID to always generate the same hash)
+        hex_suffix = uuid.uuid5(uuid.NAMESPACE_DNS, str(self.id)).hex[:4].upper()
+
+        # 4. Append the masked reference block
+        message += f"\n\nRef ID: BNB-{formatted_num}-{hex_suffix}"
 
         # URL Encode the message
         import urllib.parse
         encoded_message = urllib.parse.quote(message)
 
         return f"https://wa.me/{self.admin_contact.replace('+', '')}?text={encoded_message}"
-
+    
     def admin_call_link(self):
         """Direct call link to admin number"""
         return f"tel:{self.admin_contact}"

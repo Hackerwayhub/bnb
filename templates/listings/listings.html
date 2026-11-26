@@ -722,6 +722,31 @@ body.is-scrolled .filters-container {
     line-height: 1.5;
   }
 }
+
+    /* Per-card image placeholder — mirrors listing detail pattern */
+.listing-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 280px;                 /* match your skeleton-card-img height */
+  background-color: #e2e8f0;     /* grey box shown while loading */
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+.listing-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.listing-img.loaded { opacity: 1; }
+
+/* If you use object-fit on the existing rule, keep it — just add the
+   opacity/transition + wrapper height. */
    </style>
 <div class="filter-shell" id="filterShell">
 
@@ -1298,65 +1323,72 @@ body.is-scrolled .filters-container {
                 <div class="listing-card">
 
                   <!-- Image Gallery for Grid Items -->
-                  <div class="image-gallery" id="grid-gallery-{{ listing.id }}">
-                    {% if listing.main_image %}
-                      {% with listing.all_images as images %}
-                        {% if images|length > 0 %}
+<div class="image-gallery" id="grid-gallery-{{ listing.id }}">
+  {% if listing.main_image %}
+    {% with listing.all_images as images %}
+      {% if images|length > 0 %}
 
-                          <!-- Main Image Display -->
-                          <img src="{{ images.0.url }}"
-                               alt="{{ listing.title }} - Image 1"
-                               class="listing-img clickable-image"
-                               loading="lazy"
-                               style="width: 100%; height: 100%; object-fit: cover; object-position: center;"
-                               data-gallery-id="grid-{{ listing.id }}"
-                               data-image-index="0"
-                               data-listing-id="{{ listing.id }}"
-                               data-listing-title="{{ listing.title }}"
-                               data-listing-location="{{ listing.get_location_display }}"
-                               data-listing-phone="{{ listing.host_phone }}"
-                               data-listing-price="{{ listing.price_per_night }}"
-                               data-listing-type="{{ listing.property_type }}"
-                               data-listing-image="{{ images.0.url }}"
-                               data-listing-guests="{{ listing.guests }}"
-                               data-listing-bedrooms="{{ listing.bedrooms }}"
-                               data-listing-bathrooms="{{ listing.bathrooms }}"
-                               data-listing-description="{{ listing.description|default:'No description available'|escapejs }}"
-                               data-all-images='{% for img in images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}'>
+        <!-- Grey wrapper holds space + hides broken images -->
+        <div class="listing-img-wrapper">
 
-                          <!-- Navigation Arrows -->
-                          {% if images|length > 1 %}
+          <!-- Main Image Display -->
+          <img src="{{ images.0.url }}"
+               alt="{{ listing.title }} - Image 1"
+               class="listing-img clickable-image"
+               loading="lazy"
+               onload="this.classList.add('loaded');"
+               onerror="this.style.display='none';"
+               data-gallery-id="grid-{{ listing.id }}"
+               data-image-index="0"
+               data-listing-id="{{ listing.id }}"
+               data-listing-title="{{ listing.title }}"
+               data-listing-location="{{ listing.get_location_display }}"
+               data-listing-phone="{{ listing.host_phone }}"
+               data-listing-price="{{ listing.price_per_night }}"
+               data-listing-type="{{ listing.property_type }}"
+               data-listing-image="{{ images.0.url }}"
+               data-listing-guests="{{ listing.guests }}"
+               data-listing-bedrooms="{{ listing.bedrooms }}"
+               data-listing-bathrooms="{{ listing.bathrooms }}"
+               data-listing-description="{{ listing.description|default:'No description available'|escapejs }}"
+               data-all-images='{% for img in images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}'>
 
-                           <!-- Thumbnails -->
-<div class="gallery-thumbnails">
-  {% for img in images %}
-    <div class="gallery-thumbnail {% if forloop.first %}active{% endif %}"
-         onclick="goToImage('grid-{{ listing.id }}', {{ forloop.counter0 }}, event)"
-         role="button"
-         aria-label="Go to image {{ forloop.counter }} of {{ images|length }}">
+          <!-- Thumbnails (dots) -->
+          {% if images|length > 1 %}
+            <div class="gallery-thumbnails">
+              {% for img in images %}
+                <div class="gallery-thumbnail {% if forloop.first %}active{% endif %}"
+                     onclick="goToImage('grid-{{ listing.id }}', {{ forloop.counter0 }}, event)"
+                     role="button"
+                     aria-label="Go to image {{ forloop.counter }} of {{ images|length }}">
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+
+        </div>
+
+      {% endif %}
+    {% endwith %}
+  {% else %}
+    <!-- No image fallback — keep the same wrapper for consistent height -->
+    <div class="listing-img-wrapper">
+      <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);"
+           class="clickable-image"
+           data-listing-id="{{ listing.id }}"
+           data-listing-title="{{ listing.title }}"
+           data-listing-location="{{ listing.get_location_display }}"
+           data-listing-phone="{{ listing.host_phone }}"
+           data-listing-price="{{ listing.price_per_night }}"
+           data-listing-type="{{ listing.property_type }}"
+           data-listing-guests="{{ listing.guests }}"
+           data-listing-bedrooms="{{ listing.bedrooms }}"
+           data-listing-bathrooms="{{ listing.bathrooms }}">
+        <i class="fa fa-home" aria-hidden="true" style="font-size: 4rem; color: white;"></i>
+      </div>
     </div>
-  {% endfor %}
+  {% endif %}
 </div>
-                          {% endif %}
-                        {% endif %}
-                      {% endwith %}
-                    {% else %}
-                      <div style="width: 100%; height: 280px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);"
-                           class="clickable-image"
-                           data-listing-id="{{ listing.id }}"
-                           data-listing-title="{{ listing.title }}"
-                           data-listing-location="{{ listing.get_location_display }}"
-                           data-listing-phone="{{ listing.host_phone }}"
-                           data-listing-price="{{ listing.price_per_night }}"
-                           data-listing-type="{{ listing.property_type }}"
-                           data-listing-guests="{{ listing.guests }}"
-                           data-listing-bedrooms="{{ listing.bedrooms }}"
-                           data-listing-bathrooms="{{ listing.bathrooms }}">
-                        <i class="fa fa-home" aria-hidden="true" style="font-size: 4rem; color: white;"></i>
-                      </div>
-                    {% endif %}
-                  </div>
-
                   <div class="property-type-badge {{ listing.property_type }}" style="top: 15px; right: 15px; padding: 5px 12px; font-size: 0.6rem;">
                     {{ listing.get_property_type_display }}
                   </div>
@@ -1989,12 +2021,7 @@ body.is-scrolled .filters-container {
     }
   }
 
-  // ==================== GRID GALLERY CONTROLS ====================
-  // Called from template onclick handlers:
-  //   goToImage('grid-{{ listing.id }}', index, event)
-  //   changeImage('grid-{{ listing.id }}', -1/1, event)
-
-  window.goToImage = function(galleryId, index, event) {
+   window.goToImage = function(galleryId, index, event) {
     if (event) event.stopPropagation();
 
     const gallery = document.getElementById(galleryId);
@@ -2005,6 +2032,13 @@ body.is-scrolled .filters-container {
 
     const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
     if (!allImages[index]) return;
+
+    // If it's the same image, nothing to do
+    if (mainImg.src === allImages[index]) return;
+
+    // Drop .loaded so the fade re-runs on the new src.
+    // The inline onload will re-add .loaded when the new image finishes.
+    mainImg.classList.remove('loaded');
 
     // Swap main image
     mainImg.src = allImages[index];
@@ -2511,7 +2545,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (!skeleton || !gallery) return;
 
   const MIN_DISPLAY_MS = 800;
-  const MAX_WAIT_MS = 8000;
+  const MAX_WAIT_MS = 3000;
 
   const startTime = Date.now();
   let done = false;

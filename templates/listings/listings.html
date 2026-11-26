@@ -744,9 +744,10 @@ body.is-scrolled .filters-container {
 }
 
 .listing-img.loaded { opacity: 1; }
-
-/* If you use object-fit on the existing rule, keep it — just add the
-   opacity/transition + wrapper height. */
+/* Mobile height match */
+@media (max-width: 575px) {
+  .listing-img-wrapper { height: 220px; }
+}
    </style>
 <div class="filter-shell" id="filterShell">
 

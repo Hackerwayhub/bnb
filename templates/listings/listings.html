@@ -752,6 +752,84 @@ body.is-scrolled .filters-container {
 
 .listing-img.loaded { opacity: 1; }
 
+
+/* ============================================
+   DESKTOP FILTER BAR LAYOUT
+   (logo left · pill center · hamburger right)
+   ============================================ */
+@media (min-width: 992px) {
+
+  /* Make the real filter a row instead of a column */
+  #filterReal .filters-container {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 24px !important;
+    padding: 6px 4px;
+  }
+
+  /* Logo — anchored left, no longer behind the pill */
+  #filterReal .logo-section {
+    justify-content: flex-start !important;
+    width: auto !important;
+    flex: 0 0 auto;
+    order: 1;
+    padding-left: 6px;
+  }
+
+  #filterReal .logo-section img {
+    height: 26px !important;   /* slightly larger on desktop */
+    width: auto;
+  }
+
+  /* Floating pill — center it as its own flex child */
+  #filterReal .filters-section {
+    order: 2;
+    flex: 0 1 560px;
+    margin: 0 auto !important;
+    max-width: 560px;
+    padding: 5px !important;
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.05),
+      0 8px 20px rgba(0, 0, 0, 0.07),
+      0 28px 56px -16px rgba(0, 0, 0, 0.20) !important;
+  }
+
+  /* Slightly larger pill height for balance */
+  #filterReal .filters-section .dropdown-trigger-location,
+  #filterReal .filters-section .dropdown-trigger-property {
+    padding: 11px 18px !important;
+  }
+
+  #filterReal #applyFilters {
+    height: 40px !important;
+    padding: 0 26px !important;
+    font-size: 13px !important;
+    min-width: 118px !important;
+  }
+
+  /* Reserve the right-hand column so the pill truly centers */
+  #filterReal .filters-container::after {
+    content: "";
+    flex: 0 0 40px;   /* matches the hamburger footprint from base.html */
+    order: 3;
+  }
+}
+
+/* ============================================
+   DESKTOP PILL POLISH (visual only)
+   ============================================ */
+@media (min-width: 992px) {
+  #filterReal .location-search-input,
+  #filterReal .property-search-input {
+    font-size: 13.5px !important;
+    letter-spacing: 0.015em;
+  }
+
+  #filterReal .filters-section {
+    border-radius: 100px !important;
+  }
+}
    </style>
 <div class="filter-shell" id="filterShell">
 

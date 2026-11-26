@@ -1,0 +1,2667 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  <meta name="description" content="Welcome to Kenya. Luxury safari packages, beach staycations, car hire, and airport transfers. Stay at Mahali Mzuri, Angama Mara, Mara Plains and more. Book via WhatsApp or email.">
+  <link rel="preload" as="image" href="{% static 'images/safari-hero.jpg' %}" fetchpriority="high">
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+  :root {
+    --safari-red: #D32F2F;
+    --safari-red-dark: #B71C1C;
+    --safari-navy: #0F1B2D;
+    --safari-slate: #475569;
+    --safari-bg: #F8FAFC;
+    --safari-card: #FFFFFF;
+    --safari-gold: #D4A017;
+    --safari-gold-light: #FDE68A;
+    --safari-green: #059669;
+    --safari-border: #E2E8F0;
+    --safari-savannah: #C8843A;
+    --safari-savannah-dark: #8B5E2B;
+    --radius-lg: 24px;
+    --radius-md: 16px;
+    --shadow-soft: 0 4px 24px -8px rgba(15, 27, 45, 0.12);
+    --shadow-hover: 0 20px 48px -16px rgba(15, 27, 45, 0.28);
+  }
+
+  .safari-page {
+    background: var(--safari-bg);
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ============================================
+     HERO — 3D LAYERED PARALLAX SAVANNAH
+     ============================================ */
+  .safari-hero {
+    position: relative;
+    min-height: 720px;
+    background: radial-gradient(circle at 50% 40%, #5C3A1E 0%, #2B1A0E 60%, #0F0A05 100%);
+    overflow: hidden;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    perspective: 1400px;
+    display: flex;
+    align-items: center;
+  }
+
+  .safari-hero-img {
+    position: absolute;
+    inset: -10%;
+    width: 120%;
+    height: 120%;
+    object-fit: cover;
+    opacity: 0.45;
+    filter: saturate(1.2) contrast(1.05) blur(1px);
+    transform: translateZ(-400px) scale(1.35);
+    will-change: transform;
+  }
+
+  .safari-hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(212, 160, 23, 0.18) 0%, transparent 55%),
+      linear-gradient(
+        135deg,
+        rgba(20, 12, 6, 0.94) 0%,
+        rgba(60, 38, 18, 0.78) 40%,
+        rgba(200, 132, 58, 0.3) 100%
+      );
+    pointer-events: none;
+  }
+
+  .safari-particles {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .safari-particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(253, 230, 138, 0.7);
+    box-shadow: 0 0 10px rgba(253, 230, 138, 0.8);
+    animation: safariDust 14s infinite ease-in-out;
+  }
+  @keyframes safariDust {
+    0%, 100% {
+      transform: translateY(0) translateX(0) scale(1);
+      opacity: 0.3;
+    }
+    50% {
+      transform: translateY(-100px) translateX(30px) scale(1.6);
+      opacity: 1;
+    }
+  }
+
+  .safari-orbs {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    transform-style: preserve-3d;
+  }
+  .safari-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(0.5px);
+    animation: safariOrbFloat 9s ease-in-out infinite;
+    will-change: transform;
+  }
+  .safari-orb-1 {
+    width: 140px; height: 140px;
+    top: 20%; left: 6%;
+    background: radial-gradient(circle at 30% 30%, #FDE68A, #D4A017 40%, #8B5E2B 85%);
+    box-shadow: 0 0 50px rgba(212, 160, 23, 0.45), inset -15px -15px 40px rgba(0,0,0,0.35);
+    transform: translateZ(-120px);
+    animation-delay: 0s;
+  }
+  .safari-orb-2 {
+    width: 90px; height: 90px;
+    top: 70%; right: 8%;
+    background: radial-gradient(circle at 30% 30%, #FCA5A5, #D32F2F 45%, #7F1D1D 90%);
+    box-shadow: 0 0 40px rgba(211, 47, 47, 0.4), inset -10px -10px 30px rgba(0,0,0,0.35);
+    transform: translateZ(-90px);
+    animation-delay: 2s;
+  }
+  .safari-orb-3 {
+    width: 70px; height: 70px;
+    top: 40%; right: 20%;
+    background: radial-gradient(circle at 30% 30%, #FED7AA, #C8843A 50%, #5C3A1E 90%);
+    box-shadow: 0 0 35px rgba(200, 132, 58, 0.4), inset -8px -8px 25px rgba(0,0,0,0.3);
+    transform: translateZ(-70px);
+    animation-delay: 4s;
+  }
+  .safari-orb-4 {
+    width: 55px; height: 55px;
+    bottom: 15%; left: 18%;
+    background: radial-gradient(circle at 30% 30%, #6EE7B7, #059669 45%, #064E3B 90%);
+    box-shadow: 0 0 30px rgba(5, 150, 105, 0.4), inset -8px -8px 20px rgba(0,0,0,0.3);
+    transform: translateZ(-50px);
+    animation-delay: 1s;
+  }
+  @keyframes safariOrbFloat {
+    0%, 100% { transform: translateY(0) translateZ(var(--tz, -100px)) rotate(0deg); }
+    50% { transform: translateY(-25px) translateZ(var(--tz, -100px)) rotate(10deg); }
+  }
+
+  .safari-hero-inner {
+    position: relative;
+    z-index: 3;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 80px 24px 100px;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 48px;
+    align-items: center;
+    transform-style: preserve-3d;
+    width: 100%;
+  }
+
+  .safari-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    border-radius: 100px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(253, 230, 138, 0.35);
+    color: #FDE68A;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    backdrop-filter: blur(12px);
+    margin-bottom: 24px;
+    transform: translateZ(60px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    animation: safariLineIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.1s forwards;
+    max-width: 100%;
+  }
+  .safari-eyebrow-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #FDE68A;
+    box-shadow: 0 0 10px #FDE68A;
+    animation: safariPulse 2s infinite;
+    flex-shrink: 0;
+  }
+  @keyframes safariPulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .safari-h1 {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+    font-size: clamp(2.4rem, 5vw, 3.8rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    color: #fff;
+    margin: 0 0 20px;
+    text-shadow: 0 6px 40px rgba(0,0,0,0.5);
+    transform: translateZ(80px);
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+  .safari-h1-line {
+    display: block;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: safariLineIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .safari-h1-line:nth-child(1) { animation-delay: 0.2s; }
+  .safari-h1-line:nth-child(2) { animation-delay: 0.35s; }
+  @keyframes safariLineIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .safari-h1 .accent {
+    background: linear-gradient(120deg, #FDE68A 0%, #D4A017 40%, #B71C1C 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: safariShine 4s linear infinite;
+  }
+  @keyframes safariShine {
+    to { background-position: 200% center; }
+  }
+
+  .safari-sub {
+    font-size: clamp(1rem, 1.4vw, 1.18rem);
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.88);
+    max-width: 560px;
+    margin: 0 0 32px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.4);
+    transform: translateZ(50px);
+    opacity: 0;
+    animation: safariLineIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.5s forwards;
+  }
+
+  .safari-hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 40px;
+    transform: translateZ(70px);
+    opacity: 0;
+    animation: safariLineIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.65s forwards;
+  }
+
+  .btn-safari-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%);
+    color: #fff;
+    padding: 16px 32px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow:
+      0 20px 40px -10px rgba(211, 47, 47, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+    min-height: 48px;
+  }
+  .btn-safari-primary::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .btn-safari-primary:hover {
+    color: #fff;
+    transform: translateY(-4px) translateZ(20px);
+    box-shadow:
+      0 28px 50px -10px rgba(211, 47, 47, 0.75),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+  .btn-safari-primary:hover::before { opacity: 1; }
+  .btn-safari-primary:active { transform: translateY(-1px) scale(0.99); }
+
+  .btn-safari-ghost {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    padding: 16px 26px;
+    border-radius: 100px;
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    backdrop-filter: blur(12px);
+    min-height: 48px;
+  }
+  .btn-safari-ghost:hover {
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(253, 230, 138, 0.5);
+    color: #fff;
+    transform: translateY(-4px) translateZ(20px);
+  }
+  .btn-safari-ghost:active { transform: translateY(-1px) scale(0.99); }
+
+  .safari-trust {
+    display: flex; flex-wrap: wrap; gap: 24px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+    transform: translateZ(40px);
+    opacity: 0;
+    animation: safariLineIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.8s forwards;
+  }
+  .safari-trust-item {
+    display: flex; align-items: center; gap: 10px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .safari-trust-item i { color: #FDE68A; font-size: 15px; flex-shrink: 0; }
+
+  /* ============================================
+     CONTACT CARD
+     ============================================ */
+  .safari-form-card {
+    background: #fff;
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow:
+      0 30px 60px -20px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.1);
+    position: relative;
+    transform: translateZ(120px);
+    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    animation: safariLineIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) 0.4s forwards;
+    width: 100%;
+  }
+  .safari-form-card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: calc(var(--radius-lg) + 2px);
+    background: linear-gradient(135deg, rgba(253, 230, 138, 0.4) 0%, rgba(211, 47, 47, 0.3) 100%);
+    z-index: -1;
+    filter: blur(20px);
+    opacity: 0.6;
+  }
+
+  .safari-form-card h3 {
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--safari-navy);
+    margin: 0 0 4px;
+    line-height: 1.25;
+  }
+
+  .safari-form-card .sub {
+    font-size: 13px;
+    color: var(--safari-slate);
+    margin-bottom: 22px;
+    line-height: 1.5;
+  }
+
+  .safari-field { margin-bottom: 14px; }
+
+  .safari-field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--safari-slate);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .safari-field input,
+  .safari-field select,
+  .safari-field textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--safari-border);
+    background: #F8FAFC;
+    font-size: 14px;
+    color: var(--safari-navy);
+    font-family: inherit;
+    transition: border 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    min-height: 44px;
+  }
+
+  .safari-field input:focus,
+  .safari-field select:focus,
+  .safari-field textarea:focus {
+    outline: none;
+    border-color: var(--safari-red);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.08);
+  }
+
+  .safari-submit-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .safari-submit-row button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 12px;
+    border-radius: 100px;
+    font-weight: 700;
+    font-size: 13px;
+    border: none;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.25s ease;
+    min-height: 48px;
+  }
+
+  .safari-submit-wa { background: #25D366; color: #fff; }
+  .safari-submit-wa:hover { background: #1da851; transform: translateY(-2px); }
+  .safari-submit-wa:active { transform: translateY(0) scale(0.98); }
+
+  .safari-submit-email { background: var(--safari-navy); color: #fff; }
+  .safari-submit-email:hover { background: var(--safari-red); transform: translateY(-2px); }
+  .safari-submit-email:active { transform: translateY(0) scale(0.98); }
+
+  .safari-form-fine {
+    font-size: 11px;
+    color: #94A3B8;
+    text-align: center;
+    margin-top: 12px;
+    line-height: 1.4;
+  }
+
+  /* ============================================
+     SECTION SHELL
+     ============================================ */
+  .safari-section {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 96px 24px;
+    position: relative;
+  }
+
+  .safari-section-head {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 56px;
+  }
+
+  .safari-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--safari-red);
+    margin-bottom: 14px;
+  }
+
+  .safari-h2 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: clamp(1.75rem, 3vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    color: var(--safari-navy);
+    margin: 0 0 16px;
+    word-wrap: break-word;
+  }
+
+  .safari-lead {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--safari-slate);
+    margin: 0;
+  }
+
+  /* ============================================
+     PACKAGE CARDS
+     ============================================ */
+  .packages-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    perspective: 1400px;
+  }
+
+  .package-card {
+    background: var(--safari-card);
+    border: 1.5px solid var(--safari-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    transform: rotateX(0) rotateY(0) translateZ(0);
+    box-shadow: 0 4px 24px -8px rgba(15, 27, 45, 0.12);
+    will-change: transform;
+  }
+  .package-card:hover {
+    border-color: rgba(211, 47, 47, 0.35);
+    box-shadow:
+      0 24px 60px -20px rgba(15, 27, 45, 0.3),
+      0 0 0 1px rgba(212, 160, 23, 0.2);
+  }
+
+  .package-img {
+    width: 100%;
+    height: 210px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #2B1A0E 0%, #5C3A1E 50%, #C8843A 100%);
+    transform: translateZ(0);
+  }
+
+  .package-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .package-card:hover .package-img img { transform: scale(1.1) rotate(1deg); }
+
+  .package-img::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgba(15,27,45,0.5) 100%);
+    pointer-events: none;
+  }
+
+  .package-img-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.5rem;
+    color: rgba(255,255,255,0.3);
+    z-index: 0;
+  }
+
+  .package-img img { position: relative; z-index: 1; }
+
+  .package-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    transform-style: preserve-3d;
+  }
+
+  .package-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--safari-gold);
+    margin-bottom: 10px;
+    transform: translateZ(15px);
+  }
+
+  .package-name {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--safari-navy);
+    letter-spacing: -0.02em;
+    margin: 0 0 8px;
+    line-height: 1.3;
+    transform: translateZ(20px);
+  }
+
+  .package-desc {
+    font-size: 13px;
+    color: var(--safari-slate);
+    line-height: 1.6;
+    margin: 0 0 16px;
+    flex: 1;
+    transform: translateZ(10px);
+  }
+
+  .package-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed var(--safari-border);
+    transform: translateZ(10px);
+  }
+
+  .package-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--safari-slate);
+    font-weight: 500;
+  }
+  .package-meta-item i { color: var(--safari-gold); font-size: 12px; }
+
+  .package-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-bottom: 16px;
+    transform: translateZ(15px);
+    flex-wrap: wrap;
+  }
+  .package-price .amount {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--safari-green);
+    letter-spacing: -0.02em;
+  }
+  .package-price .unit {
+    font-size: 12px;
+    color: var(--safari-slate);
+    font-weight: 500;
+  }
+
+  .package-cta {
+    display: block;
+    text-align: center;
+    padding: 12px 18px;
+    border-radius: 100px;
+    background: var(--safari-navy);
+    color: #fff;
+    font-weight: 600;
+    font-size: 13px;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    transform: translateZ(20px);
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .package-cta:hover {
+    background: var(--safari-red);
+    color: #fff;
+    transform: translateZ(30px);
+  }
+
+  /* ============================================
+     LODGES GRID
+     ============================================ */
+  .lodges-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    perspective: 1400px;
+  }
+
+  .lodge-card {
+    background: var(--safari-card);
+    border: 1px solid var(--safari-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    transform: rotateX(0) rotateY(0) translateZ(0);
+    box-shadow: 0 4px 12px -4px rgba(15, 27, 45, 0.08);
+    will-change: transform;
+  }
+  .lodge-card:hover {
+    border-color: rgba(212, 160, 23, 0.4);
+    box-shadow:
+      0 24px 48px -16px rgba(15, 27, 45, 0.25),
+      0 0 0 1px rgba(212, 160, 23, 0.15);
+  }
+
+  .lodge-img {
+    width: 100%;
+    height: 180px;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #2B1A0E 0%, #5C3A1E 60%, #C8843A 100%);
+  }
+
+  .lodge-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.7s ease;
+  }
+  .lodge-card:hover .lodge-img img { transform: scale(1.08); }
+
+  .lodge-img-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    color: rgba(255,255,255,0.25);
+  }
+
+  .lodge-body {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    transform-style: preserve-3d;
+  }
+
+  .lodge-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    transform: translateZ(15px);
+    flex-wrap: wrap;
+  }
+
+  .lodge-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--safari-navy);
+    letter-spacing: -0.01em;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .lodge-rating {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--safari-gold);
+    background: rgba(212, 160, 23, 0.1);
+    padding: 4px 10px;
+    border-radius: 100px;
+  }
+
+  .lodge-location {
+    font-size: 12px;
+    color: var(--safari-slate);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    transform: translateZ(10px);
+  }
+  .lodge-location i { color: var(--safari-red); font-size: 11px; flex-shrink: 0; }
+
+  .lodge-desc {
+    font-size: 13.5px;
+    color: var(--safari-slate);
+    line-height: 1.65;
+    margin: 0 0 16px;
+    flex: 1;
+    transform: translateZ(10px);
+  }
+
+  .lodge-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--safari-border);
+    transform: translateZ(15px);
+    flex-wrap: wrap;
+  }
+
+  .lodge-price {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--safari-green);
+  }
+  .lodge-price small {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--safari-slate);
+    display: block;
+  }
+
+  .lodge-link {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--safari-red);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: gap 0.2s ease;
+    min-height: 44px;
+    padding: 8px 0;
+  }
+  .lodge-link:hover { gap: 8px; color: var(--safari-red-dark); }
+
+  /* ============================================
+     SERVICES
+     ============================================ */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    perspective: 1400px;
+  }
+
+  .service-card {
+    background: var(--safari-card);
+    border: 1px solid var(--safari-border);
+    border-radius: var(--radius-md);
+    padding: 28px;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    text-decoration: none;
+    display: block;
+    color: inherit;
+    transform-style: preserve-3d;
+    transform: rotateX(0) rotateY(0) translateZ(0);
+    box-shadow: 0 4px 12px -4px rgba(15, 27, 45, 0.06);
+    will-change: transform;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(212, 160, 23, 0.1) 0%,
+      transparent 50%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .service-card:hover::before { opacity: 1; }
+
+  .service-card:hover {
+    border-color: rgba(211, 47, 47, 0.4);
+    box-shadow:
+      0 24px 48px -16px rgba(15, 27, 45, 0.22),
+      0 0 0 1px rgba(212, 160, 23, 0.15);
+  }
+
+  .service-icon {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(200,132,58,0.15), rgba(212,160,23,0.08));
+    color: var(--safari-savannah);
+    font-size: 22px;
+    margin-bottom: 18px;
+    transform: translateZ(20px);
+    transition: transform 0.4s ease;
+  }
+  .service-card:hover .service-icon {
+    transform: translateZ(40px) scale(1.1);
+  }
+
+  .service-card h4 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--safari-navy);
+    margin: 0 0 8px;
+    transform: translateZ(15px);
+  }
+  .service-card p {
+    font-size: 13.5px;
+    color: var(--safari-slate);
+    line-height: 1.65;
+    margin: 0 0 12px;
+    transform: translateZ(10px);
+  }
+  .service-card .service-arrow {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--safari-red);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transform: translateZ(15px);
+    transition: gap 0.2s ease;
+  }
+  .service-card:hover .service-arrow { gap: 8px; }
+
+  /* ============================================
+     STEPS
+     ============================================ */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
+    perspective: 1400px;
+  }
+
+  .step-card {
+    background: var(--safari-card);
+    border: 1px solid var(--safari-border);
+    border-radius: var(--radius-md);
+    padding: 28px 22px;
+    position: relative;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    transform: rotateX(0) rotateY(0) translateZ(0);
+    box-shadow: 0 4px 12px -4px rgba(15, 27, 45, 0.06);
+    will-change: transform;
+  }
+  .step-card:hover {
+    border-color: rgba(211, 47, 47, 0.35);
+    box-shadow: 0 20px 40px -16px rgba(15, 27, 45, 0.2);
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(200,132,58,0.15), rgba(200,132,58,0.04));
+    color: var(--safari-savannah-dark);
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 18px;
+    transform: translateZ(25px);
+  }
+
+  .step-card h4 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--safari-navy);
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+    transform: translateZ(15px);
+  }
+
+  .step-card p {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--safari-slate);
+    margin: 0;
+    transform: translateZ(10px);
+  }
+
+  /* ============================================
+     WHY
+     ============================================ */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    perspective: 1400px;
+  }
+
+  .why-card {
+    background: var(--safari-card);
+    border: 1px solid var(--safari-border);
+    border-radius: var(--radius-md);
+    padding: 28px;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transform-style: preserve-3d;
+    transform: rotateX(0) rotateY(0) translateZ(0);
+    box-shadow: 0 4px 12px -4px rgba(15, 27, 45, 0.06);
+    will-change: transform;
+  }
+  .why-card:hover {
+    border-color: rgba(212, 160, 23, 0.4);
+    box-shadow: 0 20px 40px -16px rgba(15, 27, 45, 0.2);
+  }
+
+  .why-icon {
+    width: 48px; height: 48px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, rgba(200,132,58,0.12), rgba(211,47,47,0.06));
+    color: var(--safari-savannah-dark);
+    font-size: 20px;
+    margin-bottom: 18px;
+    transform: translateZ(25px);
+    transition: transform 0.4s ease;
+  }
+  .why-card:hover .why-icon {
+    transform: translateZ(40px) scale(1.1);
+  }
+
+  .why-card h4 {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--safari-navy);
+    margin: 0 0 8px;
+    transform: translateZ(15px);
+  }
+  .why-card p {
+    font-size: 13.5px;
+    color: var(--safari-slate);
+    line-height: 1.65;
+    margin: 0;
+    transform: translateZ(10px);
+  }
+
+  /* ============================================
+     FAQ
+     ============================================ */
+  .faq-list { max-width: 820px; margin: 0 auto; }
+
+  .faq-item {
+    background: var(--safari-card);
+    border: 1px solid var(--safari-border);
+    border-radius: var(--radius-md);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: all 0.25s ease;
+  }
+  .faq-item.open {
+    border-color: rgba(211, 47, 47, 0.3);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .faq-q {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--safari-navy);
+    font-family: inherit;
+    min-height: 60px;
+    line-height: 1.4;
+  }
+  .faq-q i {
+    color: var(--safari-red);
+    font-size: 14px;
+    transition: transform 0.25s ease;
+    flex-shrink: 0;
+  }
+  .faq-item.open .faq-q i { transform: rotate(45deg); }
+
+  .faq-a {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.35s ease, padding 0.35s ease;
+    padding: 0 24px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--safari-slate);
+  }
+  .faq-item.open .faq-a {
+    max-height: 500px;
+    padding: 0 24px 22px;
+  }
+
+  /* ============================================
+     PARALLAX STRIP
+     ============================================ */
+  .safari-parallax-strip {
+    position: relative;
+    height: 380px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--safari-navy);
+    margin: 0 0 96px;
+    border-radius: var(--radius-lg);
+    max-width: 1200px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .safari-parallax-bg {
+    position: absolute;
+    inset: -20%;
+    background-image: url("{% static 'images/safari/safari-strip.jpg' %}");
+    background-size: cover;
+    background-position: center;
+    opacity: 0.5;
+    will-change: transform;
+  }
+  .safari-parallax-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      135deg,
+      rgba(43, 26, 14, 0.88) 0%,
+      rgba(139, 94, 43, 0.6) 50%,
+      rgba(212, 160, 23, 0.4) 100%
+    );
+  }
+  .safari-parallax-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 24px;
+    max-width: 800px;
+  }
+  .safari-parallax-content h2 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin: 0 0 16px;
+    text-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+  }
+  .safari-parallax-content p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.9);
+    margin: 0 0 28px;
+  }
+
+  /* ============================================
+     FINAL CTA BAND
+     ============================================ */
+  .safari-cta-band {
+    background: linear-gradient(120deg, #8B5E2B 0%, #C8843A 60%, #D4A017 100%);
+    border-radius: var(--radius-lg);
+    max-width: 1200px;
+    margin: 0 auto 96px;
+    padding: 64px 48px;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -24px rgba(139, 94, 43, 0.5);
+  }
+  .safari-cta-band::before,
+  .safari-cta-band::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    pointer-events: none;
+  }
+  .safari-cta-band::before { width: 260px; height: 260px; top: -100px; left: -60px; }
+  .safari-cta-band::after { width: 200px; height: 200px; bottom: -80px; right: -40px; }
+
+  .safari-cta-band h2 {
+    position: relative;
+    font-size: clamp(1.75rem, 3vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin: 0 0 14px;
+    color: #fff;
+  }
+  .safari-cta-band p {
+    position: relative;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    opacity: 0.95;
+    max-width: 560px;
+    margin: 0 auto 28px;
+  }
+  .safari-cta-band .btn-safari-primary {
+    position: relative;
+    background: #fff;
+    color: var(--safari-savannah-dark);
+    box-shadow: 0 12px 32px -8px rgba(0,0,0,0.35);
+  }
+  .safari-cta-band .btn-safari-primary:hover {
+    background: #FFF8EE;
+    color: var(--safari-red);
+  }
+
+  /* ============================================
+     REVEAL
+     ============================================ */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    * { scroll-behavior: auto !important; }
+    .safari-orb, .safari-particle, .safari-h1 .accent,
+    .safari-eyebrow-dot { animation: none !important; }
+    .safari-h1-line, .safari-sub, .safari-hero-ctas,
+    .safari-trust, .safari-eyebrow, .safari-form-card {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+    }
+    .safari-hero-img { transform: none !important; }
+  }
+
+  /* ============================================
+     RESPONSIVE — TABLET
+     ============================================ */
+  @media (max-width: 1024px) {
+    .safari-hero {
+      min-height: auto;
+      perspective: none;
+    }
+    .safari-hero-inner {
+      grid-template-columns: 1fr;
+      gap: 36px;
+      padding-top: 56px;
+      padding-bottom: 72px;
+    }
+    .safari-form-card {
+      max-width: 560px;
+      transform: none !important;
+    }
+    .safari-orbs { display: none; }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+    .packages-grid { grid-template-columns: repeat(2, 1fr); }
+    .lodges-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: repeat(2, 1fr); }
+    .services-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  /* ============================================
+     RESPONSIVE — MOBILE
+     ============================================ */
+  @media (max-width: 768px) {
+    .safari-hero-inner {
+      padding: 48px 20px 64px;
+    }
+    .safari-section {
+      padding: 72px 20px;
+    }
+    .safari-section-head {
+      margin-bottom: 40px;
+    }
+    .safari-sub {
+      font-size: 1rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .safari-h2 {
+      font-size: clamp(1.5rem, 5vw, 2rem);
+    }
+    .safari-lead {
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+    .safari-cta-band {
+      margin-bottom: 72px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .safari-hero {
+      border-radius: 0 0 20px 20px;
+    }
+    .safari-hero-inner {
+      padding: 40px 16px 56px;
+      gap: 28px;
+    }
+    .safari-eyebrow {
+      font-size: 10.5px;
+      padding: 8px 14px;
+      letter-spacing: 0.05em;
+      margin-bottom: 18px;
+    }
+    .safari-h1 {
+      font-size: clamp(2rem, 8vw, 2.6rem);
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+    }
+    .safari-sub {
+      font-size: 0.95rem;
+      margin-bottom: 24px;
+    }
+    .safari-hero-ctas {
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 28px;
+      width: 100%;
+    }
+    .btn-safari-primary,
+    .btn-safari-ghost {
+      width: 100%;
+      padding: 15px 24px;
+      font-size: 14px;
+      justify-content: center;
+    }
+    .safari-trust {
+      gap: 12px;
+      padding-top: 18px;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .safari-trust-item {
+      font-size: 12px;
+    }
+
+    .safari-form-card {
+      padding: 22px 18px;
+      border-radius: 20px;
+    }
+    .safari-form-card h3 {
+      font-size: 1.15rem;
+    }
+    .safari-form-card .sub {
+      font-size: 12.5px;
+      margin-bottom: 18px;
+    }
+    .safari-field {
+      margin-bottom: 12px;
+    }
+    .safari-field input,
+    .safari-field select,
+    .safari-field textarea {
+      padding: 12px 12px;
+      font-size: 14px;
+      min-height: 46px;
+    }
+    .safari-field label {
+      font-size: 11px;
+    }
+
+    /* Stacked pair fields — override inline grid */
+    .safari-form-card form > div[style*="grid-template-columns"] {
+      grid-template-columns: 1fr !important;
+      gap: 0 !important;
+    }
+
+    .safari-submit-row {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .safari-submit-row button {
+      padding: 14px 12px;
+      font-size: 13.5px;
+      min-height: 48px;
+    }
+
+    .safari-section {
+      padding: 56px 16px;
+    }
+    .safari-section-head {
+      margin-bottom: 32px;
+    }
+    .safari-kicker {
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    .safari-h2 {
+      font-size: clamp(1.4rem, 6vw, 1.85rem);
+      margin-bottom: 12px;
+    }
+    .safari-lead {
+      font-size: 0.95rem;
+    }
+
+    .steps-grid,
+    .packages-grid,
+    .why-grid,
+    .services-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    .lodges-grid {
+      gap: 16px;
+    }
+
+    .package-img,
+    .lodge-img {
+      height: 200px;
+    }
+    .package-body,
+    .lodge-body {
+      padding: 20px 18px;
+    }
+    .service-card,
+    .step-card,
+    .why-card {
+      padding: 22px 20px;
+    }
+
+    .faq-q {
+      padding: 16px 18px;
+      font-size: 14px;
+      min-height: 56px;
+    }
+    .faq-a {
+      padding: 0 18px;
+      font-size: 13.5px;
+    }
+    .faq-item.open .faq-a {
+      padding: 0 18px 18px;
+    }
+
+    .safari-parallax-strip {
+      height: 300px;
+      border-radius: 20px;
+      margin: 0 12px 56px;
+    }
+    .safari-parallax-content h2 {
+      font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+    }
+    .safari-parallax-content p {
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .safari-cta-band {
+      padding: 40px 22px;
+      margin: 0 12px 56px;
+      border-radius: 20px;
+    }
+    .safari-cta-band h2 {
+      font-size: clamp(1.4rem, 5.5vw, 1.9rem);
+      line-height: 1.2;
+    }
+    .safari-cta-band p {
+      font-size: 0.95rem;
+      margin-bottom: 22px;
+    }
+
+    .lodge-footer {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .lodge-link {
+      justify-content: center;
+      background: rgba(211, 47, 47, 0.08);
+      border-radius: 100px;
+      padding: 10px 16px;
+    }
+  }
+
+  /* ============================================
+     RESPONSIVE — SMALL PHONES (480px)
+     ============================================ */
+  @media (max-width: 480px) {
+    .safari-hero-inner {
+      padding: 32px 14px 48px;
+    }
+    .safari-eyebrow {
+      font-size: 10px;
+      padding: 7px 12px;
+      gap: 7px;
+    }
+    .safari-eyebrow-dot {
+      width: 5px;
+      height: 5px;
+    }
+    .safari-h1 {
+      font-size: clamp(1.8rem, 9vw, 2.3rem);
+      line-height: 1.08;
+      margin-bottom: 12px;
+    }
+    .safari-sub {
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+    .btn-safari-primary,
+    .btn-safari-ghost {
+      padding: 14px 20px;
+      font-size: 13.5px;
+      gap: 8px;
+    }
+
+    .safari-form-card {
+      padding: 20px 16px;
+      border-radius: 18px;
+    }
+    .safari-form-card h3 {
+      font-size: 1.05rem;
+    }
+    .safari-form-card .sub {
+      font-size: 12px;
+      margin-bottom: 16px;
+    }
+    .safari-field {
+      margin-bottom: 10px;
+    }
+    .safari-field label {
+      font-size: 10.5px;
+      margin-bottom: 5px;
+    }
+    .safari-field input,
+    .safari-field select,
+    .safari-field textarea {
+      padding: 11px 12px;
+      font-size: 13px;
+      border-radius: 10px;
+      min-height: 44px;
+    }
+
+    .safari-submit-row button {
+      padding: 13px 10px;
+      font-size: 13px;
+      border-radius: 100px;
+    }
+    .safari-form-fine {
+      font-size: 10px;
+    }
+
+    .safari-section {
+      padding: 48px 14px;
+    }
+    .safari-h2 {
+      font-size: clamp(1.3rem, 6.5vw, 1.7rem);
+    }
+    .safari-lead {
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    .package-body,
+    .lodge-body {
+      padding: 18px 16px;
+    }
+    .service-card,
+    .step-card,
+    .why-card {
+      padding: 20px 18px;
+    }
+    .package-img,
+    .lodge-img {
+      height: 180px;
+    }
+    .package-price .amount {
+      font-size: 1.4rem;
+    }
+    .lodge-name {
+      font-size: 1rem;
+    }
+
+    .faq-q {
+      padding: 14px 16px;
+      font-size: 13.5px;
+    }
+    .faq-a {
+      padding: 0 16px;
+      font-size: 13px;
+    }
+    .faq-item.open .faq-a {
+      padding: 0 16px 16px;
+    }
+
+    .safari-parallax-strip {
+      height: 260px;
+      margin: 0 10px 48px;
+    }
+    .safari-cta-band {
+      padding: 36px 18px;
+      margin: 0 10px 48px;
+    }
+  }
+
+  /* ============================================
+     RESPONSIVE — VERY SMALL PHONES (360px)
+     ============================================ */
+  @media (max-width: 360px) {
+    .safari-hero-inner {
+      padding: 28px 12px 40px;
+    }
+    .safari-h1 {
+      font-size: 1.7rem;
+    }
+    .safari-sub {
+      font-size: 0.85rem;
+    }
+    .safari-form-card {
+      padding: 18px 14px;
+    }
+    .safari-form-card h3 {
+      font-size: 1rem;
+    }
+    .safari-field input,
+    .safari-field select,
+    .safari-field textarea {
+      font-size: 12.5px;
+      padding: 10px 11px;
+    }
+    .safari-h2 {
+      font-size: 1.25rem;
+    }
+    .safari-section {
+      padding: 42px 12px;
+    }
+    .safari-cta-band h2 {
+      font-size: 1.3rem;
+    }
+  }
+
+  /* ============================================
+     LANDSCAPE PHONE
+     ============================================ */
+  @media (max-width: 896px) and (orientation: landscape) {
+    .safari-hero {
+      min-height: auto;
+    }
+    .safari-hero-inner {
+      padding: 32px 20px 40px;
+    }
+    .safari-parallax-strip {
+      height: 240px;
+    }
+  }
+
+  /* ============================================
+     TOUCH DEVICES — disable tilt
+     ============================================ */
+  @media (hover: none) {
+    .package-card,
+    .lodge-card,
+    .service-card,
+    .step-card,
+    .why-card {
+      transform: none !important;
+    }
+    .package-card:hover,
+    .lodge-card:hover,
+    .service-card:hover,
+    .step-card:hover,
+    .why-card:hover {
+      transform: translateY(-2px) !important;
+    }
+  }
+
+      /* ---------- SERVICE CARD CTA ROW ---------- */
+  .service-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .service-cta-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 10px 16px;
+    border-radius: 100px;
+    background: var(--safari-navy);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    min-height: 40px;
+  }
+  .service-cta-primary:hover {
+    background: var(--safari-red);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .service-cta-primary:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .service-cta-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 0 0 auto;
+    padding: 10px 14px;
+    border-radius: 100px;
+    background: rgba(212, 160, 23, 0.1);
+    color: var(--safari-savannah-dark);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgba(212, 160, 23, 0.3);
+    transition: all 0.25s ease;
+    min-height: 40px;
+  }
+  .service-cta-secondary:hover {
+    background: rgba(212, 160, 23, 0.2);
+    color: var(--safari-red);
+    border-color: rgba(212, 160, 23, 0.5);
+    transform: translateY(-1px);
+  }
+  .service-cta-secondary:active {
+    transform: translateY(0) scale(0.98);
+  }
+  .service-cta-secondary i {
+    font-size: 11px;
+  }
+
+  /* Stack CTAs on very narrow screens */
+  @media (max-width: 480px) {
+    .service-cta-row {
+      flex-direction: column;
+    }
+    .service-cta-primary,
+    .service-cta-secondary {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+    /* ============================================
+   MULTI-SELECT SERVICE CHIPS
+   ============================================ */
+.safari-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.safari-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 100px;
+  border: 1.5px solid var(--safari-border);
+  background: #F8FAFC;
+  color: var(--safari-slate);
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 38px;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.safari-chip:hover {
+  border-color: rgba(211, 47, 47, 0.4);
+  background: #fff;
+}
+
+.safari-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+}
+
+.safari-chip .chip-check {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  border: 1.5px solid #CBD5E1;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
+}
+
+.safari-chip .chip-check::after {
+  content: "";
+  width: 4px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.15s ease;
+  margin-bottom: 1px;
+}
+
+.safari-chip input:checked + .chip-check {
+  background: var(--safari-red);
+  border-color: var(--safari-red);
+}
+
+.safari-chip input:checked + .chip-check::after {
+  transform: rotate(45deg) scale(1);
+}
+
+.safari-chip:has(input:checked) {
+  background: rgba(211, 47, 47, 0.06);
+  border-color: var(--safari-red);
+  color: var(--safari-red-dark);
+}
+
+.safari-chip:focus-within {
+  box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.15);
+  outline: none;
+}
+
+.safari-selected-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--safari-red);
+  margin-left: 6px;
+}
+
+@media (max-width: 640px) {
+  .safari-chip {
+    font-size: 12px;
+    padding: 7px 12px;
+    min-height: 36px;
+  }
+  .safari-chips {
+    gap: 6px;
+  }
+}
+</style>
+
+<div class="safari-page">
+
+  <!-- ============================================
+       HERO — 3D SAVANNAH
+       ============================================ -->
+  <section class="safari-hero" id="safariHero">
+    <img src="{% static 'images/safari-hero.jpg' %}"
+         alt="Kenyan savannah at sunset with acacia trees"
+         class="safari-hero-img"
+         id="safariHeroImg"
+         onerror="this.style.display='none'">
+
+    <div class="safari-particles" id="safariParticles"></div>
+
+    <div class="safari-orbs">
+      <div class="safari-orb safari-orb-1" style="--tz: -120px;"></div>
+      <div class="safari-orb safari-orb-2" style="--tz: -90px;"></div>
+      <div class="safari-orb safari-orb-3" style="--tz: -70px;"></div>
+      <div class="safari-orb safari-orb-4" style="--tz: -50px;"></div>
+    </div>
+
+    <div class="safari-hero-inner">
+
+      <div>
+        <div class="safari-eyebrow">
+          <span class="safari-eyebrow-dot"></span>
+          <span>welcome,Kenya Karibu Kenya.</span>
+        </div>
+
+        <h1 class="safari-h1">
+          <span class="safari-h1-line">Welcome Kenya!</span>
+        </h1>
+
+        <p class="safari-sub">
+          Luxury safaris, beach staycations, car hire, and airport transfers — all in one place.
+          Stay at iconic lodges like Mahali Mzuri and Angama Mara, or unwind on the white sands
+          of Diani. We handle every detail, from the moment you land.
+        </p>
+
+        <div class="safari-hero-ctas">
+          <a href="#safari-form" class="btn-safari-primary">
+            <i class="fa fa-arrow-right"></i> Plan my trip
+          </a>
+          <a href="#services" class="btn-safari-ghost">
+            <i class="fa fa-compass"></i> Explore services
+          </a>
+        </div>
+
+        <div class="safari-trust">
+          <div class="safari-trust-item"><i class="fa fa-star"></i> Iconic lodges only</div>
+          <div class="safari-trust-item"><i class="fa fa-umbrella-beach"></i> Beach &amp; safari combos</div>
+          <div class="safari-trust-item"><i class="fa fa-car"></i> Car hire &amp; transfers</div>
+        </div>
+      </div>
+
+      <!-- Booking card -->
+      <div class="safari-form-card" id="safari-form">
+        <h3>Plan your Kenyan trip experience</h3>
+        <p class="sub">Tell us what you're dreaming of and we'll send a tailored itinerary within 24 hours.</p>
+
+        <form id="safariEnquiryForm" novalidate>
+
+          <div class="safari-field">
+            <label for="safari_name">Full name</label>
+            <input type="text" id="safari_name" name="safari_name" required placeholder="e.g. James & Priya">
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="safari-field">
+              <label for="safari_email">Email</label>
+              <input type="email" id="safari_email" name="safari_email" required placeholder="you@email.com">
+            </div>
+            <div class="safari-field">
+              <label for="safari_phone">Phone / WhatsApp</label>
+              <input type="tel" id="safari_phone" name="safari_phone" placeholder="+254 7XX XXX XXX">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div class="safari-field">
+              <label for="safari_dates">Travel dates</label>
+              <input type="text" id="safari_dates" name="safari_dates" placeholder="e.g. July 2026">
+            </div>
+            <div class="safari-field">
+              <label for="safari_guests">Guests</label>
+              <select id="safari_guests" name="safari_guests">
+                <option value="">Select</option>
+                <option value="1">1 guest</option>
+                <option value="2">2 guests</option>
+                <option value="3-4">3–4 guests</option>
+                <option value="5+">5+ guests</option>
+              </select>
+            </div>
+          </div>
+<div class="safari-field">
+  <label>
+    What are you interested in?
+    <span class="safari-selected-count" id="safariSelectedCount"></span>
+  </label>
+  <div class="safari-chips" id="safariChips" role="group" aria-label="Select one or more services">
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Mahali Mzuri Escape">
+      <span class="chip-check"></span>
+      Mahali Mzuri Escape
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Angama Mara Classic">
+      <span class="chip-check"></span>
+      Angama Mara Classic
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Mara Plains Photographic">
+      <span class="chip-check"></span>
+      Mara Plains Photographic
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Sanctuary Olonana Riverside">
+      <span class="chip-check"></span>
+      Sanctuary Olonana Riverside
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Amboseli Elephants & Kilimanjaro">
+      <span class="chip-check"></span>
+      Amboseli &amp; Kilimanjaro
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Solio Rhino Reserve">
+      <span class="chip-check"></span>
+      Solio Rhino Reserve
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Diani Beach Staycation">
+      <span class="chip-check"></span>
+      Diani Beach Staycation
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Watamu Beach Escape">
+      <span class="chip-check"></span>
+      Watamu Beach Escape
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Car Hire">
+      <span class="chip-check"></span>
+      Car Hire
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Airport Transfer">
+      <span class="chip-check"></span>
+      Airport Transfer
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Safari + Beach Combo">
+      <span class="chip-check"></span>
+      Safari + Beach Combo
+    </label>
+    <label class="safari-chip">
+      <input type="checkbox" name="safari_services" value="Tailor-Made Itinerary">
+      <span class="chip-check"></span>
+      Tailor-Made Itinerary
+    </label>
+  </div>
+</div>
+          <div class="safari-field">
+            <label for="safari_notes">Notes (optional)</label>
+            <textarea id="safari_notes" name="safari_notes" rows="2" placeholder="Honeymoon, photography, dietary needs…"></textarea>
+          </div>
+
+          <div class="safari-submit-row">
+            <button type="button" class="safari-submit-wa" onclick="safariSendWhatsApp()">
+              <i class="fab fa-whatsapp"></i> WhatsApp
+            </button>
+            <button type="button" class="safari-submit-email" onclick="safariSendEmail()">
+              <i class="fa fa-envelope"></i> Email
+            </button>
+          </div>
+
+          <p class="safari-form-fine">
+            <i class="fa fa-lock"></i> No spam. Your details stay private.
+          </p>
+        </form>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================
+       MORE SERVICES
+       ============================================ -->
+
+    <!-- ============================================
+     MORE SERVICES
+     ============================================ -->
+<section class="safari-section" id="services" style="padding-top:96px;">
+  <div class="safari-section-head reveal">
+
+    <p class="safari-lead">
+      Safari is just the beginning. We also arrange beach stays, transport, and everything
+      in between — so your whole trip is handled in one place.
+    </p>
+  </div>
+<div class="services-grid">
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class="fa fa-route"></i></div>
+      <h4>Safari + Beach Combos</h4>
+      <p>
+        The classic Kenyan itinerary: Mara or Amboseli followed by Diani or Watamu.
+        One booking, one payment, seamless transitions.
+      </p>
+      <div class="service-cta-row">
+        <a href="#safari-form" class="service-cta-primary"
+           onclick="safariSelectService('Safari + Beach Combo');">
+          Enquire <i class="fa fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'blog:category' 'safari-beach-combos' %}" class="service-cta-secondary">
+          <i class="fa fa-book-open"></i> Learn more
+        </a>
+      </div>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class="fa fa-umbrella-beach"></i></div>
+      <h4>Beach Staycations</h4>
+      <p>
+        Diani, Watamu, Malindi, and the South Coast. Private villas, boutique hotels,
+        and ocean-front apartments — with airport transfers arranged.
+      </p>
+      <div class="service-cta-row">
+        <a href="#safari-form" class="service-cta-primary"
+           onclick="safariSelectService('Diani Beach Staycation');">
+          Enquire <i class="fa fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'blog:category' 'beach-staycations' %}" class="service-cta-secondary">
+          <i class="fa fa-book-open"></i> Learn more
+        </a>
+      </div>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class="fa fa-car"></i></div>
+      <h4>Car Hire</h4>
+      <p>
+        Self-drive or chauffeur-driven. 4x4 Land Cruisers for safari, saloons for city,
+        and vans for groups. Comprehensive insurance included.
+      </p>
+      <div class="service-cta-row">
+        <a href="#safari-form" class="service-cta-primary"
+           onclick="safariSelectService('Car Hire');">
+          Enquire <i class="fa fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'blog:category' 'car-hire' %}" class="service-cta-secondary">
+          <i class="fa fa-book-open"></i> Learn more
+        </a>
+      </div>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class="fa fa-plane-arrival"></i></div>
+      <h4>Airport Transfers</h4>
+      <p>
+        Meet-and-greet at JKIA or Wilson Airport. Vetted drivers, flight tracking,
+        and fixed pricing. Available 24/7.
+      </p>
+      <div class="service-cta-row">
+        <a href="#safari-form" class="service-cta-primary"
+           onclick="safariSelectService('Airport Transfer');">
+          Enquire <i class="fa fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'blog:category' 'airport-transfers' %}" class="service-cta-secondary">
+          <i class="fa fa-book-open"></i> Learn more
+        </a>
+      </div>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class="fa fa-water"></i></div>
+      <h4>Watamu &amp; Malindi</h4>
+      <p>
+        Marine parks, turtle nesting, and quiet white-sand beaches. Family-friendly
+        villas and boutique stays on the north coast.
+      </p>
+      <div class="service-cta-row">
+        <a href="#safari-form" class="service-cta-primary"
+           onclick="safariSelectService('Watamu Beach Escape');">
+          Enquire <i class="fa fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'blog:category' 'watamu-malindi' %}" class="service-cta-secondary">
+          <i class="fa fa-book-open"></i> Learn more
+        </a>
+      </div>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon"><i class="fa fa-calendar-check"></i></div>
+      <h4>Tailor-Made Itineraries</h4>
+      <p>
+        Honeymoons, multi-gen family trips, photography expeditions, and corporate
+        retreats. Tell us the brief — we'll build it.
+      </p>
+      <div class="service-cta-row">
+        <a href="#safari-form" class="service-cta-primary"
+           onclick="safariSelectService('Tailor-Made Itinerary');">
+          Enquire <i class="fa fa-arrow-right"></i>
+        </a>
+        <a href="{% url 'blog:category' 'tailor-made-itineraries' %}" class="service-cta-secondary">
+          <i class="fa fa-book-open"></i> Learn more
+        </a>
+      </div>
+    </div>
+
+</div>
+</section>
+
+  <!-- ============================================
+       PARALLAX STRIP
+       ============================================ -->
+  <section class="safari-parallax-strip">
+    <div class="safari-parallax-bg" id="safariParallaxBg"></div>
+    <div class="safari-parallax-overlay"></div>
+    <div class="safari-parallax-content">
+      <h2>The wild, refined.<br>Sunsets that stop time.</h2>
+      <p>
+        Kenya's savannah isn't just a destination — it's a feeling that stays with you.
+        Let us show you why.
+      </p>
+      <a href="#safari-form" class="btn-safari-primary">
+        <i class="fa fa-arrow-right"></i> Plan my trip
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================
+       HOW IT WORKS
+       ============================================ -->
+  <section class="safari-section" style="padding-top:0;">
+    <div class="safari-section-head reveal">
+      <div class="safari-kicker">How it works</div>
+      <h2 class="safari-h2">From enquiry to adventure in 4 steps</h2>
+      <p class="safari-lead">
+        We handle the logistics. You just show up ready to see Kenya at its finest.
+      </p>
+    </div>
+
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">01</div>
+        <h4>Tell us your dream</h4>
+        <p>Share your dates, group size, and what matters most — big cats, photography, romance, or family. We listen.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">02</div>
+        <h4>We craft your itinerary</h4>
+        <p>Within 24 hours you'll have a tailored proposal with lodge options, pricing, and a day-by-day plan.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">03</div>
+        <h4>You confirm &amp; we handle the rest</h4>
+        <p>Flights, transfers, park fees, dietary needs, special occasions — all arranged before you land in Nairobi.</p>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">04</div>
+        <h4>Arrive &amp; explore</h4>
+        <p>Your guide meets you at the airstrip. From there, it's just you and the wild.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       WHY BOOK WITH US
+       ============================================ -->
+  <section class="safari-section" style="background:#fff;max-width:none;border-radius:24px;margin:0 12px;">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="safari-section-head reveal">
+        <div class="safari-kicker">Why book with us</div>
+        <h2 class="safari-h2">Local knowledge, global standards</h2>
+        <p class="safari-lead">
+          We live here. We know the guides, the camps, and the seasons — and we'll tell you
+          honestly what's worth your money.
+        </p>
+      </div>
+
+      <div class="why-grid">
+        <div class="why-card reveal">
+          <div class="why-icon"><i class="fa fa-map-location-dot"></i></div>
+          <h4>Kenya-based team</h4>
+          <p>We're in Nairobi. We visit these camps ourselves and know which guides deliver the best sightings.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="why-icon"><i class="fa fa-hand-holding-dollar"></i></div>
+          <h4>No middleman markup</h4>
+          <p>Book direct with a local operator. You get the same lodges at better rates, with direct communication.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="why-icon"><i class="fa fa-route"></i></div>
+          <h4>Tailored, not templated</h4>
+          <p>Every itinerary is built for you. Honeymoon, photography, family, or solo — we adjust everything.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="why-icon"><i class="fa fa-headset"></i></div>
+          <h4>24/7 support in-country</h4>
+          <p>From arrival to departure, our team is reachable. Flight delays, dietary needs, last-minute changes — handled.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="why-icon"><i class="fa fa-leaf"></i></div>
+          <h4>Conservation-first</h4>
+          <p>We prioritise camps that employ locally, support community conservancies, and protect wildlife habitat.</p>
+        </div>
+        <div class="why-card reveal">
+          <div class="why-icon"><i class="fa fa-shield-halved"></i></div>
+          <h4>Financial protection</h4>
+          <p>Secure payment terms, clear cancellation policies, and full transparency on what's included.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FAQ
+       ============================================ -->
+  <section class="safari-section">
+    <div class="safari-section-head reveal">
+      <div class="safari-kicker">FAQ</div>
+      <h2 class="safari-h2">Before you book</h2>
+      <p class="safari-lead">The questions we hear most often.</p>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q" type="button" onclick="safariToggleFaq(this)">
+          When is the best time to visit?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          July–October is peak season for the Great Migration in the Maasai Mara. January–March is excellent for
+          calving season and fewer crowds. Amboseli is best June–October for clear Kilimanjaro views. We'll advise
+          based on your priorities.
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" type="button" onclick="safariToggleFaq(this)">
+          What's included in the package price?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          All packages include accommodation, all meals and drinks (including premium brands at most lodges),
+          twice-daily game drives, park fees, and airstrip transfers. International flights, visas, travel insurance,
+          and tips are not included unless stated otherwise.
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" type="button" onclick="safariToggleFaq(this)">
+          Do I need to be fit?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          No. Safaris are primarily vehicle-based. Walking safaris and balloon flights are optional. Most lodges
+          accommodate mobility needs — just let us know in advance.
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" type="button" onclick="safariToggleFaq(this)">
+          Can you arrange flights?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          Yes. We can book domestic flights from Nairobi (Wilson Airport) to the Mara, Amboseli, or Laikipia.
+          International flights are booked by you, but we'll advise on arrival times to match your safari schedule.
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" type="button" onclick="safariToggleFaq(this)">
+          Is it safe?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          Kenya's safari lodges are extremely safe. Guides are trained professionals, camps are unfenced but
+          guarded 24/7, and all transfers are handled by vetted drivers. We also include medical evacuation
+          insurance on most packages.
+        </div>
+      </div>
+
+      <div class="faq-item reveal">
+        <button class="faq-q" type="button" onclick="safariToggleFaq(this)">
+          What about children?
+          <i class="fa fa-plus"></i>
+        </button>
+        <div class="faq-a">
+          Many lodges welcome children, though some have minimum age requirements (usually 6+ for game drives).
+          We'll match you with family-friendly camps and can arrange private vehicles, shorter drives, and
+          child-focused activities.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================
+       FINAL CTA
+       ============================================ -->
+  <section style="padding:0 12px;">
+    <div class="safari-cta-band reveal">
+      <h2>Your Kenyan adventure starts with one message.</h2>
+      <p>
+        Tell us when you want to travel and what you're dreaming of. We'll send a tailored
+        itinerary within 24 hours — no obligation, no pressure.
+      </p>
+      <a href="#safari-form" class="btn-safari-primary">
+        <i class="fa fa-arrow-right"></i> Plan my trip
+      </a>
+    </div>
+  </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  'use strict';
+
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ============================================
+     PARTICLES
+     ============================================ */
+  var particles = document.getElementById('safariParticles');
+  if (particles && !reducedMotion) {
+    var count = window.innerWidth < 640 ? 12 : 24;
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('div');
+      p.className = 'safari-particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.top = Math.random() * 100 + '%';
+      p.style.animationDelay = (Math.random() * 14) + 's';
+      p.style.animationDuration = (10 + Math.random() * 8) + 's';
+      var sz = 2 + Math.random() * 3;
+      p.style.width = sz + 'px';
+      p.style.height = sz + 'px';
+      particles.appendChild(p);
+    }
+  }
+
+  /* ============================================
+     HERO MOUSE PARALLAX
+     ============================================ */
+  var hero = document.getElementById('safariHero');
+  var heroImg = document.getElementById('safariHeroImg');
+  var orbs = document.querySelectorAll('.safari-orb');
+
+  if (hero && !reducedMotion && window.matchMedia('(min-width: 1025px)').matches) {
+    var mouseX = 0, mouseY = 0;
+    var curX = 0, curY = 0;
+    var strength = 25;
+
+    hero.addEventListener('mousemove', function (e) {
+      var rect = hero.getBoundingClientRect();
+      mouseX = ((e.clientX - rect.left) / rect.width - 0.5) * strength;
+      mouseY = ((e.clientY - rect.top) / rect.height - 0.5) * strength;
+    });
+
+    (function animate() {
+      curX += (mouseX - curX) * 0.08;
+      curY += (mouseY - curY) * 0.08;
+
+      if (heroImg) {
+        heroImg.style.transform =
+          'translateZ(-400px) scale(1.35) translate(' +
+          (curX * 0.3) + 'px, ' + (curY * 0.3) + 'px)';
+      }
+
+      orbs.forEach(function (orb, i) {
+        var depth = (i + 1) * 0.35;
+        orb.style.transform =
+          'translate(' + (curX * depth) + 'px, ' + (curY * depth) + 'px)';
+      });
+
+      requestAnimationFrame(animate);
+    })();
+  }
+
+  /* ============================================
+     3D TILT CARDS
+     ============================================ */
+  var isTouch = window.matchMedia('(hover: none)').matches;
+  var tiltCards = document.querySelectorAll(
+    '.package-card, .lodge-card, .service-card, .step-card, .why-card'
+  );
+
+  if (tiltCards.length && !isTouch && !reducedMotion) {
+    tiltCards.forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var rect = card.getBoundingClientRect();
+        var x = (e.clientX - rect.left) / rect.width;
+        var y = (e.clientY - rect.top) / rect.height;
+        var rotX = (y - 0.5) * -10;
+        var rotY = (x - 0.5) * 10;
+        card.style.transform =
+          'perspective(1000px) rotateX(' + rotX + 'deg) rotateY(' + rotY +
+          'deg) translateZ(20px) scale(1.02)';
+        card.style.setProperty('--mx', (x * 100) + '%');
+        card.style.setProperty('--my', (y * 100) + '%');
+      });
+
+      card.addEventListener('mouseleave', function () {
+        card.style.transform =
+          'perspective(1000px) rotateX(0) rotateY(0) translateZ(0) scale(1)';
+      });
+    });
+  }
+
+  /* ============================================
+     PARALLAX STRIP
+     ============================================ */
+  var parallaxBg = document.getElementById('safariParallaxBg');
+  var ticking = false;
+
+  function updateParallax() {
+    if (parallaxBg) {
+      var strip = parallaxBg.parentElement;
+      var rect = strip.getBoundingClientRect();
+      var offset = rect.top * 0.4;
+      parallaxBg.style.transform = 'translateY(' + offset + 'px)';
+    }
+    ticking = false;
+  }
+
+  if (!reducedMotion) {
+    window.addEventListener('scroll', function () {
+      if (!ticking) {
+        requestAnimationFrame(updateParallax);
+        ticking = true;
+      }
+    }, { passive: true });
+  }
+
+  /* ============================================
+     SMOOTH SCROLL
+     ============================================ */
+  document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href');
+      if (id.length > 1) {
+        var el = document.querySelector(id);
+        if (el) {
+          e.preventDefault();
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          var input = el.querySelector('input, select, textarea');
+          if (input) setTimeout(function () { input.focus(); }, 500);
+        }
+      }
+    });
+  });
+
+  /* ============================================
+     FAQ
+     ============================================ */
+  window.safariToggleFaq = function (btn) {
+    var item = btn.closest('.faq-item');
+    var wasOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(function (i) {
+      i.classList.remove('open');
+    });
+    if (!wasOpen) item.classList.add('open');
+  };
+
+  /* ============================================
+     REVEAL ON SCROLL
+     ============================================ */
+  var els = document.querySelectorAll('.reveal');
+  if (els.length) {
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('visible'); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            io.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: 0.08 });
+      els.forEach(function (el) { io.observe(el); });
+    }
+  }
+
+  /* ============================================
+     MULTI-SELECT SERVICES (CHIPS)
+     ============================================ */
+  var chipInputs = document.querySelectorAll('input[name="safari_services"]');
+  var selectedCountEl = document.getElementById('safariSelectedCount');
+  var summaryEl = document.getElementById('safariServicesSummary');
+
+  function getSelectedServices() {
+    var out = [];
+    chipInputs.forEach(function (input) {
+      if (input.checked) out.push(input.value);
+    });
+    return out;
+  }
+
+  function updateSelectedCount() {
+    var services = getSelectedServices();
+    var n = services.length;
+
+    if (selectedCountEl) {
+      selectedCountEl.textContent = n ? '(' + n + ' selected)' : '';
+    }
+
+    if (summaryEl) {
+      if (n === 0) {
+        summaryEl.textContent = '';
+        summaryEl.style.display = 'none';
+      } else {
+        summaryEl.style.display = 'block';
+        summaryEl.innerHTML =
+          '<i class="fa fa-check-circle"></i> Selected: ' +
+          services.map(function (s) {
+            return '<strong>' + s + '</strong>';
+          }).join(', ');
+      }
+    }
+  }
+
+  chipInputs.forEach(function (input) {
+    input.addEventListener('change', updateSelectedCount);
+  });
+
+  // Public helper: pre-check a chip (called by service-card "Enquire" buttons)
+  window.safariSelectService = function (value) {
+    chipInputs.forEach(function (input) {
+      if (input.value === value) input.checked = true;
+    });
+    updateSelectedCount();
+  };
+
+  // Optional public helpers for "Select all / Clear"
+  window.safariSelectAll = function () {
+    chipInputs.forEach(function (input) { input.checked = true; });
+    updateSelectedCount();
+  };
+  window.safariClearAll = function () {
+    chipInputs.forEach(function (input) { input.checked = false; });
+    updateSelectedCount();
+  };
+
+  // Initialize count on page load (handles browser back/forward autofill)
+  updateSelectedCount();
+
+  /* ============================================
+     FORM → WHATSAPP / EMAIL
+     ============================================ */
+  function getSafariFormData() {
+    return {
+      name: (document.getElementById('safari_name') || {}).value || '',
+      email: (document.getElementById('safari_email') || {}).value || '',
+      phone: (document.getElementById('safari_phone') || {}).value || '',
+      dates: (document.getElementById('safari_dates') || {}).value || '',
+      guests: (document.getElementById('safari_guests') || {}).value || '',
+      services: getSelectedServices(),
+      notes: (document.getElementById('safari_notes') || {}).value || ''
+    };
+  }
+
+  function validateSafari(data) {
+    if (!data.name.trim()) {
+      alert('Please enter your name.');
+      return false;
+    }
+    if (!data.email.trim() && !data.phone.trim()) {
+      alert('Please enter either an email or phone number so we can reply.');
+      return false;
+    }
+    return true;
+  }
+
+  window.safariSendWhatsApp = function () {
+    var data = getSafariFormData();
+    if (!validateSafari(data)) return;
+
+    var servicesStr = data.services.length
+      ? data.services.join(', ')
+      : 'Not specified — recommend one';
+
+    var msg =
+      'Hi Welcome Kenya Safari! I would like to plan a trip.%0A%0A' +
+      'Name: ' + encodeURIComponent(data.name) + '%0A' +
+      'Email: ' + encodeURIComponent(data.email) + '%0A' +
+      'Phone: ' + encodeURIComponent(data.phone) + '%0A' +
+      'Dates: ' + encodeURIComponent(data.dates) + '%0A' +
+      'Guests: ' + encodeURIComponent(data.guests) + '%0A' +
+      'Interested in: ' + encodeURIComponent(servicesStr) + '%0A' +
+      'Notes: ' + encodeURIComponent(data.notes);
+
+    window.open('https://wa.me/254798246467?text=' + msg, '_blank');
+  };
+
+  window.safariSendEmail = function () {
+    var data = getSafariFormData();
+    if (!validateSafari(data)) return;
+
+    var servicesStr = data.services.length
+      ? data.services.join(', ')
+      : 'Not specified — recommend one';
+
+    var subject = 'Safari & Travel Enquiry — ' +
+      (data.services[0] || 'General');
+
+    var body =
+      'Hi Welcome Kenya Safari,\n\n' +
+      'I would like to plan a trip. Here are my details:\n\n' +
+      'Name: ' + data.name + '\n' +
+      'Email: ' + data.email + '\n' +
+      'Phone: ' + data.phone + '\n' +
+      'Travel dates: ' + data.dates + '\n' +
+      'Guests: ' + data.guests + '\n' +
+      'Interested in: ' + servicesStr + '\n' +
+      'Notes: ' + data.notes + '\n\n' +
+      'Please send me a tailored itinerary.\n\n' +
+      'Thank you!';
+
+    window.location.href =
+      'mailto:safari@welcomekenya.co.ke' +
+      '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+  };
+
+})();
+</script>
+{% endblock %}

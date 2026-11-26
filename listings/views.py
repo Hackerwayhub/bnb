@@ -857,11 +857,11 @@ def invest_landing(request):
 
 def safari_landing(request):
     context = {
-        'title': 'bnb.co.ke Safari & travel ',
-        'page_title': 'bnb.co.ke Safari',
+        'title': 'welcome Kenya Safari & travel ',
+        'page_title': 'welcome Kenya Safari',
         'meta_description': 'Curated luxury safari packages in Kenya. Stay at Mahali Mzuri, Angama Mara, and more.',
     }
-    return render(request, 'listings/safari.html', context)
+    return render(request, 'listings/welcomekenya.html', context)
 
 def bnb_faq(request):
     return render(request, 'faq/bnb_faq.html', {

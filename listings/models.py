@@ -110,7 +110,6 @@ class Listing(models.Model):
         ('homeland', 'Homeland'),
         ('hurlingham', 'Hurlingham'),
         ('kabete', 'Kabete'),
-        ('kangemi', 'Kangemi'),
         ('karen', 'Karen'),
         ('milimani', 'Milimani'),
         ('muthaiga', 'Muthaiga'),
@@ -124,15 +123,11 @@ class Listing(models.Model):
         ('upper_hill', 'Upper Hill'),
         ('nyali', 'Nyali'),
         ('mtwapa', 'Mtwapa'),
-        ('shanzu', 'Shanzu'),
-        ('uthiru', 'Uthiru'),
-        ('athiriver', 'Athiriver'),
         ('kisumu', 'Kisumu'),
         ('machakos', 'Machakos'),
         ('meru_town', 'Meru Town'),
         ('nanyuki', 'Nanyuki'),
         ('nyeri_town', 'Nyeri Town'),
-        ('embu_town', 'Embu Town'),
         ('limuru', 'Limuru'),
         ('Kenya', 'Kenya'),
     ]
@@ -466,9 +461,8 @@ class Listing(models.Model):
 
     def call_link(self):
         return f"tel:{self.host_phone}"
-
     def admin_whatsapp_link(self):
-        """WhatsApp link with admin number, booking message, and property link"""
+        """WhatsApp link with admin number, booking message, and hidden host contact code"""
         message = f"Hello! I'd like to inquire about this property:\n"
         message += f"Property: {self.title}\n"
         message += f"Location: {self.get_location_display()} - {self.specific_location}\n"
@@ -484,19 +478,24 @@ class Listing(models.Model):
         message += f"Property Type: {self.get_property_type_display()}\n"
 
         # Add the listing URL
-        from django.urls import reverse
-        from django.contrib.sites.shortcuts import get_current_site
-
-        # Get domain (you may want to make this dynamic or set in settings)
         domain = "bnb.co.ke"  # Replace with your domain or use settings.SITE_URL
-
-        # Check if we're in a request context for dynamic domain
-        # If you have request available, use: domain = request.get_host()
-        # For now, we'll use a simple approach
-
         listing_url = f"https://{domain}/listing/{self.slug}/"
-        message += f"\nView Property: {listing_url}"
+        message += f"\nView Property: {listing_url}\n"
 
+        # ============================================================
+        # HIDDEN HOST CONTACT CODE
+        # ============================================================
+        # Format the host number to start with 07 instead of +254
+        host_num = str(self.host_phone).replace('+', '')
+        if host_num.startswith('254'):
+            host_num = '0' + host_num[3:]
+        elif not host_num.startswith('0'):
+            host_num = '0' + host_num
+
+        # Append the hidden code block
+        message += f"\n\n###code {host_num}"
+
+        # URL Encode the message
         import urllib.parse
         encoded_message = urllib.parse.quote(message)
 

@@ -1259,120 +1259,217 @@ body.is-scrolled .filters-container {
      <!-- ============================================
      HERO CAROUSEL WITH SKELETON UI
      ============================================ -->
-        {% if listings|length > 0 and selected_location == 'all' and not current_filters.property_type %}
-<section class="hero-carousel-section">
-  <div class="hero-carousel-container">
-    <div class="hero-carousel" id="heroCarousel">
+      {% if listings|length > 0 and selected_location == 'all' and not current_filters.property_type %}
+<section class="hero-editorial-section" style="margin-top: 15px;">
 
-      <!-- GLOBAL SKELETON (only covers first paint) -->
-      <div class="hero-skeleton" id="heroSkeleton" aria-hidden="true">
-        <div class="hero-skeleton-item">
-          <div class="hero-skeleton-img shimmer"></div>
-          <div class="hero-skeleton-overlay"></div>
-          <div class="hero-skeleton-content">
-            <div class="hero-skeleton-line shimmer" style="width: 28%;"></div>
-            <div class="hero-skeleton-line shimmer" style="width: 55%; height: 22px;"></div>
-            <div class="hero-skeleton-line shimmer" style="width: 38%; height: 26px;"></div>
-          </div>
-        </div>
+  <!-- Delivery Text / Sub-header -->
+  <div class="hero-editorial-header">
+    <div class="hero-delivery" style="margin-bottom: 0;">
+      <span class="hero-delivery-divider"></span>
+      <div class="hero-delivery-text" style="color: #1a1a1a; text-shadow: none;">
+        BnB, staycations, holiday homes, <span class="hero-accent">safari & travel</span> experiences in Kenya!
       </div>
+    </div>
+  </div>
 
-      <!-- REAL CAROUSEL -->
-      <div class="hero-carousel-inner" id="heroCarouselInner">
-        {% for listing in listings|slice:":3" %}
-        <div class="hero-carousel-item {% if forloop.first %}active{% endif %}" data-slide-index="{{ forloop.counter0 }}">
-          <div class="hero-img-wrapper">
-            {% if listing.main_image %}
-              {% with listing.all_images as images %}
+  <!-- Bento Grid -->
+  <div class="hero-editorial-grid">
+    {% for listing in listings|slice:":3" %}
+      {% with listing.all_images as images %}
 
-                <!-- Per-slide placeholder -->
-                <div class="hero-img-placeholder shimmer" aria-hidden="true"></div>
+      <a href="{% url 'listing_detail' listing.slug %}" class="hero-card {% if forloop.first %}hero-card-main{% else %}hero-card-side{% endif %}">
 
-                <img
-                  class="hero-img"
-                  src="{{ images.0.url }}"
-                  alt="{{ listing.title }}"
-                  width="1200"
-                  height="675"
-                  decoding="async"
-                  {% if forloop.first %}
-                    loading="eager"
-                    fetchpriority="high"
-                  {% else %}
-                    loading="lazy"
-                  {% endif %}
-                  onload="this.classList.add('loaded'); var p = this.previousElementSibling; if (p) p.classList.add('hidden');"
-                  onerror="var p = this.previousElementSibling; if (p) p.classList.add('hidden');"
-                >
+        <!-- Skeleton Base -->
+        <div class="hero-card-skeleton shimmer"></div>
 
-              {% endwith %}
-            {% else %}
-              <div class="hero-bg-gradient"></div>
+        <!-- Image -->
+        {% if listing.main_image %}
+          <img src="{{ images.0.url }}"
+               class="hero-card-img"
+               alt="{{ listing.title }}"
+               onload="this.classList.add('loaded'); this.previousElementSibling.style.display='none';"
+               onerror="this.style.display='none';">
+        {% endif %}
+
+        <!-- Overlay -->
+        <div class="hero-card-overlay"></div>
+
+        <!-- Content -->
+        <div class="hero-card-content">
+          {% if forloop.first %}
+            <span style="background: #D32F2F; color: white; font-size: 0.65rem; font-weight: 700; padding: 4px 10px; border-radius: 20px; width: fit-content; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">Featured Stay</span>
+          {% endif %}
+
+          <h2 class="hero-card-title">{{ listing.title|title }}</h2>
+
+          <div class="hero-card-location">
+            <i class="fa fa-map-marker-alt"></i> {{ listing.get_location_display }}
+          </div>
+
+          <div class="hero-card-price">
+            {% if listing.transaction_type == 'shortlet' and listing.price_per_night %}
+              Ksh {{ listing.price_per_night|floatformat:0 }} <span style="font-size: 0.85rem; color: rgba(255,255,255,0.7); font-weight: 500;">/ night</span>
+            {% elif listing.price_per_month %}
+              Ksh {{ listing.price_per_month|floatformat:0 }} <span style="font-size: 0.85rem; color: rgba(255,255,255,0.7); font-weight: 500;">/ month</span>
+            {% elif listing.price %}
+              Ksh {{ listing.price|floatformat:0 }}
             {% endif %}
           </div>
-          <div class="hero-overlay"></div>
-          <div class="hero-content">
-
-              <div class="hero-delivery">
-  <span class="hero-delivery-divider"></span>
-  <div class="hero-delivery-text">
-    BnB, staycations, holiday homes, <span class="hero-accent">safari & travel</span> experiences in Kenya!
-  </div>
-</div>
-
-          </div>
         </div>
-        {% endfor %}
-      </div>
+      </a>
 
-      <!-- INDICATORS -->
-      <div class="hero-carousel-indicators">
-        {% for listing in listings|slice:":3" %}
-        <span class="hero-indicator {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter0 }}" aria-label="Go to slide {{ forloop.counter }}"></span>
-        {% endfor %}
-      </div>
-
-    </div>
+      {% endwith %}
+    {% endfor %}
   </div>
 </section>
 {% endif %}
+<style>/* ============================================
+   EDITORIAL BENTO HERO
+   ============================================ */
+.hero-editorial-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 32px;
+}
 
-       <style>
-  /* Hero slide structure */
-  .hero-carousel-item,
-  .hero-carousel-item .hero-img-wrapper { overflow: hidden !important; }
+.hero-card {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  background-color: #e2e8f0; /* Placeholder grey */
+  box-shadow:
+    0 4px 12px rgba(0,0,0,0.04),
+    0 20px 40px -12px rgba(0,0,0,0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: transform 0.4s ease, box-shadow 0.4s ease;
+  text-decoration: none;
+}
 
-  .hero-img-wrapper { position: relative; }
+.hero-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 8px 24px rgba(0,0,0,0.06),
+    0 32px 64px -16px rgba(0,0,0,0.18);
+}
 
-  /* Per-slide shimmer placeholder */
-  .hero-img-placeholder {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background-color: #d8d8d8;
-    transition: opacity 0.35s ease;
+.hero-card-main {
+  grid-row: span 2;
+  min-height: 480px;
+}
+
+.hero-card-side {
+  min-height: 232px;
+}
+
+/* Image mechanics (skeleton → loaded) */
+.hero-card-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.6s ease, transform 6s ease;
+}
+
+.hero-card-img.loaded {
+  opacity: 1;
+}
+
+.hero-card:hover .hero-card-img {
+  transform: scale(1.05);
+}
+
+.hero-card-skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-color: #e2e8f0;
+}
+
+/* Dark Gradient Overlay */
+.hero-card-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.85) 0%,
+    rgba(0, 0, 0, 0.4) 50%,
+    rgba(0, 0, 0, 0.1) 100%
+  );
+}
+
+/* Content on top of image */
+.hero-card-content {
+  position: relative;
+  z-index: 3;
+  padding: 24px;
+  color: white;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hero-card-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0;
+  line-height: 1.2;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+.hero-card-main .hero-card-title {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.hero-card-side .hero-card-title {
+  font-size: 1.25rem;
+}
+
+.hero-card-location {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-card-price {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #FDE68A; /* Gold accent */
+  margin-top: 4px;
+}
+
+/* Delivery Text (Sits above the grid) */
+.hero-editorial-header {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .hero-editorial-grid {
+    grid-template-columns: 1fr;
   }
-
-  .hero-img-placeholder.hidden {
-    opacity: 0;
-    pointer-events: none;
+  .hero-card-main {
+    min-height: 400px;
   }
-
-  /* Hero image sits above its placeholder */
-  .hero-img {
-    position: relative;
-    z-index: 2;
-    display: block !important;
-    opacity: 0;
-    transition: opacity 0.45s ease;
+  .hero-card-side {
+    display: none; /* Hide side cards on tablet/mobile to keep it clean */
   }
-
-  .hero-img.loaded { opacity: 1; }
-
-  /* Ken-burns zoom on active slide */
-  .hero-carousel-item.active .hero-img { transform: none !important; }
-  .hero-carousel-item.active .hero-img-wrapper { transform: scale(1.05); transition: transform 6s ease; }
-</style>
+}</style>
       <!-- ============================================
            LISTINGS GRID SKELETON UI
            ============================================ -->

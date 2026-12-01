@@ -489,6 +489,68 @@ img, iframe, video {
   .booking-card, .btn, .map-section, .reviews-actions { display: none; }
   .listing-detail-container { padding: 0; }
 }
+
+    /* ============================================
+   AMENITIES - HORIZONTAL LAYOUT
+   ============================================ */
+.amenities-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 18px 24px;
+  margin-top: 10px;
+}
+
+.amenity-group {
+  background: #fafafa;
+  border: 1px solid #eee;
+  border-radius: 12px;
+  padding: 14px 16px;
+  min-width: 0;
+}
+
+.amenity-group-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #444;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e5e5e5;
+  letter-spacing: 0.01em;
+}
+
+.amenities-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.amenities-row .amenity-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 0;
+  font-size: 0.9rem;
+  color: #333;
+  white-space: nowrap;
+}
+
+.amenities-row .amenity-item i {
+  color: #28a745;
+  font-size: 0.95rem;
+  width: 18px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* Responsive tweaks */
+@media (max-width: 480px) {
+  .amenities-columns {
+    grid-template-columns: 1fr;
+  }
+  .amenities-row .amenity-item {
+    white-space: normal;
+  }
+}
 </style>
 
 {% if messages %}
@@ -592,146 +654,158 @@ img, iframe, video {
         {% endif %}
       </div>
 
-      <!-- Property Details Section -->
-      <div class="property-details-section" style="margin-bottom: 30px;">
+    <!-- Property Details Section - Horizontal Layout -->
+<div class="property-details-section" style="margin-bottom: 30px;">
 
-        <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">Amenities</h3>
+  <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">Amenities</h3>
 
-        {% if listing.wifi or listing.parking or listing.kitchen %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Basic</h4>
-        <div class="amenities-grid">
-          {% if listing.wifi %}<div class="amenity-item"><i class="fa fa-wifi" aria-hidden="true"></i><span>WiFi</span></div>{% endif %}
-          {% if listing.parking %}<div class="amenity-item"><i class="fa fa-car" aria-hidden="true"></i><span>Parking</span></div>{% endif %}
-          {% if listing.kitchen %}<div class="amenity-item"><i class="fa fa-utensils" aria-hidden="true"></i><span>Kitchen</span></div>{% endif %}
-        </div>
-        {% endif %}
+  <div class="amenities-columns">
 
-        {% if listing.gym or listing.pool or listing.spa or listing.sauna or listing.steam_room %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Fitness &amp; Wellness</h4>
-        <div class="amenities-grid">
-          {% if listing.gym %}<div class="amenity-item"><i class="fa fa-dumbbell" aria-hidden="true"></i><span>Gym</span></div>{% endif %}
-          {% if listing.pool %}<div class="amenity-item"><i class="fa fa-swimmer" aria-hidden="true"></i><span>Swimming Pool</span></div>{% endif %}
-          {% if listing.spa %}<div class="amenity-item"><i class="fa fa-spa" aria-hidden="true"></i><span>Spa</span></div>{% endif %}
-          {% if listing.sauna %}<div class="amenity-item"><i class="fa fa-hot-tub" aria-hidden="true"></i><span>Sauna</span></div>{% endif %}
-          {% if listing.steam_room %}<div class="amenity-item"><i class="fa fa-water" aria-hidden="true"></i><span>Steam Room</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.ac or listing.heating or listing.ceiling_fans or listing.fireplace %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Climate Control</h4>
-        <div class="amenities-grid">
-          {% if listing.ac %}<div class="amenity-item"><i class="fa fa-snowflake" aria-hidden="true"></i><span>Air Conditioning</span></div>{% endif %}
-          {% if listing.heating %}<div class="amenity-item"><i class="fa fa-fire" aria-hidden="true"></i><span>Heating</span></div>{% endif %}
-          {% if listing.ceiling_fans %}<div class="amenity-item"><i class="fa fa-fan" aria-hidden="true"></i><span>Ceiling Fans</span></div>{% endif %}
-          {% if listing.fireplace %}<div class="amenity-item"><i class="fa fa-fireplace" aria-hidden="true"></i><span>Fireplace</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.tv or listing.sound_system or listing.home_theater %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Entertainment</h4>
-        <div class="amenities-grid">
-          {% if listing.tv %}<div class="amenity-item"><i class="fa fa-tv" aria-hidden="true"></i><span>TV</span></div>{% endif %}
-          {% if listing.sound_system %}<div class="amenity-item"><i class="fa fa-music" aria-hidden="true"></i><span>Sound System</span></div>{% endif %}
-          {% if listing.home_theater %}<div class="amenity-item"><i class="fa fa-film" aria-hidden="true"></i><span>Home Theater</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.balcony or listing.terrace or listing.garden or listing.roof_terrace or listing.bbq_area or listing.outdoor_shower %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Outdoor Features</h4>
-        <div class="amenities-grid">
-          {% if listing.balcony %}<div class="amenity-item"><i class="fa fa-home" aria-hidden="true"></i><span>Balcony</span></div>{% endif %}
-          {% if listing.terrace %}<div class="amenity-item"><i class="fa fa-sun" aria-hidden="true"></i><span>Terrace</span></div>{% endif %}
-          {% if listing.garden %}<div class="amenity-item"><i class="fa fa-leaf" aria-hidden="true"></i><span>Garden</span></div>{% endif %}
-          {% if listing.roof_terrace %}<div class="amenity-item"><i class="fa fa-cloud-sun" aria-hidden="true"></i><span>Roof Terrace</span></div>{% endif %}
-          {% if listing.bbq_area %}<div class="amenity-item"><i class="fa fa-utensils" aria-hidden="true"></i><span>BBQ Area</span></div>{% endif %}
-          {% if listing.outdoor_shower %}<div class="amenity-item"><i class="fa fa-shower" aria-hidden="true"></i><span>Outdoor Shower</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.cctv or listing.security_guards or listing.electric_fence or listing.secure_compound or listing.alarm_system %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Security</h4>
-        <div class="amenities-grid">
-          {% if listing.cctv %}<div class="amenity-item"><i class="fa fa-video" aria-hidden="true"></i><span>CCTV</span></div>{% endif %}
-          {% if listing.security_guards %}<div class="amenity-item"><i class="fa fa-user-shield" aria-hidden="true"></i><span>Security Guards</span></div>{% endif %}
-          {% if listing.electric_fence %}<div class="amenity-item"><i class="fa fa-bolt" aria-hidden="true"></i><span>Electric Fence</span></div>{% endif %}
-          {% if listing.secure_compound %}<div class="amenity-item"><i class="fa fa-lock" aria-hidden="true"></i><span>Secure Compound</span></div>{% endif %}
-          {% if listing.alarm_system %}<div class="amenity-item"><i class="fa fa-bell" aria-hidden="true"></i><span>Alarm System</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.generator or listing.solar_panels or listing.water_tank or listing.borehole or listing.backup_water or listing.internet_fiber %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Utilities</h4>
-        <div class="amenities-grid">
-          {% if listing.generator %}<div class="amenity-item"><i class="fa fa-bolt" aria-hidden="true"></i><span>Generator</span></div>{% endif %}
-          {% if listing.solar_panels %}<div class="amenity-item"><i class="fa fa-solar-panel" aria-hidden="true"></i><span>Solar Panels</span></div>{% endif %}
-          {% if listing.water_tank %}<div class="amenity-item"><i class="fa fa-water" aria-hidden="true"></i><span>Water Tank</span></div>{% endif %}
-          {% if listing.borehole %}<div class="amenity-item"><i class="fa fa-tint" aria-hidden="true"></i><span>Borehole</span></div>{% endif %}
-          {% if listing.backup_water %}<div class="amenity-item"><i class="fa fa-tint" aria-hidden="true"></i><span>Backup Water</span></div>{% endif %}
-          {% if listing.internet_fiber %}<div class="amenity-item"><i class="fa fa-globe" aria-hidden="true"></i><span>Fiber Internet</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.elevator or listing.wheelchair_accessible or listing.reception or listing.lobby or listing.concierge or listing.laundry_room or listing.play_area or listing.pet_friendly %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Building Amenities</h4>
-        <div class="amenities-grid">
-          {% if listing.elevator %}<div class="amenity-item"><i class="fa fa-arrow-up" aria-hidden="true"></i><span>Elevator</span></div>{% endif %}
-          {% if listing.wheelchair_accessible %}<div class="amenity-item"><i class="fa fa-wheelchair" aria-hidden="true"></i><span>Wheelchair Accessible</span></div>{% endif %}
-          {% if listing.reception %}<div class="amenity-item"><i class="fa fa-desk" aria-hidden="true"></i><span>Reception</span></div>{% endif %}
-          {% if listing.lobby %}<div class="amenity-item"><i class="fa fa-couch" aria-hidden="true"></i><span>Lobby</span></div>{% endif %}
-          {% if listing.concierge %}<div class="amenity-item"><i class="fa fa-bell-concierge" aria-hidden="true"></i><span>Concierge</span></div>{% endif %}
-          {% if listing.laundry_room %}<div class="amenity-item"><i class="fa fa-washer" aria-hidden="true"></i><span>Laundry Room</span></div>{% endif %}
-          {% if listing.play_area %}<div class="amenity-item"><i class="fa fa-child" aria-hidden="true"></i><span>Children's Play Area</span></div>{% endif %}
-          {% if listing.pet_friendly %}<div class="amenity-item"><i class="fa fa-paw" aria-hidden="true"></i><span>Pet Friendly</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.house_staff or listing.askari or listing.caretaker %}
-        <h4 style="font-size: 1rem; font-weight: 600; margin: 15px 0 10px; color: #555;">Staff Included</h4>
-        <div class="amenities-grid">
-          {% if listing.house_staff %}<div class="amenity-item"><i class="fa fa-broom" aria-hidden="true"></i><span>House Staff</span></div>{% endif %}
-          {% if listing.askari %}<div class="amenity-item"><i class="fa fa-shield" aria-hidden="true"></i><span>Askari (Guard)</span></div>{% endif %}
-          {% if listing.caretaker %}<div class="amenity-item"><i class="fa fa-tools" aria-hidden="true"></i><span>Caretaker</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.virtual_tour_url or listing.youtube_video_id %}
-        <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">Virtual Tour</h3>
-        <div style="margin-top: 15px;">
-          {% if listing.virtual_tour_url %}
-          <a href="{{ listing.virtual_tour_url }}" target="_blank" class="btn" style="background: #6f42c1; color: white; display: inline-flex; width: auto; padding: 10px 20px;">
-            <i class="fa fa-vr-cardboard" aria-hidden="true"></i> View 3D Tour
-          </a>
-          {% endif %}
-          {% if listing.youtube_video_id %}
-          <a href="https://www.youtube.com/watch?v={{ listing.youtube_video_id }}" target="_blank" class="btn" style="background: #ff0000; color: white; display: inline-flex; width: auto; padding: 10px 20px;">
-            <i class="fa fa-youtube" aria-hidden="true"></i> Watch Video
-          </a>
-          {% endif %}
-        </div>
-        {% endif %}
-
-        {% if listing.servant_quarters or listing.store_rooms or listing.title_deed or listing.loan_available %}
-        <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">Additional Features</h3>
-        <div class="amenities-grid">
-          {% if listing.servant_quarters %}<div class="amenity-item"><i class="fa fa-home" aria-hidden="true"></i><span>Servant Quarters</span></div>{% endif %}
-          {% if listing.store_rooms %}<div class="amenity-item"><i class="fa fa-archive" aria-hidden="true"></i><span>Store Rooms</span></div>{% endif %}
-          {% if listing.title_deed %}<div class="amenity-item"><i class="fa fa-file-contract" aria-hidden="true"></i><span>Title Deed Available</span></div>{% endif %}
-          {% if listing.loan_available %}<div class="amenity-item"><i class="fa fa-hand-holding-usd" aria-hidden="true"></i><span>Financing Available</span></div>{% endif %}
-        </div>
-        {% endif %}
-
-        <!-- Description -->
-        <div class="description-section" style="margin-top: 30px;">
-          <h2 class="section-title">Description</h2>
-          <div class="description-content">
-            {% if listing.description %}
-              {{ listing.description|linebreaks }}
-            {% else %}
-              <p>This beautiful {{ listing.get_property_type_display|lower }} offers comfortable accommodation in {{ listing.get_location_display }}. Perfect for your stay!</p>
-            {% endif %}
-          </div>
-        </div>
+    {% if listing.wifi or listing.parking or listing.kitchen %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Basic</h4>
+      <div class="amenities-row">
+        {% if listing.wifi %}<div class="amenity-item"><i class="fa fa-wifi" aria-hidden="true"></i><span>WiFi</span></div>{% endif %}
+        {% if listing.parking %}<div class="amenity-item"><i class="fa fa-car" aria-hidden="true"></i><span>Parking</span></div>{% endif %}
+        {% if listing.kitchen %}<div class="amenity-item"><i class="fa fa-utensils" aria-hidden="true"></i><span>Kitchen</span></div>{% endif %}
       </div>
+    </div>
+    {% endif %}
+
+    {% if listing.gym or listing.pool or listing.spa or listing.sauna or listing.steam_room %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Fitness &amp; Wellness</h4>
+      <div class="amenities-row">
+        {% if listing.gym %}<div class="amenity-item"><i class="fa fa-dumbbell" aria-hidden="true"></i><span>Gym</span></div>{% endif %}
+        {% if listing.pool %}<div class="amenity-item"><i class="fa fa-swimmer" aria-hidden="true"></i><span>Swimming Pool</span></div>{% endif %}
+        {% if listing.spa %}<div class="amenity-item"><i class="fa fa-spa" aria-hidden="true"></i><span>Spa</span></div>{% endif %}
+        {% if listing.sauna %}<div class="amenity-item"><i class="fa fa-hot-tub" aria-hidden="true"></i><span>Sauna</span></div>{% endif %}
+        {% if listing.steam_room %}<div class="amenity-item"><i class="fa fa-water" aria-hidden="true"></i><span>Steam Room</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.ac or listing.heating or listing.ceiling_fans or listing.fireplace %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Climate Control</h4>
+      <div class="amenities-row">
+        {% if listing.ac %}<div class="amenity-item"><i class="fa fa-snowflake" aria-hidden="true"></i><span>Air Conditioning</span></div>{% endif %}
+        {% if listing.heating %}<div class="amenity-item"><i class="fa fa-fire" aria-hidden="true"></i><span>Heating</span></div>{% endif %}
+        {% if listing.ceiling_fans %}<div class="amenity-item"><i class="fa fa-fan" aria-hidden="true"></i><span>Ceiling Fans</span></div>{% endif %}
+        {% if listing.fireplace %}<div class="amenity-item"><i class="fa fa-fireplace" aria-hidden="true"></i><span>Fireplace</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.tv or listing.sound_system or listing.home_theater %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Entertainment</h4>
+      <div class="amenities-row">
+        {% if listing.tv %}<div class="amenity-item"><i class="fa fa-tv" aria-hidden="true"></i><span>TV</span></div>{% endif %}
+        {% if listing.sound_system %}<div class="amenity-item"><i class="fa fa-music" aria-hidden="true"></i><span>Sound System</span></div>{% endif %}
+        {% if listing.home_theater %}<div class="amenity-item"><i class="fa fa-film" aria-hidden="true"></i><span>Home Theater</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.balcony or listing.terrace or listing.garden or listing.roof_terrace or listing.bbq_area or listing.outdoor_shower %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Outdoor Features</h4>
+      <div class="amenities-row">
+        {% if listing.balcony %}<div class="amenity-item"><i class="fa fa-home" aria-hidden="true"></i><span>Balcony</span></div>{% endif %}
+        {% if listing.terrace %}<div class="amenity-item"><i class="fa fa-sun" aria-hidden="true"></i><span>Terrace</span></div>{% endif %}
+        {% if listing.garden %}<div class="amenity-item"><i class="fa fa-leaf" aria-hidden="true"></i><span>Garden</span></div>{% endif %}
+        {% if listing.roof_terrace %}<div class="amenity-item"><i class="fa fa-cloud-sun" aria-hidden="true"></i><span>Roof Terrace</span></div>{% endif %}
+        {% if listing.bbq_area %}<div class="amenity-item"><i class="fa fa-utensils" aria-hidden="true"></i><span>BBQ Area</span></div>{% endif %}
+        {% if listing.outdoor_shower %}<div class="amenity-item"><i class="fa fa-shower" aria-hidden="true"></i><span>Outdoor Shower</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.cctv or listing.security_guards or listing.electric_fence or listing.secure_compound or listing.alarm_system %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Security</h4>
+      <div class="amenities-row">
+        {% if listing.cctv %}<div class="amenity-item"><i class="fa fa-video" aria-hidden="true"></i><span>CCTV</span></div>{% endif %}
+        {% if listing.security_guards %}<div class="amenity-item"><i class="fa fa-user-shield" aria-hidden="true"></i><span>Security Guards</span></div>{% endif %}
+        {% if listing.electric_fence %}<div class="amenity-item"><i class="fa fa-bolt" aria-hidden="true"></i><span>Electric Fence</span></div>{% endif %}
+        {% if listing.secure_compound %}<div class="amenity-item"><i class="fa fa-lock" aria-hidden="true"></i><span>Secure Compound</span></div>{% endif %}
+        {% if listing.alarm_system %}<div class="amenity-item"><i class="fa fa-bell" aria-hidden="true"></i><span>Alarm System</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.generator or listing.solar_panels or listing.water_tank or listing.borehole or listing.backup_water or listing.internet_fiber %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Utilities</h4>
+      <div class="amenities-row">
+        {% if listing.generator %}<div class="amenity-item"><i class="fa fa-bolt" aria-hidden="true"></i><span>Generator</span></div>{% endif %}
+        {% if listing.solar_panels %}<div class="amenity-item"><i class="fa fa-solar-panel" aria-hidden="true"></i><span>Solar Panels</span></div>{% endif %}
+        {% if listing.water_tank %}<div class="amenity-item"><i class="fa fa-water" aria-hidden="true"></i><span>Water Tank</span></div>{% endif %}
+        {% if listing.borehole %}<div class="amenity-item"><i class="fa fa-tint" aria-hidden="true"></i><span>Borehole</span></div>{% endif %}
+        {% if listing.backup_water %}<div class="amenity-item"><i class="fa fa-tint" aria-hidden="true"></i><span>Backup Water</span></div>{% endif %}
+        {% if listing.internet_fiber %}<div class="amenity-item"><i class="fa fa-globe" aria-hidden="true"></i><span>Fiber Internet</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.elevator or listing.wheelchair_accessible or listing.reception or listing.lobby or listing.concierge or listing.laundry_room or listing.play_area or listing.pet_friendly %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Building Amenities</h4>
+      <div class="amenities-row">
+        {% if listing.elevator %}<div class="amenity-item"><i class="fa fa-arrow-up" aria-hidden="true"></i><span>Elevator</span></div>{% endif %}
+        {% if listing.wheelchair_accessible %}<div class="amenity-item"><i class="fa fa-wheelchair" aria-hidden="true"></i><span>Wheelchair Accessible</span></div>{% endif %}
+        {% if listing.reception %}<div class="amenity-item"><i class="fa fa-desk" aria-hidden="true"></i><span>Reception</span></div>{% endif %}
+        {% if listing.lobby %}<div class="amenity-item"><i class="fa fa-couch" aria-hidden="true"></i><span>Lobby</span></div>{% endif %}
+        {% if listing.concierge %}<div class="amenity-item"><i class="fa fa-bell-concierge" aria-hidden="true"></i><span>Concierge</span></div>{% endif %}
+        {% if listing.laundry_room %}<div class="amenity-item"><i class="fa fa-washer" aria-hidden="true"></i><span>Laundry Room</span></div>{% endif %}
+        {% if listing.play_area %}<div class="amenity-item"><i class="fa fa-child" aria-hidden="true"></i><span>Children's Play Area</span></div>{% endif %}
+        {% if listing.pet_friendly %}<div class="amenity-item"><i class="fa fa-paw" aria-hidden="true"></i><span>Pet Friendly</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if listing.house_staff or listing.askari or listing.caretaker %}
+    <div class="amenity-group">
+      <h4 class="amenity-group-title">Staff Included</h4>
+      <div class="amenities-row">
+        {% if listing.house_staff %}<div class="amenity-item"><i class="fa fa-broom" aria-hidden="true"></i><span>House Staff</span></div>{% endif %}
+        {% if listing.askari %}<div class="amenity-item"><i class="fa fa-shield" aria-hidden="true"></i><span>Askari (Guard)</span></div>{% endif %}
+        {% if listing.caretaker %}<div class="amenity-item"><i class="fa fa-tools" aria-hidden="true"></i><span>Caretaker</span></div>{% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  {% if listing.virtual_tour_url or listing.youtube_video_id or listing.servant_quarters or listing.store_rooms or listing.title_deed or listing.loan_available %}
+  <h3 class="section-title" style="font-size: 1.2rem; margin-top: 20px;">Additional Features &amp; Media</h3>
+  <div class="amenities-row" style="flex-wrap: wrap;">
+    {% if listing.servant_quarters %}<div class="amenity-item"><i class="fa fa-home" aria-hidden="true"></i><span>Servant Quarters</span></div>{% endif %}
+    {% if listing.store_rooms %}<div class="amenity-item"><i class="fa fa-archive" aria-hidden="true"></i><span>Store Rooms</span></div>{% endif %}
+    {% if listing.title_deed %}<div class="amenity-item"><i class="fa fa-file-contract" aria-hidden="true"></i><span>Title Deed</span></div>{% endif %}
+    {% if listing.loan_available %}<div class="amenity-item"><i class="fa fa-hand-holding-usd" aria-hidden="true"></i><span>Financing Available</span></div>{% endif %}
+    {% if listing.virtual_tour_url %}
+      <a href="{{ listing.virtual_tour_url }}" target="_blank" class="amenity-item" style="text-decoration: none; color: #6f42c1;"><i class="fa fa-vr-cardboard" aria-hidden="true"></i><span>3D Tour</span></a>
+    {% endif %}
+    {% if listing.youtube_video_id %}
+      <a href="https://www.youtube.com/watch?v={{ listing.youtube_video_id }}" target="_blank" class="amenity-item" style="text-decoration: none; color: #ff0000;"><i class="fa fa-youtube" aria-hidden="true"></i><span>Video</span></a>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Description -->
+  <div class="description-section" style="margin-top: 30px;">
+    <h2 class="section-title">Description</h2>
+    <div class="description-content">
+      {% if listing.description %}
+        {{ listing.description|linebreaks }}
+      {% else %}
+        <p>This beautiful {{ listing.get_property_type_display|lower }} offers comfortable accommodation in {{ listing.get_location_display }}. Perfect for your stay!</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
     </div>
 
     <!-- Right Column - Booking & Host Info -->

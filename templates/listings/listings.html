@@ -3198,17 +3198,17 @@ document.addEventListener('DOMContentLoaded', function () {
   updateOnScroll();
 })();
 </script>
-
 <script>
 /* ============================================
    SEARCH BUTTON — SMART REVEAL + BIDIRECTIONAL ADVANCE
 
    Rules:
-   - Button starts HIDDEN on every page load (even if URL is pre-filtered).
-   - Button appears the moment the user picks any filter during this view.
-   - Picking a location focuses the property field.
-   - Picking a property type focuses the location field.
-   - Enter in either field submits (if at least one filter is set).
+   - Button starts HIDDEN on every page load (even pre-filtered URLs).
+   - Button appears the moment the user picks a filter during this view.
+   - Picking location → focus property (only if property is empty).
+   - Picking property type → focus location (only if location is empty).
+   - No ping-ponging once both fields are filled.
+   - Enter in either field submits if at least one filter is set.
    ============================================ */
 (function () {
   'use strict';
@@ -3222,10 +3222,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!btn) return;
 
-    // Tracks "has the user interacted with a filter during THIS page view?"
-    // Starts false even if the URL is pre-filtered. Resets on load.
+    // Tracks whether the user has interacted with a filter during THIS
+    // page view. Starts false even on pre-filtered URLs. Not used as a
+    // hard gate right now (button visibility is driven by the hidden
+    // select values + input text), but kept for future gating.
     let userHasInteracted = false;
 
+    /* ---------- BUTTON VISIBILITY ---------- */
     function reveal() {
       btn.classList.add('is-active');
       const pill = btn.closest('.filters-section');
@@ -3238,15 +3241,21 @@ document.addEventListener('DOMContentLoaded', function () {
       if (pill) pill.classList.remove('has-search-active');
     }
 
+    /* ---------- ADVANCE HELPER ----------
+       Only moves focus to the target field if it's currently empty.
+       Prevents ping-ponging once both fields are filled.
+    ------------------------------------ */
     function advanceTo(el) {
       if (!el) return;
-      // Small delay so the closing dropdown doesn't steal focus back
+      // Skip if the target already has a value — user already filled it
+      if (el.value && el.value.trim() !== '') return;
+
       setTimeout(function () {
         el.focus({ preventScroll: true });
       }, 120);
     }
 
-    /* ---------- LOCATION ---------- */
+    /* ---------- LOCATION SELECT ---------- */
     if (hiddenLoc) {
       let prevVal = hiddenLoc.value;
       hiddenLoc.addEventListener('change', function () {
@@ -3255,21 +3264,20 @@ document.addEventListener('DOMContentLoaded', function () {
 
         if (!changed) return;
 
-        // A real selection (not "all") → reveal + advance
         if (hiddenLoc.value !== 'all' && hiddenLoc.value !== '') {
           userHasInteracted = true;
           reveal();
+          // Jump to property only if property isn't already set
           advanceTo(propInput);
-        }
-        // Cleared location → hide only if property is also empty
-        else {
+        } else {
+          // Location cleared — hide only if property is also empty
           const propEmpty = !hiddenProp || hiddenProp.value === '';
           if (propEmpty) hide();
         }
       });
     }
 
-    /* ---------- PROPERTY TYPE ---------- */
+    /* ---------- PROPERTY TYPE SELECT ---------- */
     if (hiddenProp) {
       let prevVal = hiddenProp.value;
       hiddenProp.addEventListener('change', function () {
@@ -3281,6 +3289,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (hiddenProp.value !== '') {
           userHasInteracted = true;
           reveal();
+          // Jump to location only if location isn't already set
           advanceTo(locInput);
         } else {
           // Property cleared — keep button if location is still set
@@ -3297,15 +3306,9 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!el) return;
       el.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
-          // Submit if anything was set in this view, OR the page
-          // was pre-filtered (userHasInteracted false but filter present)
-          const anyFilter =
-            (hiddenLoc && hiddenLoc.value !== 'all' && hiddenLoc.value !== '') ||
-            (hiddenProp && hiddenProp.value !== '') ||
-            (locInput && locInput.value.trim() !== '') ||
-            (propInput && propInput.value.trim() !== '');
-
-          if (anyFilter && btn.classList.contains('is-active')) {
+          // Submit only if button is currently active (i.e. the user
+          // has revealed it by picking a filter in this view)
+          if (btn.classList.contains('is-active')) {
             e.preventDefault();
             btn.click();
           }
@@ -3315,12 +3318,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     /* ---------- INITIAL STATE ----------
        Always start hidden, even on pre-filtered URLs.
-       The button only appears once the user touches a filter during
-       this page view. Enter key still works because we check
-       `btn.classList.contains('is-active')` before submitting.
+       The button only appears once the user touches a filter.
     ------------------------------------ */
     hide();
-    // No sync() calls on load — that's the whole point.
   }
 
   if (document.readyState === 'loading') {

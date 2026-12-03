@@ -1441,16 +1441,16 @@ body.is-scrolled .filters-container {
 <div class="listing-actions" style="display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 15px; width: 100%; align-items: center;">
 
   <!-- Share (compact round icon) -->
-  <button type="button"
-          class="share-icon-btn"
-          data-url="{% url 'listing_detail' listing.slug %}"
-          data-title="{{ listing.title }}"
-          data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
-          data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
-          title="Share this listing"
-          aria-label="Share this listing">
-    <i class="fa fa-share-alt" aria-hidden="true"></i>
-  </button>
+<button type="button"
+        class="share-icon-btn share-btn"
+        data-url="{% url 'listing_detail' listing.slug %}"
+        data-title="{{ listing.title }}"
+        data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
+        data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
+        title="Share this listing"
+        aria-label="Share this listing">
+  <i class="fa fa-share-alt" aria-hidden="true"></i>
+</button>
 
   <!-- WhatsApp (compact round icon) -->
   <a href="{{ listing.admin_whatsapp_link }}" target="_blank"

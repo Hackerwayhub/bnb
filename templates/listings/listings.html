@@ -325,24 +325,6 @@
   .simple-body { width: 40px; height: 28px; }
 }
 
-@media (max-width: 480px) {
-  .listing-actions { gap: 6px; }
-  .listing-actions a { padding: 10px 12px !important; }
-  .listing-actions a[href^="tel:"] span {
-    display: inline !important;
-    margin-left: 4px;
-    font-size: 0.85rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .listing-actions a[href*="whatsapp"] span { font-size: 0.75rem; }
-}
-
-@media (max-width: 768px) {
-  .listing-actions { flex-wrap: wrap; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .shimmer::after { animation: none; }
   .listings-grid-loading,
@@ -634,47 +616,144 @@ body.is-scrolled .filters-container {
 .listing-img.loaded { opacity: 1; }
 
 /* ============================================
-   COMPACT ROUND WHATSAPP BUTTON
+   LISTING ACTION BUTTONS — MODERN TRIPLET
+   Share · WhatsApp · Book Now
+   All three: borderless, flat, round, equal.
    ============================================ */
-.whatsapp-icon-btn {
-  flex: 0 0 40px;              /* fixed circular footprint */
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
+
+/* Row container — keep them on one line, evenly spaced, centred */
+.listing-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* Shared base for all three icon buttons */
+.share-icon-btn,
+.whatsapp-icon-btn,
+.book-icon-btn {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
   border-radius: 50%;
-  background-color: #25D366;
-  color: #ffffff;
+  border: none;
+  outline: none;
+  padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   text-decoration: none;
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   line-height: 1;
-  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.35);
-  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Belt-and-braces against aggressive base.html button/a rules */
+.listing-actions .share-icon-btn,
+.listing-actions .whatsapp-icon-btn,
+.listing-actions .book-icon-btn {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Shared hover lift */
+.share-icon-btn:hover,
+.whatsapp-icon-btn:hover,
+.book-icon-btn:hover {
+  transform: translateY(-2px);
+}
+
+.share-icon-btn:active,
+.whatsapp-icon-btn:active,
+.book-icon-btn:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.share-icon-btn:focus-visible,
+.whatsapp-icon-btn:focus-visible,
+.book-icon-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* ---------- SHARE — neutral glass, borderless ---------- */
+.share-icon-btn {
+  background-color: #f2f4f7;
+  color: #4b5563;
+}
+
+.share-icon-btn:hover,
+.share-icon-btn:focus-visible {
+  background-color: #e6e9ee;
+  color: #111827;
+}
+
+/* ---------- WHATSAPP — brand green ---------- */
+.whatsapp-icon-btn {
+  background-color: #25D366;
+  color: #ffffff;
 }
 
 .whatsapp-icon-btn:hover,
 .whatsapp-icon-btn:focus-visible {
   background-color: #1da851;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.5);
   color: #ffffff;
 }
 
-.whatsapp-icon-btn:active {
-  transform: translateY(0) scale(0.95);
+/* ---------- BOOK NOW — brand red ---------- */
+.book-icon-btn {
+  background-color: #D32F2F;
+  color: #ffffff;
 }
 
-/* On narrow screens, keep it tappable but slightly smaller */
+.book-icon-btn:hover,
+.book-icon-btn:focus-visible {
+  background-color: #e04a50;
+  color: #ffffff;
+}
+
+/* ---------- Mobile: same shapes, slightly smaller ---------- */
 @media (max-width: 480px) {
-  .whatsapp-icon-btn {
-    flex: 0 0 38px;
-    width: 38px;
-    height: 38px;
-    min-width: 38px;
-    font-size: 1.05rem;
+  .listing-actions {
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .share-icon-btn,
+  .whatsapp-icon-btn,
+  .book-icon-btn {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 1rem;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .share-icon-btn,
+  .whatsapp-icon-btn,
+  .book-icon-btn {
+    transition: none;
+  }
+  .share-icon-btn:hover,
+  .whatsapp-icon-btn:hover,
+  .book-icon-btn:hover,
+  .share-icon-btn:active,
+  .whatsapp-icon-btn:active,
+  .book-icon-btn:active {
+    transform: none;
   }
 }
 
@@ -1357,43 +1436,38 @@ body.is-scrolled .filters-container {
                     </div>
                     {% endif %}
 
-                    <!-- Action Buttons -->
-                    <div class="listing-actions" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; width: 100%;">
+                   <!-- Action Buttons -->
+<div class="listing-actions" style="display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 15px; width: 100%; align-items: center;">
 
-                           <!-- Book Now Button -->
-                      <a href="{% url 'booking_form' listing.id %}"
-                         style="background-color: #D32F2F; color: white; padding: 10px 16px; text-decoration: none; border-radius: 30px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.3s ease; flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; font-size: clamp(0.85rem, 2.5vw, 1rem);"
-                         onmouseover="this.style.backgroundColor='#e04a50'; this.style.transform='translateY(-2px)';"
-                         onmouseout="this.style.backgroundColor='#D32F2F'; this.style.transform='translateY(0)';"
-                         title="Book this property online">
-                        <i class="fa fa-calendar" aria-hidden="true"></i>
-                        <span>Book now</span>
-                      </a>
+  <!-- Share (compact round icon) -->
+  <button type="button"
+          class="share-icon-btn"
+          data-url="{% url 'listing_detail' listing.slug %}"
+          data-title="{{ listing.title }}"
+          data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
+          data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
+          title="Share this listing"
+          aria-label="Share this listing">
+    <i class="fa fa-share-alt" aria-hidden="true"></i>
+  </button>
 
-                      <button type="button" class="share-btn"
-        data-url="{% url 'listing_detail' listing.slug %}"
-        data-title="{{ listing.title }}"
-        data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
-        data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
-        aria-label="Share this listing"
-        ...>
-  <i class="fa fa-share-alt" aria-hidden="true" style="color: #555;"></i>
-</button>
+  <!-- WhatsApp (compact round icon) -->
+  <a href="{{ listing.admin_whatsapp_link }}" target="_blank"
+     class="whatsapp-icon-btn"
+     title="Chat with our assistant on WhatsApp"
+     aria-label="Chat with our assistant on WhatsApp">
+    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+  </a>
 
+  <!-- Book Now (compact round icon — keeps red colour + calendar icon) -->
+  <a href="{% url 'booking_form' listing.id %}"
+     class="book-icon-btn"
+     title="Book this property online"
+     aria-label="Book this property online">
+    <i class="fa fa-calendar" aria-hidden="true"></i>
+  </a>
 
-
-                    <!-- WhatsApp Button (compact round icon) -->
-<a href="{{ listing.admin_whatsapp_link }}" target="_blank"
-   class="whatsapp-icon-btn"
-   title="Chat with our assistant on WhatsApp"
-   aria-label="Chat with our assistant on WhatsApp">
-  <i class="fab fa-whatsapp" aria-hidden="true"></i>
-</a>
-
-
-
-                    </div>
-
+</div>
                   </div>
                 </div>
               </div>

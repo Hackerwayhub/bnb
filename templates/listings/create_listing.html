@@ -757,12 +757,7 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
                         </label>
                         {{ form.year_built }}
                     </div>
-                    <div class="form-group">
-                        <label class="form-label" for="{{ form.condition.id_for_label }}">
-                            <i class="fa fa-check-circle"></i> Condition
-                        </label>
-                        {{ form.condition }}
-                    </div>
+
                     <div class="form-group">
                         <label class="form-label" for="{{ form.furnishing.id_for_label }}">
                             <i class="fa fa-couch"></i> Furnishing
@@ -810,13 +805,13 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
                 <div class="field-grid cols-2">
                     <div class="form-group">
                         <label class="form-label" for="{{ form.virtual_tour_url.id_for_label }}">
-                            <i class="fa fa-vr-cardboard"></i> Virtual tour URL
+                            <i class="fa fa-vr-cardboard"></i> Virtual tour URL (optional)
                         </label>
                         {{ form.virtual_tour_url }}
                     </div>
                     <div class="form-group">
                         <label class="form-label" for="{{ form.youtube_video_id.id_for_label }}">
-                            <i class="fab fa-youtube"></i> YouTube video ID
+                            <i class="fab fa-youtube"></i> YouTube video ID (optional)
                         </label>
                         {{ form.youtube_video_id }}
                     </div>
@@ -1375,14 +1370,7 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
                         {{ form.utilities_included }}
                         <label for="{{ form.utilities_included.id_for_label }}">Utilities included</label>
                     </div>
-                    <div class="checkbox-item">
-                        {{ form.title_deed }}
-                        <label for="{{ form.title_deed.id_for_label }}">Title deed available</label>
-                    </div>
-                    <div class="checkbox-item">
-                        {{ form.loan_available }}
-                        <label for="{{ form.loan_available.id_for_label }}">Financing available</label>
-                    </div>
+
                 </div>
 
                 <h3 class="subsection-title"><i class="fa fa-crown" style="color: var(--cl-gold);"></i> Listing type</h3>

@@ -789,21 +789,6 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
 
                 <div class="field-grid cols-2">
                     <div class="form-group">
-                        <label class="form-label" for="{{ form.available_from.id_for_label }}">
-                            <i class="fa fa-calendar-check"></i> Available from
-                        </label>
-                        {{ form.available_from }}
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label" for="{{ form.available_to.id_for_label }}">
-                            <i class="fa fa-calendar-times"></i> Available to
-                        </label>
-                        {{ form.available_to }}
-                    </div>
-                </div>
-
-                <div class="field-grid cols-2">
-                    <div class="form-group">
                         <label class="form-label" for="{{ form.virtual_tour_url.id_for_label }}">
                             <i class="fa fa-vr-cardboard"></i> Virtual tour URL (optional)
                         </label>
@@ -1365,14 +1350,7 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
                     </div>
                 </div>
 
-                <div class="checkbox-row" style="margin-bottom: 28px;">
-                    <div class="checkbox-item">
-                        {{ form.utilities_included }}
-                        <label for="{{ form.utilities_included.id_for_label }}">Utilities included</label>
-                    </div>
-
-                </div>
-
+               
                 <h3 class="subsection-title"><i class="fa fa-crown" style="color: var(--cl-gold);"></i> Listing type</h3>
 
                 <div class="listing-type-grid">

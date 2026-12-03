@@ -893,7 +893,62 @@ body.is-scrolled .filters-container {
   #filterReal .filters-section {
     border-radius: 100px !important;
   }
-}</style>
+}
+
+/* ============================================
+   SEARCH BUTTON — ANIMATED REVEAL
+   Appears once a location is selected.
+   ============================================ */
+#applyFilters {
+  transition:
+    width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.22s ease,
+    padding 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s ease;
+
+  /* Collapsed: zero width, invisible, not clickable */
+  width: 0 !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* Revealed state */
+#applyFilters.is-active {
+  width: auto !important;
+  min-width: 104px !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (max-width: 640px) {
+  #applyFilters.is-active {
+    min-width: 92px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+}
+
+@media (min-width: 992px) {
+  #applyFilters.is-active {
+    min-width: 118px !important;
+    padding-left: 26px !important;
+    padding-right: 26px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #applyFilters { transition: opacity 0.2s ease; }
+}
+</style>
 <div class="filter-shell" id="filterShell">
 
   <!-- ===============================
@@ -1162,7 +1217,7 @@ body.is-scrolled .filters-container {
         type="text"
         class="property-search-input"
         id="propertySearchInline"
-        placeholder="Apartment/ villa /"
+        placeholder="Apartment / villa /"
         autocomplete="off"
         style="
           flex: 1;
@@ -1250,7 +1305,6 @@ body.is-scrolled .filters-container {
         <span style="position: relative; display: inline-flex; align-items: center; justify-content: center;">
           <i class="fa-solid fa-magnifying-glass" style="font-size: 13px;"></i>
         </span>
-        <span>Search</span>
       </button>
     </div>
 
@@ -2966,6 +3020,114 @@ document.addEventListener('DOMContentLoaded', function () {
   // This is what fixes "logo hidden on desktop before scrolling".
   document.body.classList.remove('is-scrolled'); // start visible
   updateOnScroll();
+})();
+</script>
+
+
+<script>
+/* ============================================
+   SEARCH BUTTON — LOCATION-GATED REVEAL
+   + AUTO-ADVANCE: location → property
+   ============================================ */
+(function () {
+  'use strict';
+
+  function initSearchReveal() {
+    const btn        = document.getElementById('applyFilters');
+    const locInput   = document.getElementById('locationSearchInline');
+    const propInput  = document.getElementById('propertySearchInline');
+    const hiddenLoc  = document.getElementById('locationFilter');
+    const hiddenProp = document.getElementById('propertyTypeFilter');
+    const propMenu   = document.querySelector('.dropdown-menu-property');
+
+    if (!btn) return;
+
+    function hasLocation() {
+      const locText = (locInput?.value || '').trim();
+      const locVal  = hiddenLoc?.value || 'all';
+      return locText !== '' || (locVal !== 'all' && locVal !== '');
+    }
+
+    function sync() {
+      const active = hasLocation();
+      btn.classList.toggle('is-active', active);
+
+      const pill = btn.closest('.filters-section');
+      if (pill) pill.classList.toggle('has-search-active', active);
+    }
+
+    /* ---------- AUTO-ADVANCE ----------
+       When a location is committed (picked from dropdown OR set via hidden
+       select change), focus the property input so the user can keep going.
+       We do NOT auto-open the dropdown — just focus the field. The user
+       can type to filter types, tap to open, or skip straight to Search.
+    ------------------------------------ */
+    function advanceToProperty() {
+      if (!propInput) return;
+
+      // Small delay so the location dropdown has time to close,
+      // otherwise the click-outside handler fights the focus.
+      setTimeout(function () {
+        propInput.focus({ preventScroll: true });
+      }, 120);
+    }
+
+    // Location input events → re-evaluate button + Enter-to-search
+    if (locInput) {
+      locInput.addEventListener('input', sync);
+      locInput.addEventListener('change', sync);
+      locInput.addEventListener('focus', sync);
+
+      locInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && hasLocation()) {
+          e.preventDefault();
+          btn.click();
+        }
+      });
+    }
+
+    // Property input — Enter triggers search only if location is set
+    if (propInput) {
+      propInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && hasLocation()) {
+          e.preventDefault();
+          btn.click();
+        }
+      });
+    }
+
+    // Hidden location select — fires when user clicks a dropdown option
+    if (hiddenLoc) {
+      let prevLoc = hiddenLoc.value;
+      hiddenLoc.addEventListener('change', function () {
+        sync();
+
+        // Only advance if the location actually changed to a real value
+        // (not just from one location to another — that's re-searching)
+        if (hiddenLoc.value !== 'all' && hiddenLoc.value !== '' &&
+            hiddenLoc.value !== prevLoc) {
+          advanceToProperty();
+        }
+        prevLoc = hiddenLoc.value;
+      });
+    }
+
+    // Property type changes just re-sync (no advance needed — end of chain)
+    if (hiddenProp) {
+      hiddenProp.addEventListener('change', sync);
+    }
+
+    // Restore on page load / browser back
+    sync();
+    setTimeout(sync, 100);
+    setTimeout(sync, 600);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSearchReveal);
+  } else {
+    initSearchReveal();
+  }
 })();
 </script>
 {% endblock %}

@@ -23,6 +23,8 @@
 <!-- ============================================
      FILTER & SEARCH — SKELETON + REAL UI
      ============================================ -->
+
+
 <style>/* Prevent iOS Safari zoom-on-focus.
    iOS zooms any input with computed font-size < 16px. */
 @media (max-width: 768px) {
@@ -617,20 +619,62 @@ body.is-scrolled .filters-container {
 
 /* ============================================
    LISTING ACTION BUTTONS — MODERN TRIPLET
-   Share · WhatsApp · Book Now
-   All three: borderless, flat, round, equal.
+   Share · WhatsApp · Book Now · View Details
    ============================================ */
 
-/* Row container — keep them on one line, evenly spaced, centred */
-/* Row container — one line, pushed to the right edge of the card */
+/* Row container — details link on left, icon trio on right */
 .listing-actions {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 10px;
   margin-top: 16px;
   width: 100%;
+}
+
+/* View full details — text link, left side */
+.details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #D32F2F;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+  transition: color 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.details-link i {
+  font-size: 0.75rem;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.details-link:hover,
+.details-link:focus-visible {
+  color: #B71C1C;
+  transform: translateX(2px);
+}
+
+.details-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Right-side trio wrapper — keeps the three circles together */
+.action-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 /* Shared base for all three icon buttons */
@@ -730,6 +774,18 @@ body.is-scrolled .filters-container {
     gap: 8px;
     margin-top: 14px;
   }
+  .details-link {
+    font-size: 0.75rem;
+  }
+  .details-link span {
+    /* Prevent the link from eating icon-trio width on tiny screens */
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .action-icons {
+    gap: 8px;
+  }
   .share-icon-btn,
   .whatsapp-icon-btn,
   .book-icon-btn {
@@ -743,11 +799,14 @@ body.is-scrolled .filters-container {
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
+  .details-link,
   .share-icon-btn,
   .whatsapp-icon-btn,
   .book-icon-btn {
     transition: none;
   }
+  .details-link:hover,
+  .details-link:active,
   .share-icon-btn:hover,
   .whatsapp-icon-btn:hover,
   .book-icon-btn:hover,
@@ -1429,44 +1488,52 @@ body.is-scrolled .filters-container {
                           <span style="font-size: 0.8rem; color: #555;">Pool</span>
                         </div>
                         {% endif %}
-
-                        <a href="{% url 'listing_detail' listing.slug %}" title="View full details, photos, and amenities">
-                          <i class="fa fa-search" aria-hidden="true"></i> View full Details
-                        </a>
                       </div>
                     </div>
                     {% endif %}
+<!-- Action Buttons -->
+<div class="listing-actions">
 
-                   <!-- Action Buttons -->
-<div class="listing-actions" style="display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 15px; width: 100%; align-items: center;">
-
-  <!-- Share (compact round icon) -->
-<button type="button"
-        class="share-icon-btn share-btn"
-        data-url="{% url 'listing_detail' listing.slug %}"
-        data-title="{{ listing.title }}"
-        data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
-        data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
-        title="Share this listing"
-        aria-label="Share this listing">
-  <i class="fa fa-share-alt" aria-hidden="true"></i>
-</button>
-
-  <!-- WhatsApp (compact round icon) -->
-  <a href="{{ listing.admin_whatsapp_link }}" target="_blank"
-     class="whatsapp-icon-btn"
-     title="Chat with our assistant on WhatsApp"
-     aria-label="Chat with our assistant on WhatsApp">
-    <i class="fab fa-whatsapp" aria-hidden="true"></i>
+  <!-- View full details — left side, text link -->
+  <a href="{% url 'listing_detail' listing.slug %}"
+     class="details-link"
+     title="View full details, photos, and amenities">
+    <i class="fa fa-search" aria-hidden="true"></i>
+    <span>View full details</span>
   </a>
 
-  <!-- Book Now (compact round icon — keeps red colour + calendar icon) -->
-  <a href="{% url 'booking_form' listing.id %}"
-     class="book-icon-btn"
-     title="Book this property online"
-     aria-label="Book this property online">
-    <i class="fa fa-calendar" aria-hidden="true"></i>
-  </a>
+  <!-- Right side: icon trio -->
+  <div class="action-icons">
+
+    <!-- Share -->
+    <button type="button"
+            class="share-icon-btn share-btn"
+            data-url="{% url 'listing_detail' listing.slug %}"
+            data-title="{{ listing.title }}"
+            data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
+            data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
+            title="Share this listing"
+            aria-label="Share this listing">
+      <i class="fa fa-share-alt" aria-hidden="true"></i>
+    </button>
+
+    <!-- WhatsApp -->
+    <a href="{{ listing.admin_whatsapp_link }}" target="_blank"
+       class="whatsapp-icon-btn"
+       title="Chat with our assistant on WhatsApp"
+       aria-label="Chat with our assistant on WhatsApp">
+      <i class="fab fa-whatsapp" aria-hidden="true"></i>
+    </a>
+
+    <!-- Book Now -->
+    <a href="{% url 'booking_form' listing.id %}"
+       class="book-icon-btn"
+       title="Book this property online"
+       aria-label="Book this property online">
+      <i class="fa fa-calendar" aria-hidden="true"></i>
+    </a>
+
+  </div>
 
 </div>
                   </div>

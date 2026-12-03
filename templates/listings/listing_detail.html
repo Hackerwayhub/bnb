@@ -612,7 +612,7 @@ img, iframe, video {
             {{ listing.get_location_display }}, {{ listing.specific_location }}
           </span>
           {% if listing.address %}
-          <span>•</span>
+          
           <span class="meta-item" style="word-break: break-word;">
             <i class="fa fa-address-card" aria-hidden="true"></i>
             {{ listing.address|truncatechars:30 }}
@@ -907,34 +907,8 @@ img, iframe, video {
         </div>
       </div>
 
-      <!-- Map Section -->
-      {% if listing.latitude and listing.longitude %}
-      <div class="map-section">
-        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #222;">Location</h3>
-        <div style="height: 200px; background: #f8f9fa; border-radius: 10px; position: relative; overflow: hidden; width: 100%;">
-          <iframe width="100%" height="100%" frameborder="0" style="border:0; max-width: 100%;" src="https://www.google.com/maps/embed/v1/place?key=YOUR_API_KEY&q={{ listing.latitude }},{{ listing.longitude }}" allowfullscreen></iframe>
-        </div>
-        <div class="location-disclaimer">
-          <i class="fa fa-info-circle" aria-hidden="true"></i> Exact address pin location
-        </div>
-      </div>
-      {% else %}
-      <div class="map-section">
-        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 15px; color: #222;">Location</h3>
-        <div class="map-placeholder">
-          <div style="text-align: center;">
-            <i class="fa fa-map-marker-alt map-icon" aria-hidden="true"></i>
-            <div>{{ listing.get_location_display }}</div>
-            <div style="font-size: 0.9rem;">{{ listing.specific_location }}</div>
-          </div>
-        </div>
-        <div class="location-disclaimer">
-          <i class="fa fa-info-circle" aria-hidden="true"></i> Exact address pin location
-        </div>
-      </div>
-      {% endif %}
 
-      
+
 
     </div>
 

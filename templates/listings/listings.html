@@ -23,8 +23,7 @@
 <!-- ============================================
      FILTER & SEARCH — SKELETON + REAL UI
      ============================================ -->
-<style>
-/* Prevent iOS Safari zoom-on-focus.
+<style>/* Prevent iOS Safari zoom-on-focus.
    iOS zooms any input with computed font-size < 16px. */
 @media (max-width: 768px) {
   .location-search-input,
@@ -48,33 +47,6 @@
   .dropdown-trigger-property {
     border-radius: 16px !important;
   }
-}
-
-/* ============================================
-   SHARED SHIMMER
-   ============================================ */
-.shimmer {
-  position: relative;
-  overflow: hidden;
-  background-color: rgba(255, 255, 255, 0.22);
-}
-
-.shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.45) 50%,
-    transparent 100%
-  );
-  animation: shimmerPulse 1.4s infinite;
-}
-
-@keyframes shimmerPulse {
-  100% { transform: translateX(100%); }
 }
 
 /* ============================================
@@ -333,7 +305,7 @@
 }
 
 /* ============================================
-   RESPONSIVE — SKELETONS / BOT
+   RESPONSIVE
    ============================================ */
 @media (max-width: 991px) {
   .listings-skeleton { grid-template-columns: repeat(2, 1fr); }
@@ -351,6 +323,24 @@
   .dancing-bot { width: 95px; height: 100px; }
   .bot-head { width: 60px; height: 55px; }
   .simple-body { width: 40px; height: 28px; }
+}
+
+@media (max-width: 480px) {
+  .listing-actions { gap: 6px; }
+  .listing-actions a { padding: 10px 12px !important; }
+  .listing-actions a[href^="tel:"] span {
+    display: inline !important;
+    margin-left: 4px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .listing-actions a[href*="whatsapp"] span { font-size: 0.75rem; }
+}
+
+@media (max-width: 768px) {
+  .listing-actions { flex-wrap: wrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -434,15 +424,14 @@
   .filter-skel-btn { min-width: 92px !important; }
 }
 
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .filter-skeleton .shimmer::after { animation: none; }
   .filter-skeleton { transition: none; }
   .filter-real { transition: none; }
 }
 
-/* ============================================
-   GALLERY DOTS
-   ============================================ */
+/* Dots container — centered at bottom of image */
 .gallery-thumbnails {
   position: absolute !important;
   bottom: 12px !important;
@@ -458,6 +447,7 @@
   width: auto !important;
 }
 
+/* Individual dot */
 .gallery-thumbnail {
   width: 8px;
   height: 8px;
@@ -476,6 +466,7 @@
   transform: scale(1.2);
 }
 
+/* Active dot — wider pill indicator */
 .gallery-thumbnail.active {
   width: 20px;
   border-radius: 4px;
@@ -516,15 +507,14 @@
   padding-top: 0 !important;
 }
 
+/* Mobile: slightly tighter, still airy */
 @media (max-width: 768px) {
   #listingsSkeleton {
     margin-bottom: 16px !important;
   }
 }
 
-/* ============================================
-   LOGO FADE ON SCROLL
-   ============================================ */
+/* Logo fade on scroll */
 .logo-section {
   transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease;
   max-height: 60px;
@@ -532,6 +522,7 @@
   overflow: hidden;
 }
 
+/* When body has .is-scrolled, fade logo out and collapse its space */
 body.is-scrolled .logo-section {
   opacity: 0;
   max-height: 0;
@@ -539,18 +530,93 @@ body.is-scrolled .logo-section {
   pointer-events: none;
 }
 
+/* Reduce the pill's gap when logo is hidden (since the gap was 14px) */
 body.is-scrolled .filters-container {
   gap: 0;
 }
 
 /* ============================================
-   PER-CARD IMAGE PLACEHOLDER
+   HERO DELIVERY — LUXURY EDITORIAL (NO BACKGROUND)
    ============================================ */
+.hero-delivery {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding: 0 4px;
+
+  /* Entrance Animation */
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
+}
+
+@keyframes heroFadeUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-delivery-icon {
+  color: #FDE68A; /* Gold */
+  font-size: 18px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); /* Shadow for readability */
+}
+
+.hero-delivery-divider {
+  width: 40px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(253, 230, 138, 0.8), transparent);
+  flex-shrink: 0;
+}
+
+.hero-delivery-text {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+
+  /* The magic touch: a deep, soft shadow for elegant readability */
+  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.hero-accent {
+  font-style: italic;
+  font-weight: 800;
+  color: #FDE68A;
+  /* Gold shadow instead of gradient background-clip, which looks cleaner on images */
+  text-shadow: 0 2px 12px rgba(212, 160, 23, 0.4), 0 4px 16px rgba(0, 0, 0, 0.6);
+}
+
+/* Mobile adjustments */
+@media (max-width: 640px) {
+  .hero-delivery {
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap; /* Allows text to wrap nicely on tiny screens */
+  }
+  .hero-delivery-icon {
+    font-size: 15px;
+    margin-top: 4px;
+  }
+  .hero-delivery-divider {
+    display: none; /* Hide the line on mobile to save space */
+  }
+  .hero-delivery-text {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
+
+/* Per-card image placeholder — mirrors listing detail pattern */
 .listing-img-wrapper {
   position: relative;
   width: 100%;
-  height: 280px;
-  background-color: #e2e8f0;
+  height: 280px;                 /* match your skeleton-card-img height */
+  background-color: #e2e8f0;     /* grey box shown while loading */
   overflow: hidden;
   border-radius: 12px 12px 0 0;
 }
@@ -568,11 +634,57 @@ body.is-scrolled .filters-container {
 .listing-img.loaded { opacity: 1; }
 
 /* ============================================
+   COMPACT ROUND WHATSAPP BUTTON
+   ============================================ */
+.whatsapp-icon-btn {
+  flex: 0 0 40px;              /* fixed circular footprint */
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  border-radius: 50%;
+  background-color: #25D366;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 1.1rem;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(37, 211, 102, 0.35);
+  transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.whatsapp-icon-btn:hover,
+.whatsapp-icon-btn:focus-visible {
+  background-color: #1da851;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(37, 211, 102, 0.5);
+  color: #ffffff;
+}
+
+.whatsapp-icon-btn:active {
+  transform: translateY(0) scale(0.95);
+}
+
+/* On narrow screens, keep it tappable but slightly smaller */
+@media (max-width: 480px) {
+  .whatsapp-icon-btn {
+    flex: 0 0 38px;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 1.05rem;
+  }
+}
+
+/* ============================================
    DESKTOP FILTER BAR LAYOUT
    (logo left · pill center · hamburger right)
    ============================================ */
 @media (min-width: 992px) {
 
+  /* Make the real filter a row instead of a column */
   #filterReal .filters-container {
     flex-direction: row !important;
     align-items: center !important;
@@ -581,6 +693,7 @@ body.is-scrolled .filters-container {
     padding: 6px 4px;
   }
 
+  /* Logo — anchored left, no longer behind the pill */
   #filterReal .logo-section {
     justify-content: flex-start !important;
     width: auto !important;
@@ -590,10 +703,11 @@ body.is-scrolled .filters-container {
   }
 
   #filterReal .logo-section img {
-    height: 26px !important;
+    height: 26px !important;   /* slightly larger on desktop */
     width: auto;
   }
 
+  /* Floating pill — center it as its own flex child */
   #filterReal .filters-section {
     order: 2;
     flex: 0 1 560px;
@@ -606,6 +720,7 @@ body.is-scrolled .filters-container {
       0 28px 56px -16px rgba(0, 0, 0, 0.20) !important;
   }
 
+  /* Slightly larger pill height for balance */
   #filterReal .filters-section .dropdown-trigger-location,
   #filterReal .filters-section .dropdown-trigger-property {
     padding: 11px 18px !important;
@@ -618,13 +733,17 @@ body.is-scrolled .filters-container {
     min-width: 118px !important;
   }
 
+  /* Reserve the right-hand column so the pill truly centers */
   #filterReal .filters-container::after {
     content: "";
-    flex: 0 0 40px;
+    flex: 0 0 40px;   /* matches the hamburger footprint from base.html */
     order: 3;
   }
 }
 
+/* ============================================
+   DESKTOP PILL POLISH (visual only)
+   ============================================ */
 @media (min-width: 992px) {
   #filterReal .location-search-input,
   #filterReal .property-search-input {
@@ -635,201 +754,7 @@ body.is-scrolled .filters-container {
   #filterReal .filters-section {
     border-radius: 100px !important;
   }
-}
-
-/* ============================================
-   LISTING ACTIONS — ELEGANT PRIMARY + UTILITY RAIL
-   (Book Now left · Share/WhatsApp stacked right)
-   ============================================ */
-.listing-actions {
-  display: flex;
-  align-items: stretch;        /* Book Now matches rail height */
-  gap: 10px;
-  width: 100%;
-  margin-top: 18px;
-}
-
-/* ---------- Book Now — primary CTA (fills all remaining space) ---------- */
-.listing-actions > a[href*="booking_form"] {
-  order: 1;                    /* left */
-  flex: 1 1 0%;                /* grow from zero — truly fills remaining space */
-  width: 100%;                 /* fallback for non-flex edge cases */
-  min-width: 0;                /* allow shrink on tiny screens */
-  max-width: none;
-  height: 100%;                /* matches rail height via align-items: stretch */
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-
-  padding: 0 22px;
-  border-radius: 16px;         /* soft, elegant corners */
-  font-family: 'Inter', 'Plus Jakarta Sans', -apple-system, sans-serif;
-  font-weight: 700;
-  font-size: 0.98rem;
-  letter-spacing: 0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  color: #fff;
-  background: linear-gradient(135deg, #D32F2F 0%, #B71C1C 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.18) inset,
-    0 6px 16px -6px rgba(211, 47, 47, 0.55),
-    0 12px 28px -14px rgba(183, 28, 28, 0.35);
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              background 0.25s ease;
-}
-
-.listing-actions > a[href*="booking_form"]:hover,
-.listing-actions > a[href*="booking_form"]:focus-visible {
-  background: linear-gradient(135deg, #E53935 0%, #C62828 100%);
-  transform: translateY(-2px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.22) inset,
-    0 10px 22px -6px rgba(211, 47, 47, 0.65),
-    0 18px 36px -16px rgba(183, 28, 28, 0.45);
-}
-
-.listing-actions > a[href*="booking_form"]:active {
-  transform: translateY(0) scale(0.98);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.18) inset,
-    0 4px 10px -4px rgba(211, 47, 47, 0.5);
-}
-
-.listing-actions > a[href*="booking_form"] .fa-calendar {
-  font-size: 0.95em;
-  opacity: 0.95;
-}
-
-/* ---------- Utility rail — stacked, right side ---------- */
-.listing-actions .action-rail {
-  order: 2;                    /* right */
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  flex: 0 0 44px;
-}
-
-/* Circles — shared base */
-.listing-actions .share-btn,
-.listing-actions .whatsapp-icon-btn {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  border-radius: 50%;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.05rem;
-  line-height: 1;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-              background 0.25s ease,
-              box-shadow 0.25s ease,
-              border-color 0.25s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Share — refined neutral */
-.listing-actions .share-btn {
-  background: #ffffff;
-  border: 1px solid #e8e8e8;
-  color: #4a4a4a;
-  box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.04),
-    0 4px 12px -6px rgba(0, 0, 0, 0.10);
-}
-.listing-actions .share-btn:hover,
-.listing-actions .share-btn:focus-visible {
-  background: #fafafa;
-  border-color: #dcdcdc;
-  color: #111;
-  transform: translateY(-1px);
-  box-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.05),
-    0 8px 18px -8px rgba(0, 0, 0, 0.18);
-}
-.listing-actions .share-btn:active {
-  transform: translateY(0) scale(0.96);
-}
-
-/* WhatsApp — refined green */
-.listing-actions .whatsapp-icon-btn {
-  background: linear-gradient(135deg, #25D366 0%, #1DA851 100%);
-  color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.25) inset,
-    0 4px 12px -4px rgba(37, 211, 102, 0.45);
-}
-.listing-actions .whatsapp-icon-btn:hover,
-.listing-actions .whatsapp-icon-btn:focus-visible {
-  background: linear-gradient(135deg, #2BE070 0%, #21B95C 100%);
-  color: #ffffff;
-  transform: translateY(-1px);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.3) inset,
-    0 8px 20px -6px rgba(37, 211, 102, 0.6);
-}
-.listing-actions .whatsapp-icon-btn:active {
-  transform: translateY(0) scale(0.96);
-}
-
-/* ---------- Mobile tightening ---------- */
-@media (max-width: 480px) {
-  .listing-actions {
-    gap: 8px;
-    margin-top: 14px;
-  }
-  .listing-actions .action-rail {
-    flex: 0 0 40px;
-    gap: 6px;
-  }
-  .listing-actions .share-btn,
-  .listing-actions .whatsapp-icon-btn {
-    flex: 0 0 40px;
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    font-size: 1rem;
-  }
-  .listing-actions > a[href*="booking_form"] {
-    padding: 0 16px;
-    border-radius: 14px;
-    font-size: 0.92rem;
-    gap: 7px;
-  }
-}
-
-/* Very small phones — drop the icon so the label breathes */
-@media (max-width: 360px) {
-  .listing-actions > a[href*="booking_form"] {
-    padding: 0 14px;
-    font-size: 0.88rem;
-    gap: 0;
-  }
-  .listing-actions > a[href*="booking_form"] .fa-calendar {
-    display: none;
-  }
-}
-
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .listing-actions > a[href*="booking_form"],
-  .listing-actions .share-btn,
-  .listing-actions .whatsapp-icon-btn {
-    transition: none;
-  }
-}
-</style>
+}</style>
 <div class="filter-shell" id="filterShell">
 
   <!-- ===============================
@@ -1432,33 +1357,43 @@ body.is-scrolled .filters-container {
                     </div>
                     {% endif %}
 
-                   <div class="listing-actions">
-  <!-- Primary CTA — left, stretches to fill all remaining width -->
-  <a href="{% url 'booking_form' listing.id %}" title="Book this property online">
-    <i class="fa fa-calendar" aria-hidden="true"></i>
-    <span>Book now</span>
-  </a>
+                    <!-- Action Buttons -->
+                    <div class="listing-actions" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; width: 100%;">
 
-  <!-- Utility rail — right, stacked -->
-  <div class="action-rail">
-    <button type="button" class="share-btn"
-      data-url="{% url 'listing_detail' listing.slug %}"
-      data-title="{{ listing.title }}"
-      data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
-      data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
-      aria-label="Share this listing"
-      title="Share">
-      <i class="fa fa-share-alt" aria-hidden="true"></i>
-    </button>
+                           <!-- Book Now Button -->
+                      <a href="{% url 'booking_form' listing.id %}"
+                         style="background-color: #D32F2F; color: white; padding: 10px 16px; text-decoration: none; border-radius: 30px; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.3s ease; flex: 1 1 auto; min-width: 0; justify-content: center; white-space: nowrap; font-size: clamp(0.85rem, 2.5vw, 1rem);"
+                         onmouseover="this.style.backgroundColor='#e04a50'; this.style.transform='translateY(-2px)';"
+                         onmouseout="this.style.backgroundColor='#D32F2F'; this.style.transform='translateY(0)';"
+                         title="Book this property online">
+                        <i class="fa fa-calendar" aria-hidden="true"></i>
+                        <span>Book now</span>
+                      </a>
 
-    <a href="{{ listing.admin_whatsapp_link }}" target="_blank"
-       class="whatsapp-icon-btn"
-       title="Chat with our assistant on WhatsApp"
-       aria-label="Chat with our assistant on WhatsApp">
-      <i class="fab fa-whatsapp" aria-hidden="true"></i>
-    </a>
-  </div>
-</div>
+                      <button type="button" class="share-btn"
+        data-url="{% url 'listing_detail' listing.slug %}"
+        data-title="{{ listing.title }}"
+        data-image="{% if listing.main_image %}{{ listing.main_image.url }}{% endif %}"
+        data-description="{{ listing.get_property_type_display }} in {{ listing.get_location_display }} — {{ listing.specific_location }}"
+        aria-label="Share this listing"
+        ...>
+  <i class="fa fa-share-alt" aria-hidden="true" style="color: #555;"></i>
+</button>
+
+
+
+                    <!-- WhatsApp Button (compact round icon) -->
+<a href="{{ listing.admin_whatsapp_link }}" target="_blank"
+   class="whatsapp-icon-btn"
+   title="Chat with our assistant on WhatsApp"
+   aria-label="Chat with our assistant on WhatsApp">
+  <i class="fab fa-whatsapp" aria-hidden="true"></i>
+</a>
+
+
+
+                    </div>
+
                   </div>
                 </div>
               </div>

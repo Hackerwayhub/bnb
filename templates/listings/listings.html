@@ -1000,7 +1000,16 @@ body.is-scrolled .filters-container {
 }
 
 @media (min-width: 992px) {
-
+/* Hide Start Hosting on scroll — same pattern as the logo */
+body.is-scrolled #filterReal .start-hosting-btn {
+  opacity: 0;
+  max-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transform: translateX(8px);
+}
   /* Row layout with room for the hamburger on the right */
   #filterReal .filters-container {
     flex-direction: row !important;
@@ -1070,7 +1079,9 @@ body.is-scrolled .filters-container {
     color: #111111;
     transition: opacity 0.2s ease, transform 0.2s ease;
     -webkit-tap-highlight-color: transparent;
+
   }
+
 
   #filterReal .start-hosting-btn:hover,
   #filterReal .start-hosting-btn:focus-visible {

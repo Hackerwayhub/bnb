@@ -203,34 +203,35 @@ body.menu-open {
     #hamburgerBtn .s-1 { width: 24px; }                          /* long line first */
     #hamburgerBtn .s-2 { width: 16px; align-self: flex-end; margin-right: 6px; }  /* short line second */
 
-    /* Open state — form a proper X */
+   /* Open state — form a proper X */
 .menu_btn-style {
     background: transparent !important;
     box-shadow: none !important;
+    gap: 0 !important;   /* ← KEY: remove the 6px gap when forming X */
 }
 
 .menu_btn-style .s-1,
 .menu_btn-style .s-2 {
     background-color: #FFFFFF !important;
     height: 3px;
-    /* Kill the base alignment quirks so both lines share a centre */
+    width: 26px !important;
     align-self: center !important;
     margin: 0 !important;
-    width: 26px !important;
     box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
 }
 
 .menu_btn-style .s-1 {
-    /* 3px gap + 3px line height ⇒ midpoint offset is ~3px */
-    transform: translateY(3px) rotate(45deg);
+    /* With gap removed, both lines sit at the same vertical position.
+       Nudge them in opposite directions so they meet at the center
+       and cross over each other. 1.5px each covers the 3px line height
+       so the two bars fully overlap at their midpoints. */
+    transform: translateY(1.5px) rotate(45deg);
 }
 
 .menu_btn-style .s-2 {
-    transform: translateY(-3px) rotate(-45deg);
+    transform: translateY(-1.5px) rotate(-45deg);
 }
-
-
-        /* Overlay menu */
+         /* Overlay menu */
     #myNav {
         position: fixed;
         inset: 0;

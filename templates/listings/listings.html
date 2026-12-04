@@ -846,16 +846,17 @@ body.is-scrolled .filters-container {
     width: auto;
   }
 
-  #filterReal .filters-section {
+   #filterReal .filters-section {
     order: 2;
     flex: 0 1 560px;
     margin: 0 auto !important;
     max-width: 560px;
-    padding: 5px !important;
+    padding: 4px !important;
+    /* Match the mobile shadow exactly — no stacking, no cloud */
     box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.05),
-      0 8px 20px rgba(0, 0, 0, 0.07),
-      0 28px 56px -16px rgba(0, 0, 0, 0.20) !important;
+      0 0 0 1px rgba(0,0,0,0.04),
+      0 6px 16px rgba(0,0,0,0.08),
+      0 24px 48px -12px rgba(0,0,0,0.18) !important;
   }
 
   #filterReal .filters-section .dropdown-trigger-location,
@@ -941,19 +942,14 @@ body.is-scrolled .filters-container {
 .start-hosting-btn {
   display: none;
 }
-/* ============================================
-   DESKTOP PILL POLISH (visual only)
-   ============================================ */
+
 @media (min-width: 992px) {
   #filterReal .location-search-input,
   #filterReal .property-search-input {
     font-size: 13.5px !important;
     letter-spacing: 0.015em;
   }
-
-  #filterReal .filters-section {
-    border-radius: 22px !important;
-  }
+  /* Pill radius comes from the inline style (22px) — no override needed */
 }
 
 /* ============================================
@@ -1402,7 +1398,10 @@ body.is-scrolled .filters-container {
         background: #ffffff;
          border-radius: 22px;
         padding: 4px;
-
+        box-shadow:
+            0 0 0 1px rgba(0,0,0,0.04),
+            0 6px 16px rgba(0,0,0,0.08),
+            0 24px 48px -12px rgba(0,0,0,0.18);
         margin: 0 auto;
         position: relative;
         z-index: 50;
@@ -3392,16 +3391,13 @@ document.addEventListener('DOMContentLoaded', function () {
   updateOnScroll();
 })();
 </script>
-
 <script>
 /* ============================================
    SEARCH BUTTON — SMART REVEAL + BIDIRECTIONAL ADVANCE
 
    Rules:
-   - Button HIDDEN on fresh load with no filters.
-   - Button VISIBLE on load if the URL already has filters
-     (user just searched / landed on a filtered page).
-   - Button appears the moment the user picks a filter.
+   - Button starts HIDDEN on every page load (even pre-filtered URLs).
+   - Button appears the moment the user picks a filter during this view.
    - Picking location → focus property (only if property is empty).
    - Picking property type → focus location (only if location is empty).
    - No ping-ponging once both fields are filled.
@@ -3419,6 +3415,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!btn) return;
 
+    // Tracks whether the user has interacted with a filter during THIS
+    // page view. Starts false even on pre-filtered URLs. Not used as a
+    // hard gate right now (button visibility is driven by the hidden
+    // select values + input text), but kept for future gating.
+    let userHasInteracted = false;
+
     /* ---------- BUTTON VISIBILITY ---------- */
     function reveal() {
       btn.classList.add('is-active');
@@ -3432,24 +3434,15 @@ document.addEventListener('DOMContentLoaded', function () {
       if (pill) pill.classList.remove('has-search-active');
     }
 
-    /* ---------- CHECK: does the URL carry any filter? ----------
-       Used on page load so that after a search, the button stays
-       visible on the results page instead of disappearing.
-    --------------------------------------------------------- */
-    function urlHasFilters() {
-      const params = new URLSearchParams(window.location.search);
-      const loc = (params.get('location') || '').trim();
-      const prop = (params.get('property_type') || '').trim();
-      return (loc !== '' && loc !== 'all') || prop !== '';
-    }
-
     /* ---------- ADVANCE HELPER ----------
        Only moves focus to the target field if it's currently empty.
        Prevents ping-ponging once both fields are filled.
     ------------------------------------ */
     function advanceTo(el) {
       if (!el) return;
+      // Skip if the target already has a value — user already filled it
       if (el.value && el.value.trim() !== '') return;
+
       setTimeout(function () {
         el.focus({ preventScroll: true });
       }, 120);
@@ -3461,12 +3454,16 @@ document.addEventListener('DOMContentLoaded', function () {
       hiddenLoc.addEventListener('change', function () {
         const changed = hiddenLoc.value !== prevVal;
         prevVal = hiddenLoc.value;
+
         if (!changed) return;
 
         if (hiddenLoc.value !== 'all' && hiddenLoc.value !== '') {
+          userHasInteracted = true;
           reveal();
+          // Jump to property only if property isn't already set
           advanceTo(propInput);
         } else {
+          // Location cleared — hide only if property is also empty
           const propEmpty = !hiddenProp || hiddenProp.value === '';
           if (propEmpty) hide();
         }
@@ -3479,12 +3476,16 @@ document.addEventListener('DOMContentLoaded', function () {
       hiddenProp.addEventListener('change', function () {
         const changed = hiddenProp.value !== prevVal;
         prevVal = hiddenProp.value;
+
         if (!changed) return;
 
         if (hiddenProp.value !== '') {
+          userHasInteracted = true;
           reveal();
+          // Jump to location only if location isn't already set
           advanceTo(locInput);
         } else {
+          // Property cleared — keep button if location is still set
           const locSet = hiddenLoc &&
             hiddenLoc.value !== '' &&
             hiddenLoc.value !== 'all';
@@ -3497,22 +3498,22 @@ document.addEventListener('DOMContentLoaded', function () {
     [locInput, propInput].forEach(function (el) {
       if (!el) return;
       el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' && btn.classList.contains('is-active')) {
-          e.preventDefault();
-          btn.click();
+        if (e.key === 'Enter') {
+          // Submit only if button is currently active (i.e. the user
+          // has revealed it by picking a filter in this view)
+          if (btn.classList.contains('is-active')) {
+            e.preventDefault();
+            btn.click();
+          }
         }
       });
     });
 
     /* ---------- INITIAL STATE ----------
-       If the URL carries a filter (results page), show the button.
-       Otherwise start hidden.
+       Always start hidden, even on pre-filtered URLs.
+       The button only appears once the user touches a filter.
     ------------------------------------ */
-    if (urlHasFilters()) {
-      reveal();
-    } else {
-      hide();
-    }
+    hide();
   }
 
   if (document.readyState === 'loading') {

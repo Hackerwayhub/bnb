@@ -24,8 +24,30 @@
      FILTER & SEARCH — SKELETON + REAL UI
      ============================================ -->
 
+/* ============================================================
+   TABLE OF CONTENTS
+   ------------------------------------------------------------
+   01. BASE / RESET
+   02. FILTER PILL — OUTER SHELL + SKELETON
+   03. FILTER INNER ELEMENTS (triggers, search button)
+   04. DROPDOWN OPTIONS — CLAYMORPHIC CARDS
+   05. LISTINGS GRID SKELETON
+   06. LISTING CARDS + IMAGES
+   07. LISTING ACTION BUTTONS
+   08. AMENITIES ROW
+   09. NO-LISTINGS BOT + TYPEWRITER
+   10. LOGO FADE ON SCROLL
+   11. START HOSTING BUTTON
+   12. SPACING / GRID GAPS
+   13. REDUCED MOTION + PRINT
+   14. RESPONSIVE BREAKPOINTS
+   ============================================================ */
 
-<style>/* Prevent iOS Safari zoom-on-focus.
+/* ============================================================
+   01. BASE / RESET
+   ============================================================ */
+
+/* Prevent iOS Safari zoom-on-focus.
    iOS zooms any input with computed font-size < 16px. */
 @media (max-width: 768px) {
   .location-search-input,
@@ -33,27 +55,319 @@
     font-size: 16px !important;
   }
 }
-/* Mobile: soften pill + button radius so they don't look nested */
+
+/* ============================================================
+   02. FILTER PILL — OUTER SHELL + SKELETON
+   ============================================================ */
+
+/* --- Sticky wrapper --- */
+.filter-shell {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  margin: 9px 9px 24px 9px;
+  border-radius: 18px;
+}
+
+/* Inner sections get no margin (shell handles it) */
+.filter-shell .mobile-spacing {
+  margin: 0 !important;
+  position: static !important;
+}
+
+/* --- Skeleton --- */
+.filter-skeleton {
+  position: relative;
+  overflow: hidden;
+  transition: opacity 0.35s ease;
+}
+
+.filter-skeleton.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.filter-skeleton .shimmer {
+  position: relative;
+  overflow: hidden;
+  background-color: #e6e6e6;
+}
+
+.filter-skeleton .shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  animation: filterShimmer 1.4s infinite;
+}
+
+@keyframes filterShimmer {
+  100% { transform: translateX(100%); }
+}
+
+/* --- Real filter reveal --- */
+.filter-real {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.filter-real.ready {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* --- Mobile: pill radius & padding --- */
 @media (max-width: 640px) {
   .filters-section {
     border-radius: 22px !important;
     padding: 5px !important;
   }
-  #applyFilters {
-    border-radius: 16px !important;
-    min-width: 90px !important;
-    padding: 0 16px !important;
-    font-size: 11.5px !important;
-  }
-  .dropdown-trigger-location,
-  .dropdown-trigger-property {
-    border-radius: 16px !important;
+
+  .filter-skel-pill { max-width: 100% !important; }
+  .filter-skel-btn { min-width: 92px !important; }
+}
+
+/* ============================================================
+   03. FILTER INNER ELEMENTS (triggers, search button)
+   ============================================================ */
+
+/* --- FIX #5: unify trigger + button radius across all breakpoints ---
+   Your markup has inline `border-radius: 100px` on these three
+   elements. This rule with !important wins at every viewport, so
+   the inner elements always nest cleanly inside the 22px pill
+   without needing to edit the markup.
+--------------------------------------------------------------------- */
+.dropdown-trigger-location,
+.dropdown-trigger-property,
+#applyFilters {
+  border-radius: 16px !important;
+}
+
+/* --- Search button: collapsed / hidden state --- */
+#applyFilters {
+  transition:
+    width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.22s ease,
+    padding 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s ease;
+
+  width: 0 !important;
+  min-width: 0 !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* --- Search button: revealed state (base / tablet) --- */
+#applyFilters.is-active {
+  width: auto !important;
+  min-width: 104px !important;
+  padding-left: 22px !important;
+  padding-right: 22px !important;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* --- Search button: mobile reveal --- */
+@media (max-width: 640px) {
+  #applyFilters.is-active {
+    min-width: 0 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    padding: 0 18px !important;
+    font-size: 12px !important;
+    margin-left: 6px !important;
+    margin-right: 6px !important;
+    align-self: center !important;
   }
 }
 
-/* ============================================
-   LISTINGS GRID SKELETON
-   ============================================ */
+/* --- Search button: desktop reveal --- */
+@media (min-width: 992px) {
+  #applyFilters.is-active {
+    min-width: 118px !important;
+    padding-left: 26px !important;
+    padding-right: 26px !important;
+  }
+}
+
+/* --- Tablet-to-desktop pill input font refinement --- */
+@media (min-width: 992px) {
+  #filterReal .location-search-input,
+  #filterReal .property-search-input {
+    font-size: 13.5px !important;
+    letter-spacing: 0.015em;
+  }
+}
+
+/* ============================================================
+   04. DROPDOWN OPTIONS — CLAYMORPHIC CARDS
+   ============================================================ */
+
+/* --- Shared base for both dropdown types --- */
+.dropdown-option-location,
+.dropdown-option-property {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 6px 4px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2a2a2a;
+  background: #f8f9fb;
+  text-decoration: none;
+
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 6px 14px -4px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.04),
+    0 0 0 1px rgba(15, 23, 42, 0.03);
+
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.18s ease;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Location option: icon colour */
+.dropdown-option-location > i {
+  width: 18px;
+  text-align: center;
+  color: #D32F2F;
+  font-size: 12px;
+  opacity: 0.85;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* Property option: extra left padding since it has no icon */
+.dropdown-option-property {
+  padding-left: 16px;
+}
+
+/* Text label */
+.dropdown-option-location > span,
+.dropdown-option-property > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hover — card lifts (raised clay) */
+.dropdown-option-location:hover,
+.dropdown-option-property:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 8px rgba(15, 23, 42, 0.06),
+    0 10px 22px -6px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.03),
+    0 0 0 1px rgba(211, 47, 47, 0.10);
+  color: #111;
+}
+
+.dropdown-option-location:hover > i {
+  transform: scale(1.08);
+  opacity: 1;
+}
+
+/* Active / pressed — card pushes down (pressed clay) */
+.dropdown-option-location:active,
+.dropdown-option-property:active {
+  transform: translateY(0);
+  background: #eef0f4;
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Focus state */
+.dropdown-option-location:focus-visible,
+.dropdown-option-property:focus-visible {
+  outline: 2px solid #D32F2F;
+  outline-offset: 2px;
+}
+
+/* Selected/active filter state */
+.dropdown-option-location.is-selected,
+.dropdown-option-property.is-selected {
+  background: #fff5f5;
+  box-shadow:
+    0 2px 4px rgba(211, 47, 47, 0.08),
+    0 6px 14px -4px rgba(211, 47, 47, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(211, 47, 47, 0.06),
+    0 0 0 1.5px rgba(211, 47, 47, 0.35);
+  color: #B71C1C;
+  font-weight: 600;
+}
+
+.dropdown-option-location.is-selected > i {
+  color: #B71C1C;
+  opacity: 1;
+}
+
+/* Tighter option list padding — options carry their own margin */
+.dropdown-menu-location,
+.dropdown-menu-property {
+  padding: 8px 4px !important;
+}
+
+/* Smooth dropdown scrollbar */
+.dropdown-menu-location::-webkit-scrollbar,
+.dropdown-menu-property::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-menu-location::-webkit-scrollbar-thumb,
+.dropdown-menu-property::-webkit-scrollbar-thumb {
+  background: #e0e0e0;
+  border-radius: 3px;
+}
+
+.dropdown-menu-location::-webkit-scrollbar-track,
+.dropdown-menu-property::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Mobile option spacing */
+@media (max-width: 480px) {
+  .dropdown-option-location,
+  .dropdown-option-property {
+    padding: 11px 12px;
+    margin: 5px 3px;
+    font-size: 13px;
+  }
+}
+
+/* ============================================================
+   05. LISTINGS GRID SKELETON
+   ============================================================ */
+
 .listings-skeleton {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -140,9 +454,343 @@
   transition: opacity 0.3s ease;
 }
 
-/* ============================================
-   NO-LISTINGS BOT & TYPEWRITER
-   ============================================ */
+/* ============================================================
+   06. LISTING CARDS + IMAGES
+   ============================================================ */
+
+.listing-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+}
+
+.listing-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.listing-img.loaded { opacity: 1; }
+
+/* --- Gallery dots --- */
+.gallery-thumbnails {
+  position: absolute !important;
+  bottom: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px;
+  padding: 6px 10px;
+  z-index: 5;
+  pointer-events: none;
+  width: auto !important;
+}
+
+.gallery-thumbnail {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.gallery-thumbnail:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: scale(1.2);
+}
+
+.gallery-thumbnail.active {
+  width: 20px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 576px) {
+  .gallery-thumbnails {
+    gap: 4px;
+    bottom: 8px !important;
+  }
+
+  .gallery-thumbnail { width: 6px; height: 6px; }
+  .gallery-thumbnail.active { width: 16px; }
+}
+
+/* ============================================================
+   07. LISTING ACTION BUTTONS
+   ============================================================ */
+
+.listing-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* View full details link */
+.details-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #D32F2F;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+  transition: color 0.2s ease, transform 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.details-link i {
+  font-size: 0.75rem;
+  opacity: 0.9;
+  flex-shrink: 0;
+}
+
+.details-link:hover,
+.details-link:focus-visible {
+  color: #B71C1C;
+  transform: translateX(2px);
+}
+
+.details-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* Icon trio wrapper */
+.action-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+/* Shared base for the three circle buttons */
+.share-icon-btn,
+.whatsapp-icon-btn,
+.book-icon-btn {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+  border-radius: 50%;
+  border: none;
+  outline: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Defensive reset against base.html button/a rules */
+.listing-actions .share-icon-btn,
+.listing-actions .whatsapp-icon-btn,
+.listing-actions .book-icon-btn {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Shared hover / active / focus states */
+.share-icon-btn:hover,
+.whatsapp-icon-btn:hover,
+.book-icon-btn:hover {
+  transform: translateY(-2px);
+}
+
+.share-icon-btn:active,
+.whatsapp-icon-btn:active,
+.book-icon-btn:active {
+  transform: translateY(0) scale(0.94);
+}
+
+.share-icon-btn:focus-visible,
+.whatsapp-icon-btn:focus-visible,
+.book-icon-btn:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Share — neutral glass */
+.share-icon-btn {
+  background-color: #f2f4f7;
+  color: #4b5563;
+}
+
+.share-icon-btn:hover,
+.share-icon-btn:focus-visible {
+  background-color: #e6e9ee;
+  color: #111827;
+}
+
+/* WhatsApp — brand green */
+.whatsapp-icon-btn {
+  background-color: #25D366;
+  color: #ffffff;
+}
+
+.whatsapp-icon-btn:hover,
+.whatsapp-icon-btn:focus-visible {
+  background-color: #1da851;
+  color: #ffffff;
+}
+
+/* Book Now — brand red */
+.book-icon-btn {
+  background-color: #D32F2F;
+  color: #ffffff;
+}
+
+.book-icon-btn:hover,
+.book-icon-btn:focus-visible {
+  background-color: #e04a50;
+  color: #ffffff;
+}
+
+/* Mobile sizes */
+@media (max-width: 480px) {
+  .listing-actions {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .details-link { font-size: 0.75rem; }
+
+  .details-link span {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .action-icons { gap: 8px; }
+
+  .share-icon-btn,
+  .whatsapp-icon-btn,
+  .book-icon-btn {
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    font-size: 1rem;
+  }
+}
+
+/* ============================================================
+   08. AMENITIES ROW
+   ============================================================ */
+
+.amenities-block {
+  margin: 15px 0;
+  padding: 12px 0;
+  border-top: 1px solid #eee;
+  border-bottom: 1px solid #eee;
+}
+
+.amenities-header {
+  margin-bottom: 10px;
+}
+
+.amenities-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Single row, no wrap, fade on overflow */
+.amenities-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 0%,
+    #000 calc(100% - 28px),
+    transparent 100%
+  );
+}
+
+/* Only show fade when actually overflowing */
+.amenities-row:not(.is-overflowing) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.amenity-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.amenity-icon {
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  width: 14px;
+  text-align: center;
+}
+
+.amenity-label {
+  font-size: 0.78rem;
+  color: #555;
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .amenities-row { gap: 12px; }
+  .amenity-label { font-size: 0.75rem; }
+}
+
+/* ============================================================
+   09. NO-LISTINGS BOT + TYPEWRITER
+   ============================================================ */
+
 .dancing-bot-wrapper { flex-shrink: 0; }
 
 .dancing-bot {
@@ -306,20 +954,13 @@
   50% { opacity: 0; }
 }
 
-/* ============================================
-   RESPONSIVE
-   ============================================ */
-@media (max-width: 991px) {
-  .listings-skeleton { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (max-width: 575px) {
-  .listings-skeleton { grid-template-columns: 1fr; }
-  .skeleton-card-img { height: 220px; }
-}
-
 @media (max-width: 550px) {
-  .typewriter-text { font-size: 1rem; white-space: normal; word-break: keep-all; }
+  .typewriter-text {
+    font-size: 1rem;
+    white-space: normal;
+    word-break: keep-all;
+  }
+
   .typewriter-container { padding: 8px 16px; }
   .cursor-blink { height: 1.2rem; }
   .dancing-bot { width: 95px; height: 100px; }
@@ -327,178 +968,10 @@
   .simple-body { width: 40px; height: 28px; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .shimmer::after { animation: none; }
-  .listings-grid-loading,
-  .listings-skeleton.hidden {
-    transition: none;
-  }
-}
+/* ============================================================
+   10. LOGO FADE ON SCROLL
+   ============================================================ */
 
-/* ============================================
-   FILTER & SEARCH SKELETON
-   ============================================ */
-
-/* Sticky wrapper — replaces per-section sticky */
-.filter-shell {
-  position: sticky;
-  top: 12px;
-  z-index: 50;
-  margin: 9px 9px 24px 9px;
-  border-radius: 18px;
-}
-
-/* Inner sections get no margin (shell handles it) */
-.filter-shell .mobile-spacing {
-  margin: 0 !important;
-  position: static !important;
-}
-
-/* Skeleton */
-.filter-skeleton {
-  position: relative;
-  overflow: hidden;
-  transition: opacity 0.35s ease;
-}
-
-.filter-skeleton.hidden {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.filter-skeleton .shimmer {
-  position: relative;
-  overflow: hidden;
-  background-color: #e6e6e6;
-}
-
-.filter-skeleton .shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(255, 255, 255, 0.65) 50%,
-    transparent 100%
-  );
-  animation: filterShimmer 1.4s infinite;
-}
-
-@keyframes filterShimmer {
-  100% { transform: translateX(100%); }
-}
-
-/* Real filter reveal */
-.filter-real {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
-}
-
-.filter-real.ready {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* Mobile tweaks matching the real filter */
-@media (max-width: 640px) {
-  .filter-skel-pill { max-width: 100% !important; }
-  .filter-skel-btn { min-width: 92px !important; }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .filter-skeleton .shimmer::after { animation: none; }
-  .filter-skeleton { transition: none; }
-  .filter-real { transition: none; }
-}
-
-/* Dots container — centered at bottom of image */
-.gallery-thumbnails {
-  position: absolute !important;
-  bottom: 12px !important;
-  left: 50% !important;
-  transform: translateX(-50%) !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: center !important;
-  gap: 6px;
-  padding: 6px 10px;
-  z-index: 5;
-  pointer-events: none;
-  width: auto !important;
-}
-
-/* Individual dot */
-.gallery-thumbnail {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.55);
-  border: 1px solid rgba(0, 0, 0, 0.15);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
-  cursor: pointer;
-  pointer-events: auto;
-  transition: all 0.25s ease;
-  flex-shrink: 0;
-}
-
-.gallery-thumbnail:hover {
-  background: rgba(255, 255, 255, 0.85);
-  transform: scale(1.2);
-}
-
-/* Active dot — wider pill indicator */
-.gallery-thumbnail.active {
-  width: 20px;
-  border-radius: 4px;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
-}
-
-@media (max-width: 576px) {
-  .gallery-thumbnails {
-    gap: 4px;
-    bottom: 8px !important;
-  }
-  .gallery-thumbnail {
-    width: 6px;
-    height: 6px;
-  }
-  .gallery-thumbnail.active {
-    width: 16px;
-  }
-}
-
-/* ============================================
-   AESTHETIC GAP: LISTINGS GRID
-   ============================================ */
-#listingsSkeleton {
-  margin-top: 0 !important;
-  margin-bottom: 24px !important;
-}
-
-#gallery-container {
-  margin-top: 0 !important;
-}
-
-/* Remove the doubled top space Bootstrap adds above the first row */
-#gallery-container > .row,
-#gallery-container > [class*="col-"] {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-}
-
-/* Mobile: slightly tighter, still airy */
-@media (max-width: 768px) {
-  #listingsSkeleton {
-    margin-bottom: 16px !important;
-  }
-}
-
-/* Logo fade on scroll */
 .logo-section {
   transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease;
   max-height: 60px;
@@ -506,7 +979,6 @@
   overflow: hidden;
 }
 
-/* When body has .is-scrolled, fade logo out and collapse its space */
 body.is-scrolled .logo-section {
   opacity: 0;
   max-height: 0;
@@ -514,322 +986,28 @@ body.is-scrolled .logo-section {
   pointer-events: none;
 }
 
-/* Reduce the pill's gap when logo is hidden (since the gap was 14px) */
 body.is-scrolled .filters-container {
   gap: 0;
 }
 
-/* ============================================
-   HERO DELIVERY — LUXURY EDITORIAL (NO BACKGROUND)
-   ============================================ */
-.hero-delivery {
-  display: inline-flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 24px;
-  padding: 0 4px;
+/* ============================================================
+   11. START HOSTING BUTTON
+   ============================================================ */
 
-  /* Entrance Animation */
-  opacity: 0;
-  transform: translateY(20px);
-  animation: heroFadeUp 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s forwards;
+/* Hidden by default; desktop reveals it */
+.start-hosting-btn {
+  display: none;
 }
 
-@keyframes heroFadeUp {
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-delivery-icon {
-  color: #FDE68A; /* Gold */
-  font-size: 18px;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); /* Shadow for readability */
-}
-
-.hero-delivery-divider {
-  width: 40px;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(253, 230, 138, 0.8), transparent);
-  flex-shrink: 0;
-}
-
-.hero-delivery-text {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(1.1rem, 1.8vw, 1.35rem);
-  font-weight: 600;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-  line-height: 1.4;
-
-  /* The magic touch: a deep, soft shadow for elegant readability */
-  text-shadow: 0 4px 16px rgba(0, 0, 0, 0.6), 0 1px 3px rgba(0, 0, 0, 0.4);
-}
-
-.hero-accent {
-  font-style: italic;
-  font-weight: 800;
-  color: #FDE68A;
-  /* Gold shadow instead of gradient background-clip, which looks cleaner on images */
-  text-shadow: 0 2px 12px rgba(212, 160, 23, 0.4), 0 4px 16px rgba(0, 0, 0, 0.6);
-}
-
-/* Mobile adjustments */
-@media (max-width: 640px) {
-  .hero-delivery {
-    align-items: flex-start;
-    gap: 12px;
-    flex-wrap: wrap; /* Allows text to wrap nicely on tiny screens */
-  }
-  .hero-delivery-icon {
-    font-size: 15px;
-    margin-top: 4px;
-  }
-  .hero-delivery-divider {
-    display: none; /* Hide the line on mobile to save space */
-  }
-  .hero-delivery-text {
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-}
-
-/* Per-card image placeholder — mirrors listing detail pattern */
-.listing-img-wrapper {
-  position: relative;
-  width: 100%;
-  height: 280px;                 /* match your skeleton-card-img height */
-  background-color: #e2e8f0;     /* grey box shown while loading */
-  overflow: hidden;
-  border-radius: 12px 12px 0 0;
-}
-
-.listing-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-
-.listing-img.loaded { opacity: 1; }
-
-/* ============================================
-   LISTING ACTION BUTTONS — MODERN TRIPLET
-   Share · WhatsApp · Book Now · View Details
-   ============================================ */
-
-/* Row container — details link on left, icon trio on right */
-.listing-actions {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 16px;
-  width: 100%;
-}
-
-/* View full details — text link, left side */
-.details-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: #D32F2F;
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-  flex: 0 1 auto;
-  transition: color 0.2s ease, transform 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.details-link i {
-  font-size: 0.75rem;
-  opacity: 0.9;
-  flex-shrink: 0;
-}
-
-.details-link:hover,
-.details-link:focus-visible {
-  color: #B71C1C;
-  transform: translateX(2px);
-}
-
-.details-link:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-  border-radius: 4px;
-}
-
-/* Right-side trio wrapper — keeps the three circles together */
-.action-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-
-/* Shared base for all three icon buttons */
-.share-icon-btn,
-.whatsapp-icon-btn,
-.book-icon-btn {
-  flex: 0 0 46px;
-  width: 46px;
-  height: 46px;
-  min-width: 46px;
-  border-radius: 50%;
-  border: none;
-  outline: none;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 1.05rem;
-  line-height: 1;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.22s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* Belt-and-braces against aggressive base.html button/a rules */
-.listing-actions .share-icon-btn,
-.listing-actions .whatsapp-icon-btn,
-.listing-actions .book-icon-btn {
-  border: 0 !important;
-  box-shadow: none !important;
-}
-
-/* Shared hover lift */
-.share-icon-btn:hover,
-.whatsapp-icon-btn:hover,
-.book-icon-btn:hover {
-  transform: translateY(-2px);
-}
-
-.share-icon-btn:active,
-.whatsapp-icon-btn:active,
-.book-icon-btn:active {
-  transform: translateY(0) scale(0.94);
-}
-
-.share-icon-btn:focus-visible,
-.whatsapp-icon-btn:focus-visible,
-.book-icon-btn:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-/* ---------- SHARE — neutral glass, borderless ---------- */
-.share-icon-btn {
-  background-color: #f2f4f7;
-  color: #4b5563;
-}
-
-.share-icon-btn:hover,
-.share-icon-btn:focus-visible {
-  background-color: #e6e9ee;
-  color: #111827;
-}
-
-/* ---------- WHATSAPP — brand green ---------- */
-.whatsapp-icon-btn {
-  background-color: #25D366;
-  color: #ffffff;
-}
-
-.whatsapp-icon-btn:hover,
-.whatsapp-icon-btn:focus-visible {
-  background-color: #1da851;
-  color: #ffffff;
-}
-
-/* ---------- BOOK NOW — brand red ---------- */
-.book-icon-btn {
-  background-color: #D32F2F;
-  color: #ffffff;
-}
-
-.book-icon-btn:hover,
-.book-icon-btn:focus-visible {
-  background-color: #e04a50;
-  color: #ffffff;
-}
-
-/* ---------- Mobile: same shapes, slightly smaller ---------- */
-@media (max-width: 480px) {
-  .listing-actions {
-    gap: 8px;
-    margin-top: 14px;
-  }
-  .details-link {
-    font-size: 0.75rem;
-  }
-  .details-link span {
-    /* Prevent the link from eating icon-trio width on tiny screens */
-    max-width: 110px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .action-icons {
-    gap: 8px;
-  }
-  .share-icon-btn,
-  .whatsapp-icon-btn,
-  .book-icon-btn {
-    flex: 0 0 42px;
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    font-size: 1rem;
-  }
-}
-
-/* ---------- Reduced motion ---------- */
-@media (prefers-reduced-motion: reduce) {
-  .details-link,
-  .share-icon-btn,
-  .whatsapp-icon-btn,
-  .book-icon-btn {
-    transition: none;
-  }
-  .details-link:hover,
-  .details-link:active,
-  .share-icon-btn:hover,
-  .whatsapp-icon-btn:hover,
-  .book-icon-btn:hover,
-  .share-icon-btn:active,
-  .whatsapp-icon-btn:active,
-  .book-icon-btn:active {
-    transform: none;
-  }
-}
-/* ============================================
-   START HOSTING — far right, circular B&W icon
-   ============================================ */
 @media (min-width: 992px) {
 
-  /* Row layout — keep existing flex row, but reserve right padding
-     so the button sits a few px before the hamburger, never overlapping */
+  /* Row layout with room for the hamburger on the right */
   #filterReal .filters-container {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: 24px !important;
     padding: 6px 4px;
-    /* 64px = 44px hamburger + 16px gap + 4px safety */
     padding-right: 64px !important;
   }
 
@@ -846,13 +1024,13 @@ body.is-scrolled .filters-container {
     width: auto;
   }
 
-   #filterReal .filters-section {
+  /* Pill — matches mobile shadow exactly */
+  #filterReal .filters-section {
     order: 2;
     flex: 0 1 560px;
     margin: 0 auto !important;
     max-width: 560px;
     padding: 4px !important;
-    /* Match the mobile shadow exactly — no stacking, no cloud */
     box-shadow:
       0 0 0 1px rgba(0,0,0,0.04),
       0 6px 16px rgba(0,0,0,0.08),
@@ -871,12 +1049,12 @@ body.is-scrolled .filters-container {
     min-width: 118px !important;
   }
 
-  /* Start Hosting — pushed to far right of the row */
+  /* Start Hosting */
   #filterReal .start-hosting-btn {
     order: 3;
     flex: 0 0 auto;
-    margin-left: auto;          /* pushes it to the right edge */
-    margin-right: 0;            /* padding-right on container handles the gap */
+    margin-left: auto;
+    margin-right: 0;
     display: inline-flex;
     align-items: center;
     gap: 10px;
@@ -907,7 +1085,6 @@ body.is-scrolled .filters-container {
     border-radius: 100px;
   }
 
-  /* The circular black badge */
   #filterReal .start-hosting-btn .sh-icon {
     display: inline-flex;
     align-items: center;
@@ -930,7 +1107,6 @@ body.is-scrolled .filters-container {
     color: #ffffff;
   }
 
-  /* The text label */
   #filterReal .start-hosting-btn .sh-label {
     color: #111111;
     font-size: 13px;
@@ -938,320 +1114,8 @@ body.is-scrolled .filters-container {
   }
 }
 
-/* Start Hosting — hidden by default; desktop reveals it */
-.start-hosting-btn {
-  display: none;
-}
-
-@media (min-width: 992px) {
-  #filterReal .location-search-input,
-  #filterReal .property-search-input {
-    font-size: 13.5px !important;
-    letter-spacing: 0.015em;
-  }
-  /* Pill radius comes from the inline style (22px) — no override needed */
-}
-
-/* ============================================
-   SEARCH BUTTON — ANIMATED REVEAL
-   Appears once a location is selected.
-   ============================================ */
-#applyFilters {
-  transition:
-    width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    opacity 0.22s ease,
-    padding 0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 0.25s ease,
-    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.25s ease;
-
-  /* Collapsed: zero width, invisible, not clickable */
-  width: 0 !important;
-  min-width: 0 !important;
-  padding-left: 0 !important;
-  padding-right: 0 !important;
-  opacity: 0;
-  pointer-events: none;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-/* Revealed state */
-#applyFilters.is-active {
-  width: auto !important;
-  min-width: 104px !important;
-  padding-left: 22px !important;
-  padding-right: 22px !important;
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (max-width: 640px) {
-  #applyFilters.is-active {
-    min-width: 0 !important;
-    width: auto !important;
-    flex: 0 0 auto !important;
-    padding: 0 18px !important;
-    font-size: 12px !important;
-    margin-left: 6px !important;
-    margin-right: 6px !important;
-    align-self: center !important;
-  }
-}
-
-@media (min-width: 992px) {
-  #applyFilters.is-active {
-    min-width: 118px !important;
-    padding-left: 26px !important;
-    padding-right: 26px !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  #applyFilters { transition: opacity 0.2s ease; }
-}
-
-    /* ============================================
-   AMENITIES — SINGLE ROW WITH TRUNCATION
-   ============================================ */
-.amenities-block {
-  margin: 15px 0;
-  padding: 12px 0;
-  border-top: 1px solid #eee;
-  border-bottom: 1px solid #eee;
-}
-
-.amenities-header {
-  margin-bottom: 10px;
-}
-
-.amenities-title {
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin: 0;
-  color: #555;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-/* Single row, no wrap, overflow hidden with right-side fade */
-.amenities-row {
-  display: flex;
-  flex-wrap: nowrap;
-  align-items: center;
-  gap: 14px;
-  overflow: hidden;
-  white-space: nowrap;
-  position: relative;
-
-  /* Fade the right edge to signal "more exists" */
-  -webkit-mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    #000 calc(100% - 28px),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    #000 0%,
-    #000 calc(100% - 28px),
-    transparent 100%
-  );
-}
-
-/* Only apply the fade when overflow actually happens.
-   If all amenities fit, no fade. JS sets .is-overflowing. */
-.amenities-row:not(.is-overflowing) {
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-.amenity-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  min-width: 0;
-}
-
-.amenity-icon {
-  font-size: 0.85rem;
-  flex-shrink: 0;
-  width: 14px;
-  text-align: center;
-}
-
-.amenity-label {
-  font-size: 0.78rem;
-  color: #555;
-  white-space: nowrap;
-}
-
-/* Mobile: slightly tighter spacing */
-@media (max-width: 480px) {
-  .amenities-row {
-    gap: 12px;
-  }
-  .amenity-label {
-    font-size: 0.75rem;
-  }
-}
-    /* ============================================
-   CLAYMORPHIC DROPDOWN OPTIONS
-   Soft mini-cards with layered shadows and
-   tactile hover lift.
-   ============================================ */
-
-/* Shared base for both dropdown types */
-.dropdown-option-location,
-.dropdown-option-property {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  margin: 6px 4px;
-  border-radius: 14px;
-  cursor: pointer;
-  font-size: 13px;
-  font-weight: 500;
-  color: #2a2a2a;
-  background: #f8f9fb;
-  text-decoration: none;
-
-  /* Claymorphic shadow recipe:
-     - soft outer drop shadow below (light gray)
-     - bright inner top highlight
-     - dark inner bottom shadow
-     - faint 1px ring for definition */
-  box-shadow:
-    0 2px 4px rgba(15, 23, 42, 0.05),
-    0 6px 14px -4px rgba(15, 23, 42, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 -1px 2px rgba(15, 23, 42, 0.04),
-    0 0 0 1px rgba(15, 23, 42, 0.03);
-
-  transition:
-    background-color 0.18s ease,
-    box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    color 0.18s ease;
-
-  -webkit-tap-highlight-color: transparent;
-}
-
-/* Location option: icon colour */
-.dropdown-option-location > i {
-  width: 18px;
-  text-align: center;
-  color: #D32F2F;
-  font-size: 12px;
-  opacity: 0.85;
-  flex-shrink: 0;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-/* Property option: no icon, but keep same flex layout */
-.dropdown-option-property {
-  padding-left: 16px;
-}
-
-/* Text label */
-.dropdown-option-location > span,
-.dropdown-option-property > span {
-  flex: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* Hover — presses the card UP (raised clay) */
-.dropdown-option-location:hover,
-.dropdown-option-property:hover {
-  background: #ffffff;
-  transform: translateY(-1px);
-  box-shadow:
-    0 4px 8px rgba(15, 23, 42, 0.06),
-    0 10px 22px -6px rgba(15, 23, 42, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -1px 2px rgba(15, 23, 42, 0.03),
-    0 0 0 1px rgba(211, 47, 47, 0.10);
-  color: #111;
-}
-
-.dropdown-option-location:hover > i {
-  transform: scale(1.08);
-  opacity: 1;
-}
-
-/* Active / pressed — pushes the card DOWN (pressed clay) */
-.dropdown-option-location:active,
-.dropdown-option-property:active {
-  transform: translateY(0);
-  background: #eef0f4;
-  box-shadow:
-    inset 0 2px 4px rgba(15, 23, 42, 0.10),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.6),
-    0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-/* Focus state (keyboard nav) */
-.dropdown-option-location:focus-visible,
-.dropdown-option-property:focus-visible {
-  outline: 2px solid #D32F2F;
-  outline-offset: 2px;
-}
-
-/* Selected/active filter state — red accent (optional, see note below) */
-.dropdown-option-location.is-selected,
-.dropdown-option-property.is-selected {
-  background: #fff5f5;
-  box-shadow:
-    0 2px 4px rgba(211, 47, 47, 0.08),
-    0 6px 14px -4px rgba(211, 47, 47, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 2px rgba(211, 47, 47, 0.06),
-    0 0 0 1.5px rgba(211, 47, 47, 0.35);
-  color: #B71C1C;
-  font-weight: 600;
-}
-
-.dropdown-option-location.is-selected > i {
-  color: #B71C1C;
-  opacity: 1;
-}
-
-/* Tighter option list padding — options now have their own margin */
-.dropdown-menu-location,
-.dropdown-menu-property {
-  padding: 8px 4px !important;
-}
-
-/* Mobile — slightly tighter spacing */
-@media (max-width: 480px) {
-  .dropdown-option-location,
-  .dropdown-option-property {
-    padding: 11px 12px;
-    margin: 5px 3px;
-    font-size: 13px;
-  }
-}
-
-/* Respect reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .dropdown-option-location,
-  .dropdown-option-property {
-    transition: background-color 0.15s ease;
-  }
-  .dropdown-option-location:hover,
-  .dropdown-option-property:hover,
-  .dropdown-option-location:active,
-  .dropdown-option-property:active {
-    transform: none;
-  }
-}
-</style>
+/* ============================================================
+   12. SPACING
 <div class="filter-shell" id="filterShell">
 
   <!-- ===============================
@@ -3391,13 +3255,16 @@ document.addEventListener('DOMContentLoaded', function () {
   updateOnScroll();
 })();
 </script>
+
 <script>
 /* ============================================
    SEARCH BUTTON — SMART REVEAL + BIDIRECTIONAL ADVANCE
 
    Rules:
-   - Button starts HIDDEN on every page load (even pre-filtered URLs).
-   - Button appears the moment the user picks a filter during this view.
+   - Button HIDDEN on fresh load with no filters.
+   - Button VISIBLE on load if the URL already has filters
+     (user just searched / landed on a filtered page).
+   - Button appears the moment the user picks a filter.
    - Picking location → focus property (only if property is empty).
    - Picking property type → focus location (only if location is empty).
    - No ping-ponging once both fields are filled.
@@ -3415,12 +3282,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!btn) return;
 
-    // Tracks whether the user has interacted with a filter during THIS
-    // page view. Starts false even on pre-filtered URLs. Not used as a
-    // hard gate right now (button visibility is driven by the hidden
-    // select values + input text), but kept for future gating.
-    let userHasInteracted = false;
-
     /* ---------- BUTTON VISIBILITY ---------- */
     function reveal() {
       btn.classList.add('is-active');
@@ -3434,15 +3295,24 @@ document.addEventListener('DOMContentLoaded', function () {
       if (pill) pill.classList.remove('has-search-active');
     }
 
+    /* ---------- CHECK: does the URL carry any filter? ----------
+       Used on page load so that after a search, the button stays
+       visible on the results page instead of disappearing.
+    --------------------------------------------------------- */
+    function urlHasFilters() {
+      const params = new URLSearchParams(window.location.search);
+      const loc = (params.get('location') || '').trim();
+      const prop = (params.get('property_type') || '').trim();
+      return (loc !== '' && loc !== 'all') || prop !== '';
+    }
+
     /* ---------- ADVANCE HELPER ----------
        Only moves focus to the target field if it's currently empty.
        Prevents ping-ponging once both fields are filled.
     ------------------------------------ */
     function advanceTo(el) {
       if (!el) return;
-      // Skip if the target already has a value — user already filled it
       if (el.value && el.value.trim() !== '') return;
-
       setTimeout(function () {
         el.focus({ preventScroll: true });
       }, 120);
@@ -3454,16 +3324,12 @@ document.addEventListener('DOMContentLoaded', function () {
       hiddenLoc.addEventListener('change', function () {
         const changed = hiddenLoc.value !== prevVal;
         prevVal = hiddenLoc.value;
-
         if (!changed) return;
 
         if (hiddenLoc.value !== 'all' && hiddenLoc.value !== '') {
-          userHasInteracted = true;
           reveal();
-          // Jump to property only if property isn't already set
           advanceTo(propInput);
         } else {
-          // Location cleared — hide only if property is also empty
           const propEmpty = !hiddenProp || hiddenProp.value === '';
           if (propEmpty) hide();
         }
@@ -3476,16 +3342,12 @@ document.addEventListener('DOMContentLoaded', function () {
       hiddenProp.addEventListener('change', function () {
         const changed = hiddenProp.value !== prevVal;
         prevVal = hiddenProp.value;
-
         if (!changed) return;
 
         if (hiddenProp.value !== '') {
-          userHasInteracted = true;
           reveal();
-          // Jump to location only if location isn't already set
           advanceTo(locInput);
         } else {
-          // Property cleared — keep button if location is still set
           const locSet = hiddenLoc &&
             hiddenLoc.value !== '' &&
             hiddenLoc.value !== 'all';
@@ -3498,22 +3360,22 @@ document.addEventListener('DOMContentLoaded', function () {
     [locInput, propInput].forEach(function (el) {
       if (!el) return;
       el.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') {
-          // Submit only if button is currently active (i.e. the user
-          // has revealed it by picking a filter in this view)
-          if (btn.classList.contains('is-active')) {
-            e.preventDefault();
-            btn.click();
-          }
+        if (e.key === 'Enter' && btn.classList.contains('is-active')) {
+          e.preventDefault();
+          btn.click();
         }
       });
     });
 
     /* ---------- INITIAL STATE ----------
-       Always start hidden, even on pre-filtered URLs.
-       The button only appears once the user touches a filter.
+       If the URL carries a filter (results page), show the button.
+       Otherwise start hidden.
     ------------------------------------ */
-    hide();
+    if (urlHasFilters()) {
+      reveal();
+    } else {
+      hide();
+    }
   }
 
   if (document.readyState === 'loading') {

@@ -1095,6 +1095,161 @@ body.is-scrolled .filters-container {
     font-size: 0.75rem;
   }
 }
+    /* ============================================
+   CLAYMORPHIC DROPDOWN OPTIONS
+   Soft mini-cards with layered shadows and
+   tactile hover lift.
+   ============================================ */
+
+/* Shared base for both dropdown types */
+.dropdown-option-location,
+.dropdown-option-property {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  margin: 6px 4px;
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2a2a2a;
+  background: #f8f9fb;
+  text-decoration: none;
+
+  /* Claymorphic shadow recipe:
+     - soft outer drop shadow below (light gray)
+     - bright inner top highlight
+     - dark inner bottom shadow
+     - faint 1px ring for definition */
+  box-shadow:
+    0 2px 4px rgba(15, 23, 42, 0.05),
+    0 6px 14px -4px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.04),
+    0 0 0 1px rgba(15, 23, 42, 0.03);
+
+  transition:
+    background-color 0.18s ease,
+    box-shadow 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    color 0.18s ease;
+
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Location option: icon colour */
+.dropdown-option-location > i {
+  width: 18px;
+  text-align: center;
+  color: #D32F2F;
+  font-size: 12px;
+  opacity: 0.85;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+/* Property option: no icon, but keep same flex layout */
+.dropdown-option-property {
+  padding-left: 16px;
+}
+
+/* Text label */
+.dropdown-option-location > span,
+.dropdown-option-property > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hover — presses the card UP (raised clay) */
+.dropdown-option-location:hover,
+.dropdown-option-property:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 8px rgba(15, 23, 42, 0.06),
+    0 10px 22px -6px rgba(15, 23, 42, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 2px rgba(15, 23, 42, 0.03),
+    0 0 0 1px rgba(211, 47, 47, 0.10);
+  color: #111;
+}
+
+.dropdown-option-location:hover > i {
+  transform: scale(1.08);
+  opacity: 1;
+}
+
+/* Active / pressed — pushes the card DOWN (pressed clay) */
+.dropdown-option-location:active,
+.dropdown-option-property:active {
+  transform: translateY(0);
+  background: #eef0f4;
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.10),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Focus state (keyboard nav) */
+.dropdown-option-location:focus-visible,
+.dropdown-option-property:focus-visible {
+  outline: 2px solid #D32F2F;
+  outline-offset: 2px;
+}
+
+/* Selected/active filter state — red accent (optional, see note below) */
+.dropdown-option-location.is-selected,
+.dropdown-option-property.is-selected {
+  background: #fff5f5;
+  box-shadow:
+    0 2px 4px rgba(211, 47, 47, 0.08),
+    0 6px 14px -4px rgba(211, 47, 47, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 2px rgba(211, 47, 47, 0.06),
+    0 0 0 1.5px rgba(211, 47, 47, 0.35);
+  color: #B71C1C;
+  font-weight: 600;
+}
+
+.dropdown-option-location.is-selected > i {
+  color: #B71C1C;
+  opacity: 1;
+}
+
+/* Tighter option list padding — options now have their own margin */
+.dropdown-menu-location,
+.dropdown-menu-property {
+  padding: 8px 4px !important;
+}
+
+/* Mobile — slightly tighter spacing */
+@media (max-width: 480px) {
+  .dropdown-option-location,
+  .dropdown-option-property {
+    padding: 11px 12px;
+    margin: 5px 3px;
+    font-size: 13px;
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .dropdown-option-location,
+  .dropdown-option-property {
+    transition: background-color 0.15s ease;
+  }
+  .dropdown-option-location:hover,
+  .dropdown-option-property:hover,
+  .dropdown-option-location:active,
+  .dropdown-option-property:active {
+    transform: none;
+  }
+}
 </style>
 <div class="filter-shell" id="filterShell">
 
@@ -1310,26 +1465,11 @@ body.is-scrolled .filters-container {
             <div class="location-options-container" style="padding: 2px;">
               {% for location in all_locations %}
                 <div class="dropdown-option-location claymorphic-option"
-                     data-value="{{ location.slug }}"
-                     data-url="{{ location.url }}"
-                     style="
-                        padding: 10px 14px;
-                        margin: 1px 0;
-                        display: flex;
-                        align-items: center;
-                        gap: 12px;
-                        cursor: pointer;
-                        transition: all 0.15s ease;
-                        font-size: 13px;
-                        border-radius: 12px;
-                        color: #2a2a2a;
-                        position: relative;
-                     "
-                     onmouseover="this.style.background='#fafafa'; this.style.paddingLeft='18px'"
-                     onmouseout="this.style.background='transparent'; this.style.paddingLeft='14px'">
-                  <i class="fa fa-location-dot" style="width: 16px; color: #D32F2F; font-size: 12px; opacity: 0.75;"></i>
-                  <span>{{ location.name }}</span>
-                </div>
+     data-value="{{ location.slug }}"
+     data-url="{{ location.url }}">
+  <i class="fa fa-location-dot" aria-hidden="true"></i>
+  <span>{{ location.name }}</span>
+</div>
               {% endfor %}
             </div>
           </div>
@@ -1400,24 +1540,9 @@ body.is-scrolled .filters-container {
       <div class="property-options-container" style="padding: 2px;">
         {% for type_code, type_name in property_types %}
           <div class="dropdown-option-property claymorphic-option"
-               data-value="{{ type_code }}"
-               style="
-                  padding: 10px 14px;
-                  margin: 1px 0;
-                  display: flex;
-                  align-items: center;
-                  gap: 12px;
-                  cursor: pointer;
-                  transition: all 0.15s ease;
-                  font-size: 13px;
-                  border-radius: 12px;
-                  color: #2a2a2a;
-               "
-               onmouseover="this.style.background='#fafafa'; this.style.paddingLeft='18px'"
-               onmouseout="this.style.background='transparent'; this.style.paddingLeft='14px'">
-
-            <span>{{ type_name }}</span>
-          </div>
+     data-value="{{ type_code }}">
+  <span>{{ type_name }}</span>
+</div>
         {% endfor %}
       </div>
     </div>

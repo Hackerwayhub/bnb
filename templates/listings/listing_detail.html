@@ -745,6 +745,15 @@ img, iframe, video {
   .mobile-booking-bar { display: none !important; }
   body { padding-bottom: 0 !important; }
 }
+
+    @media (max-width: 1023px) {
+  /* Hide the FAB on listing detail pages — the mobile booking bar
+     already provides share/WhatsApp/book actions, making the FAB redundant */
+  #bnbkeFab,
+  #bnbkeOptions {
+    display: none !important;
+  }
+}
 </style>
 
 {% if messages %}

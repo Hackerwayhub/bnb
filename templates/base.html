@@ -152,6 +152,13 @@
        GLOBAL NAVIGATION CSS
        ============================================ -->
   <style>
+
+      /* When the overlay menu is open, prevent body scroll.
+   Using a class instead of inline style so we don't override
+   overflow-x: hidden from the page's own styles. */
+body.menu-open {
+    overflow: hidden;
+}
     /* Fixed hamburger positioning */
     .custom_menu-btn {
         position: fixed;
@@ -196,29 +203,34 @@
     #hamburgerBtn .s-1 { width: 24px; }                          /* long line first */
     #hamburgerBtn .s-2 { width: 16px; align-self: flex-end; margin-right: 6px; }  /* short line second */
 
-       /* When menu is open, lines turn white and thicker for visibility */
-    .menu_btn-style {
-        background: transparent !important;
-        box-shadow: none !important;
-    }
-    .menu_btn-style .s-1,
-    .menu_btn-style .s-2 {
-        background-color: #FFFFFF !important;
-        height: 3px; /* Made lines slightly thicker */
-    }
-   .menu_btn-style .s-1 {
-    transform: translateY(4px) rotate(45deg);
-    width: 26px;
-    margin-right: 0 !important;
-    align-self: center !important;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+    /* Open state — form a proper X */
+.menu_btn-style {
+    background: transparent !important;
+    box-shadow: none !important;
 }
+
+.menu_btn-style .s-1,
 .menu_btn-style .s-2 {
-    transform: translateY(-4px) rotate(-45deg);
-    width: 26px;
+    background-color: #FFFFFF !important;
+    height: 3px;
+    /* Kill the base alignment quirks so both lines share a centre */
+    align-self: center !important;
+    margin: 0 !important;
+    width: 26px !important;
     box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
 }
-    /* Overlay menu */
+
+.menu_btn-style .s-1 {
+    /* 3px gap + 3px line height ⇒ midpoint offset is ~3px */
+    transform: translateY(3px) rotate(45deg);
+}
+
+.menu_btn-style .s-2 {
+    transform: translateY(-3px) rotate(-45deg);
+}
+
+
+        /* Overlay menu */
     #myNav {
         position: fixed;
         inset: 0;
@@ -683,12 +695,12 @@
        ============================================ -->
   <script>
   function toggleNav() {
-      const nav = document.getElementById("myNav");
-      const hamburgerBtn = document.getElementById("hamburgerBtn");
-      nav.classList.toggle("menu_width");
-      hamburgerBtn.classList.toggle("menu_btn-style");
-      document.body.style.overflow = nav.classList.contains("menu_width") ? "hidden" : "auto";
-  }
+    const nav = document.getElementById("myNav");
+    const hamburgerBtn = document.getElementById("hamburgerBtn");
+    nav.classList.toggle("menu_width");
+    hamburgerBtn.classList.toggle("menu_btn-style");
+    document.body.classList.toggle("menu-open", nav.classList.contains("menu_width"));
+}
 
   document.addEventListener('keydown', function(event) {
       const nav = document.getElementById("myNav");

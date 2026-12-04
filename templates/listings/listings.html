@@ -1115,8 +1115,93 @@ body.is-scrolled .filters-container {
 }
 
 /* ============================================================
-   12. SPACING
-</style>
+   12. SPACING / GRID GAPS
+   ============================================================ */
+
+#listingsSkeleton {
+  margin-top: 0 !important;
+  margin-bottom: 24px !important;
+}
+
+#gallery-container {
+  margin-top: 0 !important;
+}
+
+#gallery-container > .row,
+#gallery-container > [class*="col-"] {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+@media (max-width: 768px) {
+  #listingsSkeleton {
+    margin-bottom: 16px !important;
+  }
+}
+
+/* ============================================================
+   13. REDUCED MOTION + PRINT
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after { animation: none; }
+
+  .listings-grid-loading,
+  .listings-skeleton.hidden,
+  .filter-skeleton,
+  .filter-real,
+  #applyFilters {
+    transition: none;
+  }
+
+  .filter-skeleton .shimmer::after { animation: none; }
+
+  .details-link,
+  .share-icon-btn,
+  .whatsapp-icon-btn,
+  .book-icon-btn,
+  .dropdown-option-location,
+  .dropdown-option-property {
+    transition: none;
+  }
+
+  .details-link:hover,
+  .details-link:active,
+  .share-icon-btn:hover,
+  .whatsapp-icon-btn:hover,
+  .book-icon-btn:hover,
+  .share-icon-btn:active,
+  .whatsapp-icon-btn:active,
+  .book-icon-btn:active,
+  .dropdown-option-location:hover,
+  .dropdown-option-property:hover,
+  .dropdown-option-location:active,
+  .dropdown-option-property:active {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   14. RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+/* Skeleton grid — tablet */
+@media (max-width: 991px) {
+  .listings-skeleton {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Skeleton grid — small mobile */
+@media (max-width: 575px) {
+  .listings-skeleton {
+    grid-template-columns: 1fr;
+  }
+
+  .skeleton-card-img {
+    height: 220px;
+  }
+}</style>
 <div class="filter-shell" id="filterShell">
 
   <!-- ===============================

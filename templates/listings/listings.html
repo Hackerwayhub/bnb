@@ -478,7 +478,7 @@
 .listing-img-wrapper {
   position: relative;
   width: 100%;
-  height: 280px;
+ height: 220px;
   background-color: #e2e8f0;
   overflow: hidden;
   border-radius: 12px 12px 0 0;
@@ -557,7 +557,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 10px;
   width: 100%;
 }
 
@@ -727,16 +727,15 @@
 /* ============================================================
    08. AMENITIES ROW
    ============================================================ */
-
 .amenities-block {
-  margin: 15px 0;
-  padding: 12px 0;
+  margin: 8px 0;      /* Tighter margin */
+  padding: 8px 0;     /* Tighter padding */
   border-top: 1px solid #eee;
   border-bottom: 1px solid #eee;
 }
 
 .amenities-header {
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .amenities-title {
@@ -1751,7 +1750,7 @@ body.is-scrolled #filterReal .start-hosting-btn {
                   <div class="property-type-badge {{ listing.property_type }}" style="top: 15px; right: 15px; padding: 5px 12px; font-size: 0.6rem;">
                     {{ listing.get_property_type_display }}
                   </div>
-                  <div class="listing-info" style="padding: 10px 14px 14px 14px;">
+                    <div class="listing-info" style="padding: 10px 12px 12px 12px;">
                    <h3 style="
   font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
   font-size: 0.75rem;
@@ -1783,7 +1782,7 @@ body.is-scrolled #filterReal .start-hosting-btn {
 
                     </p>
 
-                       <p class="price-tag" style="font-size: 0.75rem; font-weight: 700; color: #28a745; margin: 10px 0;">
+                      <p class="price-tag" style="font-size: 0.75rem; font-weight: 700; color: #28a745; margin: 6px 0;">
                       {% if listing.transaction_type == 'shortlet' and listing.price_per_night %}
                         Ksh {{ listing.price_per_night|floatformat:0 }} <small style="font-size: 0.9rem; color: #666;">/= night</small>
                       {% elif listing.transaction_type == 'rent' and listing.price_per_month %}

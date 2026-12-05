@@ -1262,7 +1262,7 @@ body.is-scrolled #filterReal .start-hosting-btn {
       /* Pill — wider, rounder, floating look */
   #filterReal .filters-section {
     order: 2;
-     flex: 0 0 auto !important; 
+    flex: 0 1 800px;
     margin: 0 auto !important;
     max-width: 800px;
     padding: 6px !important;
@@ -1376,6 +1376,18 @@ body.is-scrolled #filterReal .start-hosting-btn {
   }
 }
 
+  /* Remove trailing pill padding when Search is inactive —
+     property field flows to the pill edge */
+  #filterReal .filters-section:not(:has(#applyFilters.is-active)) {
+    padding-right: 0 !important;
+  }
+
+  /* Add the padding back to the property trigger so the text
+     doesn't touch the pill's rounded corner */
+  #filterReal .filters-section:not(:has(#applyFilters.is-active)) .filter-dropdown:last-of-type .dropdown-trigger-property {
+    padding-right: 26px !important;
+    border-radius: 100px !important;
+  }
 /* ============================================================
    12. SPACING / GRID GAPS
    ============================================================ */

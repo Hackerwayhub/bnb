@@ -197,9 +197,11 @@
 /* --- Search button: desktop reveal --- */
 @media (min-width: 992px) {
   #applyFilters.is-active {
-    min-width: 118px !important;
-    padding-left: 26px !important;
-    padding-right: 26px !important;
+    min-width: 120px !important;
+    padding-left: 28px !important;
+    padding-right: 28px !important;
+    margin-left: 8px !important; /* Adds a clean gap before the button */
+    margin-right: 0 !important;  /* Sits flush to the padding */
   }
 }
 
@@ -1033,22 +1035,40 @@ body.is-scrolled #filterReal .start-hosting-btn {
     width: auto;
   }
 
-  /* Pill — matches mobile shadow exactly */
+   /* Pill — wider, more balanced, matches Airbnb feel */
   #filterReal .filters-section {
     order: 2;
-    flex: 0 1 560px;
+    flex: 0 1 800px; /* Increased from 560px to make it much wider */
     margin: 0 auto !important;
-    max-width: 560px;
-    padding: 4px !important;
+    max-width: 800px;
+    padding: 6px !important; /* Slightly more padding for a premium feel */
     box-shadow:
       0 0 0 1px rgba(0,0,0,0.04),
       0 6px 16px rgba(0,0,0,0.08),
       0 24px 48px -12px rgba(0,0,0,0.18) !important;
   }
 
+   /* Make triggers fill the space nicely */
+  #filterReal .filter-dropdown {
+    flex: 1 1 50%; /* Both get equal space by default */
+    transition: flex 0.28s ease;
+  }
+
+  /* When the button is active, shrink the dropdowns slightly to make room */
+  #filterReal .filters-section:has(#applyFilters.is-active) .filter-dropdown {
+    flex: 1 1 40%;
+  }
+
+  /* Increase padding on the inputs for a wider, airier feel */
   #filterReal .filters-section .dropdown-trigger-location,
   #filterReal .filters-section .dropdown-trigger-property {
-    padding: 11px 18px !important;
+    padding: 12px 20px !important;
+  }
+
+  /* Fix the text alignment so they look balanced */
+  #filterReal .location-search-input,
+  #filterReal .property-search-input {
+    font-size: 14px !important; /* Slightly larger text */
   }
 
   #filterReal #applyFilters {

@@ -122,7 +122,7 @@
   }
   </script>
 
-  <!-- Location-specific Schema (Fixed) -->
+  <!-- Location-specific Schema -->
   {% if selected_location != 'all' and location_name %}
   <script type="application/ld+json">
   {
@@ -152,134 +152,137 @@
        GLOBAL NAVIGATION CSS
        ============================================ -->
   <style>
+    /* Prevent body scroll when overlay menu is open */
+    body.menu-open {
+      overflow: hidden;
+    }
 
-      /* When the overlay menu is open, prevent body scroll.
-   Using a class instead of inline style so we don't override
-   overflow-x: hidden from the page's own styles. */
-body.menu-open {
-    overflow: hidden;
-}
-    /* Fixed hamburger positioning */
+    /* -------------------------------------------
+       HAMBURGER BUTTON (FIXED X)
+       ------------------------------------------- */
     .custom_menu-btn {
-        position: fixed;
-        top: 16px;
-        right: 16px;
-        z-index: 1001;
-        margin-left: auto;
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1001;
+      margin-left: auto;
     }
 
-        #hamburgerBtn {
-        border: none;
-        background: transparent; /* Completely invisible background */
-        cursor: pointer;
-        padding: 10px;
-        position: relative;
-        z-index: 1001;
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        gap: 6px;
-        width: 44px;
-        height: 44px;
-        border-radius: 10px; /* Soft square hover area */
-        transition: background 0.3s ease;
+    #hamburgerBtn {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 10px;
+      position: relative;
+      z-index: 1001;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      transition: background 0.3s ease;
     }
 
-    /* Only show a slight background on hover */
     #hamburgerBtn:hover {
-        background: rgba(0, 0, 0, 0.04);
+      background: rgba(0, 0, 0, 0.04);
     }
 
     #hamburgerBtn .s-1,
     #hamburgerBtn .s-2 {
-        display: block;
-        height: 2px;
-        background-color: #333;
-        border-radius: 2px;
-        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        transform-origin: center;
+      display: block;
+      height: 2px;
+      background-color: #333;
+      border-radius: 2px;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      transform-origin: center;
     }
-    #hamburgerBtn .s-1 { width: 24px; }                          /* long line first */
-    #hamburgerBtn .s-2 { width: 16px; align-self: flex-end; margin-right: 6px; }  /* short line second */
 
-   /* Open state — form a proper X */
-.menu_btn-style {
-    background: transparent !important;
-    box-shadow: none !important;
-    gap: 0 !important;   /* ← KEY: remove the 6px gap when forming X */
-}
+    #hamburgerBtn .s-1 { width: 24px; }
+    #hamburgerBtn .s-2 { width: 16px; align-self: flex-end; margin-right: 6px; }
 
-.menu_btn-style .s-1,
-.menu_btn-style .s-2 {
-    background-color: #FFFFFF !important;
-    height: 3px;
-    width: 26px !important;
-    align-self: center !important;
-    margin: 0 !important;
-    box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
-}
+    /* Open state — form a perfect X */
+    .menu_btn-style {
+      background: transparent !important;
+      box-shadow: none !important;
+      gap: 0 !important; /* Remove the gap so lines cross exactly */
+    }
 
-.menu_btn-style .s-1 {
-    /* With gap removed, both lines sit at the same vertical position.
-       Nudge them in opposite directions so they meet at the center
-       and cross over each other. 1.5px each covers the 3px line height
-       so the two bars fully overlap at their midpoints. */
-    transform: translateY(1.5px) rotate(45deg);
-}
+    .menu_btn-style .s-1,
+    .menu_btn-style .s-2 {
+      background-color: #FFFFFF !important;
+      height: 3px;
+      width: 26px !important;
+      align-self: center !important;
+      margin: 0 !important; /* Remove margin to center perfectly */
+      box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+    }
 
-.menu_btn-style .s-2 {
-    transform: translateY(-1.5px) rotate(-45deg);
-}
-         /* Overlay menu */
+    .menu_btn-style .s-1 {
+      transform: translateY(1.5px) rotate(45deg);
+    }
+
+    .menu_btn-style .s-2 {
+      transform: translateY(-1.5px) rotate(-45deg);
+    }
+
+    /* -------------------------------------------
+       OVERLAY MENU (Responsive)
+       ------------------------------------------- */
     #myNav {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 27, 45, 0.98);
-        backdrop-filter: blur(20px);
-        z-index: 1000;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.3s ease, visibility 0.3s ease;
-        overflow-y: auto;
-        padding: 80px 0 40px;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 27, 45, 0.98);
+      backdrop-filter: blur(20px);
+      z-index: 1000;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      overflow-y: auto;
+      padding: 80px 20px 40px; /* Mobile default padding */
     }
 
     #myNav.menu_width {
-        opacity: 1;
-        visibility: visible;
+      opacity: 1;
+      visibility: visible;
     }
 
     .overlay-content {
-        width: 100%;
-        max-width: 600px;
-        margin: 0 auto;
+      width: 100%;
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .nav-link {
-        display: flex;
-        align-items: center;
-        color: #FFFFFF;
-        text-decoration: none;
-        font-weight: 600;
-        padding: 16px 20px;
-        font-size: 17px;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 16px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        backdrop-filter: blur(10px);
-        opacity: 0;
-        transform: translateX(-20px);
+      display: flex;
+      align-items: center;
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 600;
+      padding: 16px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(10px);
     }
 
     #myNav.menu_width .nav-link {
-        animation: menuSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      animation: menuSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
     }
 
+    /* Staggered entrance animation */
     #myNav.menu_width .nav-link:nth-child(1) { animation-delay: 0.05s; }
     #myNav.menu_width .nav-link:nth-child(2) { animation-delay: 0.10s; }
     #myNav.menu_width .nav-link:nth-child(3) { animation-delay: 0.15s; }
@@ -288,252 +291,200 @@ body.menu-open {
     #myNav.menu_width .nav-link:nth-child(6) { animation-delay: 0.30s; }
 
     @keyframes menuSlideIn {
-        to { opacity: 1; transform: translateX(0); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .nav-link:hover {
-        background: rgba(255, 255, 255, 0.1);
-        transform: translateX(4px) !important;
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(4px) !important;
     }
 
     .nav-link .link-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        margin-right: 16px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      margin-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .nav-link .link-content { flex: 1; }
-    .nav-link .link-content div { font-size: 17px; margin-bottom: 2px; }
+    .nav-link .link-content div { font-size: 16px; margin-bottom: 2px; }
     .nav-link .link-content small { font-size: 12px; color: rgba(255,255,255,0.5); display: block; }
 
-    /* FAB (Assistant) */
-    #bnbkeFab {
-        background: #FFFFFF;
-        color: #111111;
-        border: 1px solid #EAEAEA;
-        border-radius: 999px;
-        padding: 10px 18px 10px 14px;
-        font-size: 13px;
-        font-weight: 500;
-        font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
-        box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.12);
-        display: inline-flex;
+    .menu-footer {
+      margin-top: 24px;
+      padding: 24px 20px 0;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13px;
+    }
+
+    /* Desktop overrides for the menu */
+    @media (min-width: 768px) {
+      #myNav {
         align-items: center;
-        gap: 10px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        z-index: 1002;
+        padding: 40px;
+      }
+      .overlay-content { gap: 12px; }
+      .nav-link { padding: 20px; font-size: 17px; border-radius: 20px; }
+      .nav-link .link-icon { width: 48px; height: 48px; margin-right: 20px; border-radius: 14px; }
+      .nav-link .link-content div { font-size: 18px; }
+      .nav-link .link-content small { font-size: 13px; }
+    }
+
+    /* -------------------------------------------
+       MODERN FAB (Assistant)
+       ------------------------------------------- */
+    .fab-root {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .fab-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: none;
+      background: #111111;
+      color: #ffffff;
+      font-size: 1.2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18), 0 12px 32px -8px rgba(0, 0, 0, 0.28);
+      transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fab-btn:hover {
+      background: #1f1f1f;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), 0 16px 40px -8px rgba(0, 0, 0, 0.32);
+    }
+
+    .fab-btn:active {
+      transform: translateY(0) scale(0.94);
+    }
+
+    .fab-btn:focus-visible {
+      outline: 2px solid #D32F2F;
+      outline-offset: 3px;
+    }
+
+    .fab-btn.is-open {
+      background: #D32F2F;
+    }
+
+    .fab-btn.is-open:hover {
+      background: #e04a50;
+    }
+
+    .fab-btn.is-open .fab-icon::before {
+      content: "\f00d"; /* fa-times */
+    }
+
+    .fab-options {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px) scale(0.9);
+      transform-origin: bottom right;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s;
+    }
+
+    .fab-options.is-open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .fab-option {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #D32F2F;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      font-size: 1.1rem;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1), 0 8px 20px -6px rgba(0, 0, 0, 0.16);
+      transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fab-option:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+
+    .fab-option:active {
+      transform: translateY(0) scale(0.95);
+    }
+
+    .fab-option:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    .fab-option--whatsapp {
+      background: #25D366;
+      color: #ffffff;
+    }
+
+    .fab-option--whatsapp:hover {
+      background: #1da851;
+    }
+
+    @media (max-width: 480px) {
+      .fab-root { bottom: 20px; right: 20px; gap: 10px; }
+      .fab-btn { width: 52px; height: 52px; font-size: 1.1rem; }
+      .fab-option { width: 44px; height: 44px; font-size: 1rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fab-btn, .fab-options, .fab-option, #myNav, .nav-link {
+        transition: none;
+        animation: none;
+      }
+      .fab-btn:hover, .fab-option:hover, .fab-btn:active, .fab-option:active {
+        transform: none;
+      }
     }
 
     /* PWA Prompts */
     .pwa-install-prompt {
-        position: fixed;
-        bottom: 20px;
-        left: 50%;
-        transform: translateX(-50%);
-        z-index: 9999;
-        width: 90%;
-        max-width: 400px;
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      width: 90%;
+      max-width: 400px;
     }
-
-    @keyframes slideUp {
-        from { opacity: 0; transform: translateY(20px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes slideDown {
-        from { opacity: 1; transform: translateY(0); }
-        to { opacity: 0; transform: translateY(20px); }
-    }
-
-    @keyframes bounce {
-        0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-        40% { transform: translateY(-5px); }
-        60% { transform: translateY(-3px); }
-    }
-
-    .bounce-animation { animation: bounce 2s infinite; }
-
-      /* ============================================
-   MODERN FAB — ICON ONLY
-   ============================================ */
-.fab-root {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 1000;
-  display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-/* --- Main trigger button --- */
-.fab-btn {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: none;
-  background: #111111;
-  color: #ffffff;
-  font-size: 1.2rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow:
-    0 4px 16px rgba(0, 0, 0, 0.18),
-    0 12px 32px -8px rgba(0, 0, 0, 0.28);
-  transition:
-    background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  -webkit-tap-highlight-color: transparent;
-}
-
-.fab-btn:hover {
-  background: #1f1f1f;
-  transform: translateY(-2px);
-  box-shadow:
-    0 6px 20px rgba(0, 0, 0, 0.22),
-    0 16px 40px -8px rgba(0, 0, 0, 0.32);
-}
-
-.fab-btn:active {
-  transform: translateY(0) scale(0.94);
-}
-
-.fab-btn:focus-visible {
-  outline: 2px solid #D32F2F;
-  outline-offset: 3px;
-}
-
-/* Swap icon to X when open */
-.fab-btn.is-open {
-  background: #D32F2F;
-}
-
-.fab-btn.is-open:hover {
-  background: #e04a50;
-}
-
-.fab-btn.is-open .fab-icon::before {
-  content: "\f00d"; /* fa-times */
-}
-
-/* --- Options stack --- */
-.fab-options {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(8px) scale(0.9);
-  transform-origin: bottom right;
-  pointer-events: none;
-  transition:
-    opacity 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    transform 0.22s cubic-bezier(0.4, 0, 0.2, 1),
-    visibility 0.22s;
-}
-
-.fab-options.is-open {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
-}
-
-/* --- Each option --- */
-.fab-option {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: #ffffff;
-  color: #D32F2F;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  font-size: 1.1rem;
-  border: none;
-  box-shadow:
-    0 2px 8px rgba(0, 0, 0, 0.1),
-    0 8px 20px -6px rgba(0, 0, 0, 0.16);
-  transition:
-    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
-    background-color 0.2s ease,
-    color 0.2s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.fab-option:hover {
-  transform: translateY(-2px) scale(1.05);
-}
-
-.fab-option:active {
-  transform: translateY(0) scale(0.95);
-}
-
-.fab-option:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
-}
-
-/* WhatsApp variant — brand green */
-.fab-option--whatsapp {
-  background: #25D366;
-  color: #ffffff;
-}
-
-.fab-option--whatsapp:hover {
-  background: #1da851;
-}
-
-/* Mobile — slightly smaller, closer to corner */
-@media (max-width: 480px) {
-  .fab-root {
-    bottom: 20px;
-    right: 20px;
-    gap: 10px;
-  }
-  .fab-btn {
-    width: 52px;
-    height: 52px;
-    font-size: 1.1rem;
-  }
-  .fab-option {
-    width: 44px;
-    height: 44px;
-    font-size: 1rem;
-  }
-}
-
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .fab-btn,
-  .fab-options,
-  .fab-option {
-    transition: none;
-  }
-  .fab-btn:hover,
-  .fab-option:hover,
-  .fab-btn:active,
-  .fab-option:active {
-    transform: none;
-  }
-}
   </style>
 
   {% block extra_head %}{% endblock %}
 </head>
-
 
 <body>
 
@@ -552,108 +503,89 @@ body.menu-open {
        ============================================ -->
   <div id="myNav" class="overlay">
     <div class="overlay-content">
-      <div class="menu-links-container" style="display: grid; gap: 12px; padding: 0 20px;">
 
-        <!-- 1. Home / BnB -->
-        <a href="/" class="nav-link">
-          <div class="link-icon" style="background: rgba(255, 90, 95, 0.2);">
-            <i class="fa fa-home" style="font-size: 18px; color: #FF5A5F;"></i>
-          </div>
-          <div class="link-content">
-            <div>BnB, staycations & holiday homes</div>
-            <small>Book verified properties across Kenya</small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-        <!-- 2. Safari -->
-        <a href="{% url 'safari_landing' %}" class="nav-link">
-          <div class="link-icon" style="background: rgba(212, 160, 23, 0.2);">
-            <i class="fa fa-binoculars" style="font-size: 18px; color: #D4A017;"></i>
-          </div>
-          <div class="link-content">
-            <div>welcome to Kenya</div>
-            <small>Your Kenyan travel partner! </small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-
-            <!-- 3. Explore -->
-        <a href="{% url 'blog:list' %}" class="nav-link">
-          <div class="link-icon" style="background: rgba(14, 165, 233, 0.2);">
-            <i class="fa fa-newspaper" style="font-size: 18px; color: #0EA5E9;"></i>
-          </div>
-          <div class="link-content">
-            <div>Explore</div>
-            <small>Guides to exploring Kenya</small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-
-        <!-- 6. FAQ -->
-        <a href="{% url 'bnb_faq' %}" class="nav-link">
-          <div class="link-icon" style="background: rgba(148, 163, 184, 0.2);">
-            <i class="fa fa-circle-question" style="font-size: 18px; color: #94A3B8;"></i>
-          </div>
-          <div class="link-content">
-            <div>FAQ</div>
-            <small>Common questions answered</small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-
-        <!-- 4. My Listings / Host -->
-        <a href="{% url 'my_bnb_listings' %}" class="nav-link">
-          <div class="link-icon" style="background: rgba(0, 123, 255, 0.2);">
-            <i class="fas fa-list" style="font-size: 18px; color: #3B82F6;"></i>
-          </div>
-          <div class="link-content">
-            <div>Host Account</div>
-            <small>Manage your listings</small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-
-
-                  <!-- 7. My Profile -->
-        <a href="{% url 'profile' %}" class="nav-link">
-          <div class="link-icon" style="background: rgba(139, 92, 246, 0.2);">
-            <i class="fa fa-user-cog" style="font-size: 18px; color: #8B5CF6;"></i>
-          </div>
-          <div class="link-content">
-            <div>My Profile</div>
-            <small>Update your details & settings</small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-           <!-- . Invest -->
-        <a href="{% url 'invest_landing' %}" class="nav-link">
-          <div class="link-icon" style="background: rgba(245, 158, 11, 0.2);">
-            <i class="fa fa-chart-line" style="font-size: 18px; color: #F59E0B;"></i>
-          </div>
-          <div class="link-content">
-            <div>Investment & Advisory</div>
-            <small>Invest & earn passive income</small>
-          </div>
-          <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-        </a>
-
-      </div>
-
-
-
-      <!-- Menu Footer -->
-      <div class="menu-footer" style="margin-top: 40px; padding: 24px 20px 0; border-top: 1px solid rgba(255,255,255,0.1);">
-        <div style="color: rgba(255, 255, 255, 0.6); font-size: 13px; display: flex; gap: 20px; justify-content: center;">
-          <span><i class="fa fa-check-circle" style="color: #34a853;"></i> Verified</span>
-          <span><i class="fa fa-shield-alt" style="color: #4285f4;"></i> Secure Booking</span>
+      <a href="/" class="nav-link">
+        <div class="link-icon" style="background: rgba(255, 90, 95, 0.2);">
+          <i class="fa fa-home" style="font-size: 18px; color: #FF5A5F;"></i>
         </div>
+        <div class="link-content">
+          <div>BnB & holiday homes</div>
+          <small>Book verified properties across Kenya</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <a href="{% url 'safari_landing' %}" class="nav-link">
+        <div class="link-icon" style="background: rgba(212, 160, 23, 0.2);">
+          <i class="fa fa-binoculars" style="font-size: 18px; color: #D4A017;"></i>
+        </div>
+        <div class="link-content">
+          <div>Welcome to Kenya</div>
+          <small>Your Kenyan travel partner</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <a href="{% url 'blog:list' %}" class="nav-link">
+        <div class="link-icon" style="background: rgba(14, 165, 233, 0.2);">
+          <i class="fa fa-newspaper" style="font-size: 18px; color: #0EA5E9;"></i>
+        </div>
+        <div class="link-content">
+          <div>Explore</div>
+          <small>Guides to exploring Kenya</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <a href="{% url 'bnb_faq' %}" class="nav-link">
+        <div class="link-icon" style="background: rgba(148, 163, 184, 0.2);">
+          <i class="fa fa-circle-question" style="font-size: 18px; color: #94A3B8;"></i>
+        </div>
+        <div class="link-content">
+          <div>FAQ</div>
+          <small>Common questions answered</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <a href="{% url 'my_bnb_listings' %}" class="nav-link">
+        <div class="link-icon" style="background: rgba(0, 123, 255, 0.2);">
+          <i class="fas fa-list" style="font-size: 18px; color: #3B82F6;"></i>
+        </div>
+        <div class="link-content">
+          <div>Host Account</div>
+          <small>Manage your listings</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <a href="{% url 'profile' %}" class="nav-link">
+        <div class="link-icon" style="background: rgba(139, 92, 246, 0.2);">
+          <i class="fa fa-user-cog" style="font-size: 18px; color: #8B5CF6;"></i>
+        </div>
+        <div class="link-content">
+          <div>My Profile</div>
+          <small>Update your details & settings</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <a href="{% url 'invest_landing' %}" class="nav-link">
+        <div class="link-icon" style="background: rgba(245, 158, 11, 0.2);">
+          <i class="fa fa-chart-line" style="font-size: 18px; color: #F59E0B;"></i>
+        </div>
+        <div class="link-content">
+          <div>Investment & Advisory</div>
+          <small>Invest & earn passive income</small>
+        </div>
+        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
+      </a>
+
+      <div class="menu-footer">
+        <span><i class="fa fa-check-circle" style="color: #34a853;"></i> Verified</span>
+        <span><i class="fa fa-shield-alt" style="color: #4285f4;"></i> Secure Booking</span>
       </div>
+
     </div>
   </div>
 
@@ -663,23 +595,24 @@ body.menu-open {
     {% endblock %}
   </main>
 
- <!-- ============================================
-     FLOATING ASSISTANT FAB
-     ============================================ -->
-<div class="fab-root">
-  <button id="bnbkeFab" class="fab-btn" aria-label="Open assistant" aria-expanded="false">
-    <i class="fa fa-comment-dots fab-icon"></i>
-  </button>
+  <!-- ============================================
+       FLOATING ASSISTANT FAB
+       ============================================ -->
+  <div class="fab-root">
+    <button id="bnbkeFab" class="fab-btn" aria-label="Open assistant" aria-expanded="false">
+      <i class="fa fa-comment-dots fab-icon"></i>
+    </button>
 
-  <div id="bnbkeOptions" class="fab-options" aria-hidden="true">
-    <a href="mailto:booking.bnb.co.ke@gmail.com" class="fab-option" aria-label="Email us">
-      <i class="fas fa-envelope"></i>
-    </a>
-    <a href="{% url 'whatsapp_booking' %}" class="fab-option fab-option--whatsapp" aria-label="Chat on WhatsApp">
-      <i class="fab fa-whatsapp"></i>
-    </a>
+    <div id="bnbkeOptions" class="fab-options" aria-hidden="true">
+      <a href="mailto:booking.bnb.co.ke@gmail.com" class="fab-option" aria-label="Email us">
+        <i class="fas fa-envelope"></i>
+      </a>
+      <a href="{% url 'whatsapp_booking' %}" class="fab-option fab-option--whatsapp" aria-label="Chat on WhatsApp">
+        <i class="fab fa-whatsapp"></i>
+      </a>
+    </div>
   </div>
-</div>
+
   <!-- ============================================
        PWA PROMPTS (Android/Chrome Only)
        ============================================ -->
@@ -701,105 +634,63 @@ body.menu-open {
     nav.classList.toggle("menu_width");
     hamburgerBtn.classList.toggle("menu_btn-style");
     document.body.classList.toggle("menu-open", nav.classList.contains("menu_width"));
-}
+  }
 
   document.addEventListener('keydown', function(event) {
-      const nav = document.getElementById("myNav");
-      if (event.key === "Escape" && nav.classList.contains("menu_width")) {
-          toggleNav();
-      }
+    const nav = document.getElementById("myNav");
+    if (event.key === "Escape" && nav.classList.contains("menu_width")) {
+        toggleNav();
+    }
   });
 
   // Close menu when a link is clicked
   document.querySelectorAll('#myNav .nav-link').forEach(link => {
-      link.addEventListener('click', () => {
-          if (document.getElementById('myNav').classList.contains('menu_width')) {
-              toggleNav();
-          }
-      });
+    link.addEventListener('click', () => {
+        if (document.getElementById('myNav').classList.contains('menu_width')) {
+            toggleNav();
+        }
+    });
   });
 
-   // FAB Toggle — modern icon-only
-(function () {
-  const fabBtn = document.getElementById('bnbkeFab');
-  const fabOptions = document.getElementById('bnbkeOptions');
-  if (!fabBtn || !fabOptions) return;
+  // FAB Toggle
+  (function () {
+    const fabBtn = document.getElementById('bnbkeFab');
+    const fabOptions = document.getElementById('bnbkeOptions');
+    if (!fabBtn || !fabOptions) return;
 
-  let isOpen = false;
+    let isOpen = false;
 
-  function openFab() {
-    isOpen = true;
-    fabOptions.classList.add('is-open');
-    fabBtn.classList.add('is-open');
-    fabBtn.setAttribute('aria-expanded', 'true');
-    fabOptions.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeFab() {
-    isOpen = false;
-    fabOptions.classList.remove('is-open');
-    fabBtn.classList.remove('is-open');
-    fabBtn.setAttribute('aria-expanded', 'false');
-    fabOptions.setAttribute('aria-hidden', 'true');
-  }
-
-  fabBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    isOpen ? closeFab() : openFab();
-  });
-
-  // Close when clicking outside
-  document.addEventListener('click', function (e) {
-    if (isOpen && !fabOptions.contains(e.target) && !fabBtn.contains(e.target)) {
-      closeFab();
+    function openFab() {
+      isOpen = true;
+      fabOptions.classList.add('is-open');
+      fabBtn.classList.add('is-open');
+      fabBtn.setAttribute('aria-expanded', 'true');
+      fabOptions.setAttribute('aria-hidden', 'false');
     }
-  });
 
-  // Close on Escape
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && isOpen) closeFab();
-  });
-})();// FAB Toggle — modern icon-only
-(function () {
-  const fabBtn = document.getElementById('bnbkeFab');
-  const fabOptions = document.getElementById('bnbkeOptions');
-  if (!fabBtn || !fabOptions) return;
-
-  let isOpen = false;
-
-  function openFab() {
-    isOpen = true;
-    fabOptions.classList.add('is-open');
-    fabBtn.classList.add('is-open');
-    fabBtn.setAttribute('aria-expanded', 'true');
-    fabOptions.setAttribute('aria-hidden', 'false');
-  }
-
-  function closeFab() {
-    isOpen = false;
-    fabOptions.classList.remove('is-open');
-    fabBtn.classList.remove('is-open');
-    fabBtn.setAttribute('aria-expanded', 'false');
-    fabOptions.setAttribute('aria-hidden', 'true');
-  }
-
-  fabBtn.addEventListener('click', function (e) {
-    e.stopPropagation();
-    isOpen ? closeFab() : openFab();
-  });
-
-  // Close when clicking outside
-  document.addEventListener('click', function (e) {
-    if (isOpen && !fabOptions.contains(e.target) && !fabBtn.contains(e.target)) {
-      closeFab();
+    function closeFab() {
+      isOpen = false;
+      fabOptions.classList.remove('is-open');
+      fabBtn.classList.remove('is-open');
+      fabBtn.setAttribute('aria-expanded', 'false');
+      fabOptions.setAttribute('aria-hidden', 'true');
     }
-  });
 
-  // Close on Escape
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && isOpen) closeFab();
-  });
-})();
+    fabBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      isOpen ? closeFab() : openFab();
+    });
+
+    document.addEventListener('click', function (e) {
+      if (isOpen && !fabOptions.contains(e.target) && !fabBtn.contains(e.target)) {
+        closeFab();
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isOpen) closeFab();
+    });
+  })();
   </script>
 
   <script>
@@ -832,7 +723,6 @@ body.menu-open {
           document.getElementById('pwaCloseBtn')?.addEventListener('click', () => this.hidePrompt());
 
           setTimeout(() => {
-              // Only shows if the browser triggers beforeinstallprompt (Android/Chrome)
               if (this.deferredPrompt && !this.isStandalone) {
                   document.getElementById('pwaInstallPrompt').style.display = 'block';
               }

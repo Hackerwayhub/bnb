@@ -552,33 +552,6 @@
   flex-shrink: 0;
 }
 
-/* Details link inside amenities row — smaller, inline */
-.card-details-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto; /* pushes it to the right of the amenity row */
-  padding: 3px 8px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #D32F2F;
-  text-decoration: none;
-  border-radius: 100px;
-  background: #fdf2f2;
-  white-space: nowrap;
-  transition: background-color 0.18s ease, color 0.18s ease;
-  flex-shrink: 0;
-}
-
-.card-details-link i {
-  font-size: 0.65rem;
-}
-
-.card-details-link:hover,
-.card-details-link:focus-visible {
-  background: #D32F2F;
-  color: #ffffff;
-}
 
 /* Mobile: stack title and price if very narrow */
 @media (max-width: 380px) {
@@ -850,16 +823,14 @@
     font-size: 1rem;
   }
 }
-
 /* ============================================================
-   08. AMENITIES ROW
+   08. AMENITIES ROW + VIEW BUTTON
    ============================================================ */
 
 .amenities-block {
-  margin: 15px 0;
-  padding: 12px 0;
+  margin: 15px 0 0 0;
+  padding: 12px 0 0 0;
   border-top: 1px solid #eee;
-  border-bottom: 1px solid #eee;
 }
 
 .amenities-header {
@@ -875,7 +846,16 @@
   letter-spacing: 0.04em;
 }
 
-/* Single row, no wrap, fade on overflow */
+/* Wrapper: amenities scroll on left, View stays pinned right */
+.amenities-row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The scrolling amenity chips */
 .amenities-row {
   display: flex;
   flex-wrap: nowrap;
@@ -884,22 +864,23 @@
   overflow: hidden;
   white-space: nowrap;
   position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
 
   -webkit-mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(100% - 28px),
+    #000 calc(100% - 20px),
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     #000 0%,
-    #000 calc(100% - 28px),
+    #000 calc(100% - 20px),
     transparent 100%
   );
 }
 
-/* Only show fade when actually overflowing */
 .amenities-row:not(.is-overflowing) {
   -webkit-mask-image: none;
   mask-image: none;
@@ -926,9 +907,86 @@
   white-space: nowrap;
 }
 
+/* -------------------------------------------
+   VIEW BUTTON — always visible, aesthetic
+   ------------------------------------------- */
+.card-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 10px;
+  border-radius: 100px;
+  background: #D32F2F;
+  color: #ffffff;
+  text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow:
+    0 2px 6px rgba(211, 47, 47, 0.25),
+    0 0 0 1px rgba(211, 47, 47, 0.08);
+  transition:
+    background-color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-view-btn-label {
+  line-height: 1;
+  padding: 2px 0;
+}
+
+.card-view-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #D32F2F;
+  font-size: 0.65rem;
+  transition: transform 0.2s ease;
+}
+
+.card-view-btn:hover,
+.card-view-btn:focus-visible {
+  background: #B71C1C;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow:
+    0 4px 12px rgba(211, 47, 47, 0.35),
+    0 0 0 1px rgba(211, 47, 47, 0.1);
+}
+
+.card-view-btn:hover .card-view-btn-icon,
+.card-view-btn:focus-visible .card-view-btn-icon {
+  transform: translateX(2px);
+}
+
+/* Empty-state (no amenities) variant */
+.amenities-block--no-list {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 12px;
+}
+
+/* Mobile tweak — smaller gap, slightly compact view button */
 @media (max-width: 480px) {
   .amenities-row { gap: 12px; }
   .amenity-label { font-size: 0.75rem; }
+  .card-view-btn {
+    padding: 4px 4px 4px 8px;
+    font-size: 0.68rem;
+  }
+  .card-view-btn-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 0.6rem;
+  }
 }
 
 /* ============================================================
@@ -1913,14 +1971,18 @@ body.is-scrolled #filterReal .start-hosting-btn {
     {{ listing.get_location_display }} • {{ listing.specific_location }}
   </p>
 
-  <!-- Amenities row with View full details inline at the end -->
-  {% if listing.wifi or listing.parking or listing.kitchen or listing.pool or listing.ac or listing.tv or listing.gym or listing.pet_friendly or listing.garden or listing.balcony or listing.elevator or listing.security_guards or listing.cctv or listing.generator or listing.laundry_room %}
-  <div class="amenities-block">
-    <div class="amenities-header">
-      <h4 class="amenities-title">Amenities</h4>
-    </div>
+  <!-- Amenities + View button -->
+{% if listing.wifi or listing.parking or listing.kitchen or listing.pool or listing.ac or listing.tv or listing.gym or listing.pet_friendly or listing.garden or listing.balcony or listing.elevator or listing.security_guards or listing.cctv or listing.generator or listing.laundry_room %}
+<div class="amenities-block">
 
-    <div class="amenities-row">
+  <div class="amenities-header">
+    <h4 class="amenities-title">Amenities</h4>
+  </div>
+
+  <!-- Split layout: scrolling amenities + fixed View button -->
+  <div class="amenities-row-wrap">
+
+    <div class="amenities-row" aria-label="Amenities">
       {% if listing.wifi %}<span class="amenity-item"><i class="fa fa-wifi amenity-icon" style="color:#007bff;" aria-hidden="true"></i><span class="amenity-label">WiFi</span></span>{% endif %}
       {% if listing.parking %}<span class="amenity-item"><i class="fa fa-car amenity-icon" style="color:#28a745;" aria-hidden="true"></i><span class="amenity-label">Parking</span></span>{% endif %}
       {% if listing.pool %}<span class="amenity-item"><i class="fa fa-person-swimming amenity-icon" style="color:#17a2b8;" aria-hidden="true"></i><span class="amenity-label">Pool</span></span>{% endif %}
@@ -1935,24 +1997,40 @@ body.is-scrolled #filterReal .start-hosting-btn {
       {% if listing.cctv %}<span class="amenity-item"><i class="fa fa-video amenity-icon" style="color:#2c3e50;" aria-hidden="true"></i><span class="amenity-label">CCTV</span></span>{% endif %}
       {% if listing.generator %}<span class="amenity-item"><i class="fa fa-bolt amenity-icon" style="color:#f39c12;" aria-hidden="true"></i><span class="amenity-label">Backup</span></span>{% endif %}
       {% if listing.laundry_room %}<span class="amenity-item"><i class="fa fa-tshirt amenity-icon" style="color:#16a085;" aria-hidden="true"></i><span class="amenity-label">Laundry</span></span>{% endif %}
-
-      <!-- View full details inline at end of amenities -->
-      <a href="{% url 'listing_detail' listing.slug %}" class="card-details-link" title="View full details, photos, and amenities">
-        <i class="fa fa-arrow-right" aria-hidden="true"></i>
-        <span>Details</span>
-      </a>
     </div>
-  </div>
 
-  {% else %}
-  <!-- No amenities — still show Details link -->
-  <div style="margin-top: 10px;">
-    <a href="{% url 'listing_detail' listing.slug %}" class="card-details-link" title="View full details, photos, and amenities">
-      <i class="fa fa-arrow-right" aria-hidden="true"></i>
-      <span>View full details</span>
+    <a href="{% url 'listing_detail' listing.slug %}" class="card-view-btn" title="View full details, photos, and amenities">
+      <span class="card-view-btn-label">View</span>
+      <span class="card-view-btn-icon" aria-hidden="true">
+        <i class="fa fa-arrow-right"></i>
+      </span>
+    </a>
+
+  </div>
+</div>
+
+{% else %}
+<!-- No amenities — still show View button -->
+<div class="amenities-block amenities-block--no-list">
+  <div class="amenities-header">
+    <h4 class="amenities-title">Explore listing</h4>
+  </div>
+  <div class="amenities-row-wrap">
+    <div class="amenities-row">
+      <span class="amenity-item">
+        <i class="fa fa-circle-info amenity-icon" style="color:#D32F2F;" aria-hidden="true"></i>
+        <span class="amenity-label">Photos &amp; full details</span>
+      </span>
+    </div>
+    <a href="{% url 'listing_detail' listing.slug %}" class="card-view-btn" title="View full details, photos, and amenities">
+      <span class="card-view-btn-label">View</span>
+      <span class="card-view-btn-icon" aria-hidden="true">
+        <i class="fa fa-arrow-right"></i>
+      </span>
     </a>
   </div>
-  {% endif %}
+</div>
+{% endif %}
 
 </div>
                 </div>

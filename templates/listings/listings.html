@@ -1035,19 +1035,26 @@ body.is-scrolled #filterReal .start-hosting-btn {
     width: auto;
   }
 
-   /* Pill — wider, more balanced, matches Airbnb feel */
+    /* Pill — wider, cleaner, solid shadow */
   #filterReal .filters-section {
     order: 2;
-    flex: 0 1 800px; /* Increased from 560px to make it much wider */
+    flex: 0 1 800px;
     margin: 0 auto !important;
     max-width: 800px;
-    padding: 6px !important; /* Slightly more padding for a premium feel */
-    box-shadow:
-      0 0 0 1px rgba(0,0,0,0.04),
-      0 6px 16px rgba(0,0,0,0.08),
-      0 24px 48px -12px rgba(0,0,0,0.18) !important;
+    padding: 6px !important;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0,0,0,0.04) !important;
   }
 
+     /* Make triggers fill the space nicely */
+  #filterReal .filter-dropdown {
+    flex: 1 1 50%;
+    transition: flex 0.28s ease;
+  }
+
+  /* When the button is active, shrink the dropdowns to make room */
+  #filterReal .filters-section:has(#applyFilters.is-active) .filter-dropdown {
+    flex: 1 1 40%;
+  }
    /* Make triggers fill the space nicely */
   #filterReal .filter-dropdown {
     flex: 1 1 50%; /* Both get equal space by default */
@@ -1370,25 +1377,21 @@ body.is-scrolled #filterReal .start-hosting-btn {
     </div>
 
     <!-- Floating pill -->
-    <div class="filters-section" style="
-        display: flex;
-        align-items: center;
-        gap: 0;
-        width: 100%;
-        max-width: 540px;
-        background: #ffffff;
-         border-radius: 22px;
-        padding: 4px;
-        box-shadow:
-            0 0 0 1px rgba(0,0,0,0.04),
-            0 6px 16px rgba(0,0,0,0.08),
-            0 24px 48px -12px rgba(0,0,0,0.18);
-        margin: 0 auto;
-        position: relative;
-        z-index: 50;
-        overflow: visible;
-    ">
-
+      <div class="filters-section" style="
+    display: flex;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    max-width: 540px;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 4px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06), 0 0 0 1px rgba(0,0,0,0.04);
+    margin: 0 auto;
+    position: relative;
+    z-index: 50;
+    overflow: visible;
+">
       <!-- Location Dropdown -->
       <div class="filter-dropdown" style="position: relative; flex: 1; min-width: 0; z-index: 100;">
         <div class="location-dropdown" style="position: relative; z-index: 1000;">

@@ -184,10 +184,29 @@
       height: 44px;
       border-radius: 10px;
       transition: background 0.3s ease;
+       -webkit-tap-highlight-color: transparent;
     }
 
     #hamburgerBtn:hover {
       background: rgba(0, 0, 0, 0.04);
+    }
+
+        /* Kill focus ring on click — but keep keyboard accessibility */
+    #hamburgerBtn:focus {
+      outline: none;
+      box-shadow: none;
+    }
+
+    /* Keep a subtle focus ring ONLY for keyboard users (Tab navigation) */
+    #hamburgerBtn:focus-visible {
+      outline: 2px solid rgba(51, 51, 51, 0.5);
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+    /* When menu is open, override focus-visible to use white for visibility */
+    .menu_btn-style:focus-visible {
+      outline-color: rgba(255, 255, 255, 0.6);
     }
 
     #hamburgerBtn .s-1,
@@ -628,12 +647,15 @@
        SCRIPTS
        ============================================ -->
   <script>
-  function toggleNav() {
+    function toggleNav() {
     const nav = document.getElementById("myNav");
     const hamburgerBtn = document.getElementById("hamburgerBtn");
     nav.classList.toggle("menu_width");
     hamburgerBtn.classList.toggle("menu_btn-style");
     document.body.classList.toggle("menu-open", nav.classList.contains("menu_width"));
+
+    // Drop focus so the browser doesn't paint a lingering outline
+    if (hamburgerBtn) hamburgerBtn.blur();
   }
 
   document.addEventListener('keydown', function(event) {

@@ -1825,12 +1825,7 @@ body.is-scrolled #filterReal .start-hosting-btn {
     </span>
     {% endif %}
 
-    {% if listing.tv %}
-    <span class="amenity-item">
-      <i class="fa fa-tv amenity-icon" style="color:#6c757d;" aria-hidden="true"></i>
-      <span class="amenity-label">TV</span>
-    </span>
-    {% endif %}
+   
 
     {% if listing.gym %}
     <span class="amenity-item">
@@ -2169,127 +2164,6 @@ body.is-scrolled #filterReal .start-hosting-btn {
 
 {% endif %}
 
-
-<script>
-  (function() {
-    // Wait for DOM ready
-    document.addEventListener('DOMContentLoaded', function() {
-      const carousel = document.getElementById('heroCarousel');
-      if (!carousel) return;
-
-      const slides = document.querySelectorAll('.hero-carousel-item');
-      const indicators = document.querySelectorAll('.hero-indicator');
-      const prevBtn = document.querySelector('.hero-carousel-control-prev');
-      const nextBtn = document.querySelector('.hero-carousel-control-next');
-
-      let currentSlide = 0;
-      const totalSlides = slides.length;
-      let autoInterval = null;
-      let touchStartX = 0;
-      let touchEndX = 0;
-
-      // If only one slide, hide navigation and stop auto-play
-      if (totalSlides <= 1) {
-        if (prevBtn) prevBtn.style.display = 'none';
-        if (nextBtn) nextBtn.style.display = 'none';
-        const indicatorsContainer = document.querySelector('.hero-carousel-indicators');
-        if (indicatorsContainer) indicatorsContainer.style.display = 'none';
-        return;
-      }
-
-      // Functions
-      function showSlide(index) {
-        if (index >= totalSlides) index = 0;
-        if (index < 0) index = totalSlides - 1;
-        currentSlide = index;
-
-        slides.forEach((slide, i) => {
-          slide.classList.toggle('active', i === currentSlide);
-        });
-        indicators.forEach((ind, i) => {
-          ind.classList.toggle('active', i === currentSlide);
-        });
-      }
-
-      function nextSlide() {
-        showSlide(currentSlide + 1);
-        resetAutoInterval();
-      }
-
-      function prevSlide() {
-        showSlide(currentSlide - 1);
-        resetAutoInterval();
-      }
-
-      function goToSlide(index) {
-        showSlide(index);
-        resetAutoInterval();
-      }
-
-      function startAutoSlide() {
-        if (autoInterval) clearInterval(autoInterval);
-        autoInterval = setInterval(() => {
-          nextSlide();
-        }, 5000);
-      }
-
-      function resetAutoInterval() {
-        if (autoInterval) clearInterval(autoInterval);
-        startAutoSlide();
-      }
-
-      function stopAutoSlide() {
-        if (autoInterval) clearInterval(autoInterval);
-      }
-
-      // Event listeners for buttons
-      if (prevBtn) prevBtn.addEventListener('click', prevSlide);
-      if (nextBtn) nextBtn.addEventListener('click', nextSlide);
-      indicators.forEach((ind, i) => {
-        ind.addEventListener('click', () => goToSlide(i));
-      });
-
-      // Touch swipe support
-      carousel.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-        stopAutoSlide();
-      }, { passive: true });
-
-      carousel.addEventListener('touchend', (e) => {
-        touchEndX = e.changedTouches[0].screenX;
-        const diff = touchEndX - touchStartX;
-        if (Math.abs(diff) > 50) {
-          if (diff > 0) {
-            prevSlide();
-          } else {
-            nextSlide();
-          }
-        }
-        startAutoSlide();
-      });
-
-      // Pause on hover / touch
-      carousel.addEventListener('mouseenter', stopAutoSlide);
-      carousel.addEventListener('mouseleave', startAutoSlide);
-      carousel.addEventListener('touchstart', stopAutoSlide);
-      carousel.addEventListener('touchend', startAutoSlide);
-
-      // Optional: respect reduced motion
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-      if (prefersReducedMotion.matches) {
-        stopAutoSlide();
-        slides.forEach(slide => {
-          slide.style.transition = 'none';
-        });
-      }
-
-      // Initialize
-      showSlide(0);
-      startAutoSlide();
-    });
-  })();
-</script>
-
 <script>
   let modalCurrentImageIndex = 0;
   let modalAllImages = [];
@@ -2314,19 +2188,15 @@ body.is-scrolled #filterReal .start-hosting-btn {
     const currentImageSpan = document.getElementById('currentImage');
     const totalImagesSpan = document.getElementById('totalImages');
 
-    // Add click event to all listing images
+    // Open modal on image click
     document.querySelectorAll('.clickable-image').forEach(img => {
       img.addEventListener('click', function(e) {
-        // Check if click came from gallery navigation
-        if (e.target.closest('.gallery-nav') || e.target.closest('.gallery-thumbnail')) {
-          return; // Don't open modal if clicking navigation
-        }
+        if (e.target.closest('.gallery-nav') || e.target.closest('.gallery-thumbnail')) return;
 
         const listingData = {
           id: this.getAttribute('data-listing-id'),
           title: this.getAttribute('data-listing-title'),
           location: this.getAttribute('data-listing-location'),
-
           price: this.getAttribute('data-listing-price'),
           image: this.getAttribute('data-listing-image'),
           guests: this.getAttribute('data-listing-guests'),
@@ -2334,13 +2204,11 @@ body.is-scrolled #filterReal .start-hosting-btn {
           bathrooms: this.getAttribute('data-listing-bathrooms')
         };
 
-        // Get all images for this listing
         const allImagesAttr = this.getAttribute('data-all-images');
         modalAllImages = allImagesAttr ? allImagesAttr.split(',') : [listingData.image];
         modalCurrentImageIndex = parseInt(this.getAttribute('data-image-index')) || 0;
         modalCurrentListingId = listingData.id;
 
-        // Populate modal with listing data
         modalImage.src = modalAllImages[modalCurrentImageIndex];
         modalImage.alt = listingData.title;
         modalListingTitle.textContent = listingData.title;
@@ -2350,90 +2218,51 @@ body.is-scrolled #filterReal .start-hosting-btn {
         bedroomsText.textContent = listingData.bedrooms;
         bathroomsText.textContent = listingData.bathrooms;
 
-        // Update image counter
         currentImageSpan.textContent = modalCurrentImageIndex + 1;
         totalImagesSpan.textContent = modalAllImages.length;
 
-        // Show modal
         modal.style.display = 'block';
         document.body.classList.add('modal-open');
         document.body.style.overflow = 'hidden';
       });
     });
 
-    // Close modal when clicking X
-    closeBtn.addEventListener('click', function() {
+    function closeModal() {
       modal.style.display = 'none';
       document.body.classList.remove('modal-open');
       document.body.style.overflow = 'auto';
       modalAllImages = [];
       modalCurrentImageIndex = 0;
       modalCurrentListingId = null;
-    });
+    }
 
-    // Close modal when clicking outside the content
-    modal.addEventListener('click', function(e) {
-      if (e.target === modal) {
-        modal.style.display = 'none';
-        document.body.classList.remove('modal-open');
-        document.body.style.overflow = 'auto';
-        modalAllImages = [];
-        modalCurrentImageIndex = 0;
-        modalCurrentListingId = null;
-      }
-    });
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', function(e) { if (e.target === modal) closeModal(); });
 
-    // Close modal with Escape key
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape' && modal.style.display === 'block') {
-        modal.style.display = 'none';
-        document.body.classList.remove('modal-open');
-        document.body.style.overflow = 'auto';
-        modalAllImages = [];
-        modalCurrentImageIndex = 0;
-        modalCurrentListingId = null;
-      }
-    });
-
-    // Add keyboard navigation for images
-    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && modal.style.display === 'block') closeModal();
       if (modal.style.display === 'block') {
-        if (e.key === 'ArrowRight') {
-          modalNextImage();
-        } else if (e.key === 'ArrowLeft') {
-          modalPrevImage();
-        }
+        if (e.key === 'ArrowRight') modalNextImage();
+        else if (e.key === 'ArrowLeft') modalPrevImage();
       }
     });
 
-    // Swipe gesture support for mobile (MODAL)
+    // Modal swipe (mobile)
     let touchStartX = 0;
     let touchEndX = 0;
-
     modal.addEventListener('touchstart', function(e) {
       touchStartX = e.changedTouches[0].screenX;
     }, { passive: true });
-
     modal.addEventListener('touchend', function(e) {
       touchEndX = e.changedTouches[0].screenX;
-      handleSwipe();
-    }, { passive: true });
-
-    function handleSwipe() {
-      const swipeThreshold = 50;
       const diff = touchStartX - touchEndX;
-
-      if (Math.abs(diff) > swipeThreshold) {
-        if (diff > 0) {
-          modalNextImage();
-        } else {
-          modalPrevImage();
-        }
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) modalNextImage();
+        else modalPrevImage();
       }
-    }
+    }, { passive: true });
   });
 
-  // Modal Image Navigation
   function modalNextImage() {
     if (modalAllImages.length > 0) {
       modalCurrentImageIndex = (modalCurrentImageIndex + 1) % modalAllImages.length;
@@ -2451,58 +2280,39 @@ body.is-scrolled #filterReal .start-hosting-btn {
   function updateModalImage() {
     const modalImage = document.getElementById('modalImage');
     const currentImageSpan = document.getElementById('currentImage');
-
     if (modalImage && modalAllImages[modalCurrentImageIndex]) {
       modalImage.src = modalAllImages[modalCurrentImageIndex];
       currentImageSpan.textContent = modalCurrentImageIndex + 1;
     }
   }
 
-   window.goToImage = function(galleryId, index, event) {
+  window.goToImage = function(galleryId, index, event) {
     if (event) event.stopPropagation();
-
     const gallery = document.getElementById(galleryId);
     if (!gallery) return;
-
     const mainImg = gallery.querySelector('.listing-img');
     if (!mainImg) return;
-
     const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
     if (!allImages[index]) return;
-
-    // If it's the same image, nothing to do
     if (mainImg.src === allImages[index]) return;
 
-    // Drop .loaded so the fade re-runs on the new src.
-    // The inline onload will re-add .loaded when the new image finishes.
     mainImg.classList.remove('loaded');
-
-    // Swap main image
     mainImg.src = allImages[index];
     mainImg.dataset.imageIndex = index;
 
-    // Update dot indicators (active state)
     const dots = gallery.querySelectorAll('.gallery-thumbnail');
-    dots.forEach((dot, i) => {
-      dot.classList.toggle('active', i === index);
-    });
-
-    // Track current index for swipe/changeImage()
+    dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
     gallery.dataset.currentIndex = index;
   };
 
   window.changeImage = function(galleryId, direction, event) {
     if (event) event.stopPropagation();
-
     const gallery = document.getElementById(galleryId);
     if (!gallery) return;
-
     const mainImg = gallery.querySelector('.listing-img');
     if (!mainImg) return;
-
     const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
     if (allImages.length < 2) return;
-
     let current = parseInt(
       gallery.dataset.currentIndex !== undefined
         ? gallery.dataset.currentIndex
@@ -2510,15 +2320,11 @@ body.is-scrolled #filterReal .start-hosting-btn {
       10
     );
     if (isNaN(current)) current = 0;
-
     const next = (current + direction + allImages.length) % allImages.length;
-
     window.goToImage(galleryId, next, event);
   };
 
-  // ==================== GRID GALLERY SWIPE SUPPORT ====================
-  // Swipe left/right on a listing image to change photos.
-  // Calls goToImage() so dot indicators stay in sync.
+  // ==================== GRID GALLERY SWIPE (TOUCH + MOUSE) ====================
   document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.image-gallery').forEach(function (gallery) {
       const mainImg = gallery.querySelector('.listing-img');
@@ -2527,27 +2333,12 @@ body.is-scrolled #filterReal .start-hosting-btn {
       let startX = 0;
       let startY = 0;
       let tracking = false;
-      const SWIPE_MIN = 40;            // px — minimum horizontal distance
-      const VERTICAL_TOLERANCE = 60;   // px — ignore vertical scrolls
+      const SWIPE_MIN = 40;
+      const VERTICAL_TOLERANCE = 60;
 
-      gallery.addEventListener('touchstart', function (e) {
-        if (e.touches.length !== 1) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
-        tracking = true;
-      }, { passive: true });
-
-      gallery.addEventListener('touchend', function (e) {
-        if (!tracking) return;
-        tracking = false;
-
-        const endX = e.changedTouches[0].clientX;
-        const endY = e.changedTouches[0].clientY;
-
+      function handleSwipeEnd(endX, endY) {
         const dx = endX - startX;
         const dy = endY - startY;
-
-        // Ignore mostly-vertical gestures (page scroll)
         if (Math.abs(dy) > VERTICAL_TOLERANCE) return;
         if (Math.abs(dx) < SWIPE_MIN) return;
 
@@ -2562,16 +2353,44 @@ body.is-scrolled #filterReal .start-hosting-btn {
         );
         if (isNaN(current)) current = 0;
 
-        const direction = dx < 0 ? 1 : -1; // swipe left → next
+        const direction = dx < 0 ? 1 : -1;
         const next = (current + direction + allImages.length) % allImages.length;
-
         window.goToImage(gallery.id, next);
+      }
+
+      gallery.addEventListener('touchstart', function (e) {
+        if (e.touches.length !== 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        tracking = true;
       }, { passive: true });
+
+      gallery.addEventListener('touchend', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }, { passive: true });
+
+      gallery.addEventListener('mousedown', function (e) {
+        e.preventDefault();
+        startX = e.clientX;
+        startY = e.clientY;
+        tracking = true;
+      });
+
+      gallery.addEventListener('mouseup', function (e) {
+        if (!tracking) return;
+        tracking = false;
+        handleSwipeEnd(e.clientX, e.clientY);
+      });
+
+      gallery.addEventListener('mouseleave', function () { tracking = false; });
     });
   });
 </script>
+
 <script>
-    (function () {
+(function () {
   'use strict';
 
   function absoluteUrl(path) {
@@ -2580,34 +2399,21 @@ body.is-scrolled #filterReal .start-hosting-btn {
     return window.location.origin + path;
   }
 
-  async function shareListing({ url, title, image, description }) {
+  async function shareListing({ url, title, description }) {
     const fullUrl = absoluteUrl(url);
-
-    // 1) Try native Web Share API (mobile Chrome, iOS Safari)
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: title,
-          text: description || title,
-          url: fullUrl
-        });
+        await navigator.share({ title: title, text: description || title, url: fullUrl });
         return;
       } catch (err) {
-        // User cancelled or share failed → fall through to copy
         if (err && err.name === 'AbortError') return;
       }
     }
-
-    // 2) Try Clipboard API (desktop + modern mobile)
     try {
       await navigator.clipboard.writeText(fullUrl);
       showNotification('Link copied — paste it anywhere to share');
       return;
-    } catch (err) {
-      // fall through
-    }
-
-    // 3) Final fallback — prompt user
+    } catch (err) { /* fall through */ }
     window.prompt('Copy this link to share:', fullUrl);
   }
 
@@ -2634,7 +2440,6 @@ body.is-scrolled #filterReal .start-hosting-btn {
         shareListing({
           url: btn.dataset.url || window.location.pathname,
           title: btn.dataset.title || document.title,
-          image: btn.dataset.image || '',
           description: btn.dataset.description || ''
         });
       });
@@ -2645,8 +2450,6 @@ body.is-scrolled #filterReal .start-hosting-btn {
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-
-    // ==================== SHARED HELPERS ====================
     function closeAllMenus(except) {
         document.querySelectorAll('.dropdown-menu-location, .dropdown-menu-property').forEach(function(m) {
             if (m !== except) m.style.display = 'none';
@@ -2656,12 +2459,12 @@ document.addEventListener('DOMContentLoaded', function() {
     // ==================== LOCATION DROPDOWN ====================
     const locationDropdown = document.querySelector('.location-dropdown');
     if (locationDropdown) {
-        const trigger       = locationDropdown.querySelector('.dropdown-trigger-location');
-        const menu          = locationDropdown.querySelector('.dropdown-menu-location');
+        const trigger = locationDropdown.querySelector('.dropdown-trigger-location');
+        const menu = locationDropdown.querySelector('.dropdown-menu-location');
         const optionsContainer = locationDropdown.querySelector('.location-options-container');
-        const allOptions    = Array.from(optionsContainer.querySelectorAll('.dropdown-option-location'));
-        const searchInput   = locationDropdown.querySelector('.location-search-input');
-        const hiddenSelect  = document.getElementById('locationFilter');
+        const allOptions = Array.from(optionsContainer.querySelectorAll('.dropdown-option-location'));
+        const searchInput = locationDropdown.querySelector('.location-search-input');
+        const hiddenSelect = document.getElementById('locationFilter');
 
         function filterOptions(term) {
             const t = (term || '').toLowerCase();
@@ -2671,124 +2474,13 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         }
 
-        function openMenu() {
-            closeAllMenus(menu);
-            if (menu) menu.style.display = 'block';
-        }
-
-        function closeMenu() {
-            if (menu) menu.style.display = 'none';
-        }
+        function openMenu() { closeAllMenus(menu); if (menu) menu.style.display = 'block'; }
+        function closeMenu() { if (menu) menu.style.display = 'none'; }
 
         if (searchInput) {
-            // Typing in the pill opens the menu and filters live
-            searchInput.addEventListener('input', function(e) {
-                openMenu();
-                filterOptions(e.target.value);
-            });
-            // Clicking the input should not toggle the menu closed
-            searchInput.addEventListener('click', function(e) {
-                e.stopPropagation();
-                openMenu();
-            });
-            searchInput.addEventListener('focus', function() {
-                openMenu();
-            });
-        }
-
-        if (trigger) {
-            trigger.addEventListener('click', function(e) {
-                if (e.target === searchInput) return; // input handles its own click
-                e.stopPropagation();
-                const isVisible = menu.style.display === 'block';
-                closeAllMenus(menu);
-                menu.style.display = isVisible ? 'none' : 'block';
-                if (!isVisible && searchInput) {
-                    setTimeout(function() { searchInput.focus(); }, 50);
-                }
-            });
-        }
-
-        allOptions.forEach(function(option) {
-            option.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const value = this.dataset.value;
-                const text  = this.querySelector('span').innerText;
-                const url   = this.dataset.url;
-
-                if (searchInput) searchInput.value = text.replace(/[✨📍🏠]/g, '').trim();
-
-                if (hiddenSelect) {
-                    for (let i = 0; i < hiddenSelect.options.length; i++) {
-                        if (hiddenSelect.options[i].value === value) {
-                            hiddenSelect.selectedIndex = i;
-                            break;
-                        }
-                    }
-                    if (url && hiddenSelect.options[hiddenSelect.selectedIndex]) {
-                        hiddenSelect.options[hiddenSelect.selectedIndex].setAttribute('data-url', url);
-                    }
-                    hiddenSelect.dispatchEvent(new Event('change', { bubbles: true }));
-                }
-
-                closeMenu();
-                filterOptions('');
-            });
-        });
-
-        // Restore selection into the input on page load
-        if (hiddenSelect && hiddenSelect.value && hiddenSelect.value !== 'all') {
-            const opt = hiddenSelect.options[hiddenSelect.selectedIndex];
-            if (searchInput && opt) searchInput.value = opt.text.trim();
-        }
-
-        document.addEventListener('click', function(e) {
-            if (!locationDropdown.contains(e.target)) {
-                closeMenu();
-                filterOptions('');
-            }
-        });
-    }
-
-    // ==================== PROPERTY DROPDOWN ====================
-    const propertyDropdown = document.querySelector('.property-dropdown');
-    if (propertyDropdown) {
-        const trigger       = propertyDropdown.querySelector('.dropdown-trigger-property');
-        const menu          = propertyDropdown.querySelector('.dropdown-menu-property');
-        const optionsContainer = propertyDropdown.querySelector('.property-options-container');
-        const allOptions    = Array.from(optionsContainer.querySelectorAll('.dropdown-option-property'));
-        const searchInput   = propertyDropdown.querySelector('.property-search-input');
-        const hiddenSelect  = document.getElementById('propertyTypeFilter');
-
-        function filterOptions(term) {
-            const t = (term || '').toLowerCase();
-            allOptions.forEach(function(option) {
-                const text = option.querySelector('span').innerText.toLowerCase();
-                option.style.display = (t === '' || text.includes(t)) ? 'flex' : 'none';
-            });
-        }
-
-        function openMenu() {
-            closeAllMenus(menu);
-            if (menu) menu.style.display = 'block';
-        }
-
-        function closeMenu() {
-            if (menu) menu.style.display = 'none';
-        }
-
-        if (searchInput) {
-            searchInput.addEventListener('input', function(e) {
-                openMenu();
-                filterOptions(e.target.value);
-            });
-            searchInput.addEventListener('click', function(e) {
-                e.stopPropagation();
-                openMenu();
-            });
-            searchInput.addEventListener('focus', function() {
-                openMenu();
-            });
+            searchInput.addEventListener('input', function(e) { openMenu(); filterOptions(e.target.value); });
+            searchInput.addEventListener('click', function(e) { e.stopPropagation(); openMenu(); });
+            searchInput.addEventListener('focus', function() { openMenu(); });
         }
 
         if (trigger) {
@@ -2798,9 +2490,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const isVisible = menu.style.display === 'block';
                 closeAllMenus(menu);
                 menu.style.display = isVisible ? 'none' : 'block';
-                if (!isVisible && searchInput) {
-                    setTimeout(function() { searchInput.focus(); }, 50);
-                }
+                if (!isVisible && searchInput) setTimeout(() => searchInput.focus(), 50);
             });
         }
 
@@ -2808,54 +2498,108 @@ document.addEventListener('DOMContentLoaded', function() {
             option.addEventListener('click', function(e) {
                 e.stopPropagation();
                 const value = this.dataset.value;
-                const text  = this.querySelector('span').innerText;
-
-                if (searchInput) searchInput.value = text;
-
+                const text = this.querySelector('span').innerText;
+                const url = this.dataset.url;
+                if (searchInput) searchInput.value = text.replace(/[✨📍🏠]/g, '').trim();
                 if (hiddenSelect) {
                     for (let i = 0; i < hiddenSelect.options.length; i++) {
-                        if (hiddenSelect.options[i].value === value) {
-                            hiddenSelect.selectedIndex = i;
-                            break;
-                        }
+                        if (hiddenSelect.options[i].value === value) { hiddenSelect.selectedIndex = i; break; }
+                    }
+                    if (url && hiddenSelect.options[hiddenSelect.selectedIndex]) {
+                        hiddenSelect.options[hiddenSelect.selectedIndex].setAttribute('data-url', url);
                     }
                     hiddenSelect.dispatchEvent(new Event('change', { bubbles: true }));
                 }
-
                 closeMenu();
                 filterOptions('');
             });
         });
 
-        // Restore selection into the input on page load
+        if (hiddenSelect && hiddenSelect.value && hiddenSelect.value !== 'all') {
+            const opt = hiddenSelect.options[hiddenSelect.selectedIndex];
+            if (searchInput && opt) searchInput.value = opt.text.trim();
+        }
+
+        document.addEventListener('click', function(e) {
+            if (!locationDropdown.contains(e.target)) { closeMenu(); filterOptions(''); }
+        });
+    }
+
+    // ==================== PROPERTY DROPDOWN ====================
+    const propertyDropdown = document.querySelector('.property-dropdown');
+    if (propertyDropdown) {
+        const trigger = propertyDropdown.querySelector('.dropdown-trigger-property');
+        const menu = propertyDropdown.querySelector('.dropdown-menu-property');
+        const optionsContainer = propertyDropdown.querySelector('.property-options-container');
+        const allOptions = Array.from(optionsContainer.querySelectorAll('.dropdown-option-property'));
+        const searchInput = propertyDropdown.querySelector('.property-search-input');
+        const hiddenSelect = document.getElementById('propertyTypeFilter');
+
+        function filterOptions(term) {
+            const t = (term || '').toLowerCase();
+            allOptions.forEach(function(option) {
+                const text = option.querySelector('span').innerText.toLowerCase();
+                option.style.display = (t === '' || text.includes(t)) ? 'flex' : 'none';
+            });
+        }
+
+        function openMenu() { closeAllMenus(menu); if (menu) menu.style.display = 'block'; }
+        function closeMenu() { if (menu) menu.style.display = 'none'; }
+
+        if (searchInput) {
+            searchInput.addEventListener('input', function(e) { openMenu(); filterOptions(e.target.value); });
+            searchInput.addEventListener('click', function(e) { e.stopPropagation(); openMenu(); });
+            searchInput.addEventListener('focus', function() { openMenu(); });
+        }
+
+        if (trigger) {
+            trigger.addEventListener('click', function(e) {
+                if (e.target === searchInput) return;
+                e.stopPropagation();
+                const isVisible = menu.style.display === 'block';
+                closeAllMenus(menu);
+                menu.style.display = isVisible ? 'none' : 'block';
+                if (!isVisible && searchInput) setTimeout(() => searchInput.focus(), 50);
+            });
+        }
+
+        allOptions.forEach(function(option) {
+            option.addEventListener('click', function(e) {
+                e.stopPropagation();
+                const value = this.dataset.value;
+                const text = this.querySelector('span').innerText;
+                if (searchInput) searchInput.value = text;
+                if (hiddenSelect) {
+                    for (let i = 0; i < hiddenSelect.options.length; i++) {
+                        if (hiddenSelect.options[i].value === value) { hiddenSelect.selectedIndex = i; break; }
+                    }
+                    hiddenSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                closeMenu();
+                filterOptions('');
+            });
+        });
+
         if (hiddenSelect && hiddenSelect.value) {
             const opt = hiddenSelect.options[hiddenSelect.selectedIndex];
             if (searchInput && opt) searchInput.value = opt.text.trim();
         }
 
         document.addEventListener('click', function(e) {
-            if (!propertyDropdown.contains(e.target)) {
-                closeMenu();
-                filterOptions('');
-            }
+            if (!propertyDropdown.contains(e.target)) { closeMenu(); filterOptions(''); }
         });
     }
 
     // ==================== APPLY FILTERS ====================
-    const locationFilter     = document.getElementById('locationFilter');
+    const locationFilter = document.getElementById('locationFilter');
     const propertyTypeFilter = document.getElementById('propertyTypeFilter');
-    const applyFiltersBtn    = document.getElementById('applyFilters');
+    const applyFiltersBtn = document.getElementById('applyFilters');
 
-    if (applyFiltersBtn) {
-        applyFiltersBtn.addEventListener('click', function() {
-            applyFilters();
-        });
-    }
+    if (applyFiltersBtn) applyFiltersBtn.addEventListener('click', applyFilters);
 
     function applyFilters() {
         const locationSlug = locationFilter ? locationFilter.value : 'all';
         const propertyType = propertyTypeFilter ? propertyTypeFilter.value : '';
-
         const urlParams = new URLSearchParams(window.location.search);
 
         if (locationSlug === 'all' || !locationSlug) {
@@ -2863,118 +2607,55 @@ document.addEventListener('DOMContentLoaded', function() {
         } else {
             const selectedOption = locationFilter ? locationFilter.options[locationFilter.selectedIndex] : null;
             const locationUrl = selectedOption ? selectedOption.getAttribute('data-url') : null;
-
             if (locationUrl) {
                 let newUrl = locationUrl;
-                if (propertyType) {
-                    newUrl += '?property_type=' + encodeURIComponent(propertyType);
-                }
+                if (propertyType) newUrl += '?property_type=' + encodeURIComponent(propertyType);
                 window.location.href = newUrl;
                 return;
             }
         }
 
-        if (propertyType) {
-            urlParams.set('property_type', propertyType);
-        } else {
-            urlParams.delete('property_type');
-        }
+        if (propertyType) urlParams.set('property_type', propertyType);
+        else urlParams.delete('property_type');
 
         urlParams.delete('page');
-        const newUrl = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
-        window.location.href = newUrl;
+        window.location.href = window.location.pathname + (urlParams.toString() ? '?' + urlParams.toString() : '');
     }
 });
 </script>
 
 <script>
-/* ---------- FILTER & SEARCH SKELETON REVEAL ---------- */
 (function () {
   var skeleton = document.getElementById('filterSkeleton');
   var real = document.getElementById('filterReal');
   if (!skeleton || !real) return;
 
-  var MIN_MS = 400;                 // minimum shimmer display time
-  var MAX_WAIT_MS = 1500;           // hard cap in case 'load' is delayed
+  var MIN_MS = 400;
+  var MAX_WAIT_MS = 1500;
   var startTime = Date.now();
   var done = false;
 
   function reveal() {
     if (done) return;
     done = true;
-
     var elapsed = Date.now() - startTime;
     var remaining = Math.max(0, MIN_MS - elapsed);
-
     setTimeout(function () {
-      // Fade skeleton out and real filter in (same time)
       skeleton.classList.add('hidden');
       real.classList.add('ready');
-
-      // Remove skeleton node after fade
       setTimeout(function () {
-        if (skeleton && skeleton.parentNode) {
-          skeleton.parentNode.removeChild(skeleton);
-        }
+        if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
       }, 400);
     }, remaining);
   }
 
-  // Trigger as soon as the page is done loading
-  if (document.readyState === 'complete') {
-    reveal();
-  } else {
-    window.addEventListener('load', reveal, { once: true });
-  }
-
-  // Safety net
+  if (document.readyState === 'complete') reveal();
+  else window.addEventListener('load', reveal, { once: true });
   setTimeout(reveal, MAX_WAIT_MS);
 })();
 </script>
 
-
 <script>
-/* ---------- HERO CAROUSEL SKELETON ---------- */
-(function () {
-  const skeleton = document.getElementById('heroSkeleton');
-  const inner = document.getElementById('heroCarouselInner');
-  if (!skeleton || !inner) return;
-
-  const HERO_MIN_MS = 300;
-  const HERO_MAX_WAIT_MS = 3000;
-  const heroStart = Date.now();
-  const firstImg = inner.querySelector('.hero-img');
-  let revealed = false;
-
-  function reveal() {
-    if (revealed) return;
-    revealed = true;
-
-    const wait = Math.max(0, HERO_MIN_MS - (Date.now() - heroStart));
-
-    setTimeout(function () {
-      inner.classList.add('ready');
-      skeleton.classList.add('hidden');
-
-      setTimeout(function () {
-        if (skeleton && skeleton.parentNode) {
-          skeleton.parentNode.removeChild(skeleton);
-        }
-      }, 400);
-    }, wait);
-  }
-
-  if (!firstImg) { reveal(); return; }
-
-  if (firstImg.complete && firstImg.naturalWidth > 0) { reveal(); return; }
-
-  firstImg.addEventListener('load', reveal, { once: true });
-  firstImg.addEventListener('error', reveal, { once: true });
-
-  // Shorter safety net — per-slide placeholders handle slides 2 & 3
-  setTimeout(reveal, HERO_MAX_WAIT_MS);
-})();
-
 /* ---------- LISTINGS GRID SKELETON ---------- */
 (function () {
   const skeleton = document.getElementById('listingsSkeleton');
@@ -2983,26 +2664,20 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const MIN_DISPLAY_MS = 800;
   const MAX_WAIT_MS = 3000;
-
   const startTime = Date.now();
   let done = false;
 
   function finish() {
     if (done) return;
     done = true;
-
     const elapsed = Date.now() - startTime;
     const remaining = Math.max(0, MIN_DISPLAY_MS - elapsed);
-
     setTimeout(function () {
       skeleton.classList.add('hidden');
       gallery.classList.remove('listings-grid-loading');
       gallery.classList.add('listings-grid-loaded');
-
       setTimeout(function () {
-        if (skeleton && skeleton.parentNode) {
-          skeleton.parentNode.removeChild(skeleton);
-        }
+        if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
       }, 350);
     }, remaining);
   }
@@ -3012,7 +2687,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
   const images = Array.from(gallery.querySelectorAll('.listing-img'));
   const total = images.length;
-
   if (total === 0) { finish(); return; }
 
   let loaded = 0;
@@ -3021,10 +2695,8 @@ document.addEventListener('DOMContentLoaded', function() {
       loaded++;
       if (loaded === total) finish();
     }
-
-    if (img.complete && img.naturalWidth > 0) {
-      tick();
-    } else {
+    if (img.complete && img.naturalWidth > 0) tick();
+    else {
       img.addEventListener('load', tick, { once: true });
       img.addEventListener('error', tick, { once: true });
     }
@@ -3033,45 +2705,12 @@ document.addEventListener('DOMContentLoaded', function() {
   setTimeout(finish, MAX_WAIT_MS);
 })();
 
-/* ---------- SHARE BUTTONS ---------- */
-document.addEventListener('DOMContentLoaded', function () {
-  const shareButtons = document.querySelectorAll('.share-btn');
-
-  shareButtons.forEach(button => {
-    button.addEventListener('click', async function (e) {
-      e.preventDefault();
-      const url = this.dataset.url;
-      const title = this.dataset.title;
-      const fullUrl = window.location.origin + url;
-
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: title,
-            text: `Check out this amazing property: ${title}`,
-            url: fullUrl
-          });
-        } catch (err) {
-          console.log('Share cancelled or failed');
-        }
-      } else {
-        try {
-          await navigator.clipboard.writeText(fullUrl);
-          alert('Link copied to clipboard!');
-        } catch (err) {
-          alert('Please copy the link manually');
-        }
-      }
-    });
-  });
-});
-
 /* ---------- NO-LISTINGS BOT + TYPEWRITER ---------- */
 (function () {
   const el = document.getElementById('dynamic-message');
   if (!el) return;
 
-  const message = " Hi buddy! chat our Assistant for fast, secure and seamless booking!";
+  const message = " Hi there! drop us a chat for fast, secure and seamless booking!";
   let i = 0;
   let isDeleting = false;
 
@@ -3112,225 +2751,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 })();
 </script>
-<script>
-(function() {
-    'use strict';
 
-    // ===== ELEMENTS =====
-    var locationPlaceholder = document.getElementById('locationPlaceholder');
-    var propertyPlaceholder = document.getElementById('propertyPlaceholder');
-
-    // ===== DYNAMIC WORDS =====
-    var locationWords = ['Kilimani', 'Kileleshwa', 'Westlands', 'Karen', 'Lavington', 'Parklands', 'Runda', 'Muthaiga'];
-    var propertyWords = ['Cabin', 'Studio', 'Apartment', 'Villa', 'Cottage', 'Bungalow', 'Penthouse', 'Townhouse'];
-
-    var locationIndex = 0;
-    var propertyIndex = 0;
-
-    var locationLocked = false;
-    var propertyLocked = false;
-
-    // ===== HIDDEN SELECTS =====
-    var hiddenLoc = document.getElementById('locationFilter');
-    var hiddenProp = document.getElementById('propertyTypeFilter');
-
-    // ===== DETERMINE LOCK STATE FROM SERVER-RENDERED SELECTS =====
-    // A field should be LOCKED only if a real (non-default) value is selected.
-    var locHasValue = hiddenLoc && hiddenLoc.value && hiddenLoc.value !== 'all';
-    var propHasValue = hiddenProp && hiddenProp.value && hiddenProp.value !== '';
-
-    if (locHasValue) {
-        var locOpt = hiddenLoc.querySelector('option[value="' + hiddenLoc.value + '"]');
-        if (locOpt) {
-            locationPlaceholder.textContent = locOpt.textContent.trim();
-            locationLocked = true;
-        }
-    }
-
-    if (propHasValue) {
-        var propOpt = hiddenProp.querySelector('option[value="' + hiddenProp.value + '"]');
-        if (propOpt) {
-            propertyPlaceholder.textContent = propOpt.textContent.trim();
-            propertyLocked = true;
-        }
-    }
-
-    // ===== FALLBACK: sessionStorage (only used if server-rendered selects are empty) =====
-    // Important: only lock from storage if the server didn't already tell us the state.
-    try {
-        if (!locationLocked && sessionStorage.getItem('bnb_location_locked') === '1') {
-            locationLocked = true;
-            var savedLoc = sessionStorage.getItem('bnb_location_text');
-            if (savedLoc) locationPlaceholder.textContent = savedLoc;
-        }
-        if (!propertyLocked && sessionStorage.getItem('bnb_property_locked') === '1') {
-            propertyLocked = true;
-            var savedProp = sessionStorage.getItem('bnb_property_text');
-            if (savedProp) propertyPlaceholder.textContent = savedProp;
-        }
-    } catch (e) { /* sessionStorage may be disabled */ }
-
-    // ===== ROTATION FUNCTIONS =====
-    function rotateLocation() {
-        if (locationLocked) return;
-        locationIndex = (locationIndex + 1) % locationWords.length;
-        locationPlaceholder.style.opacity = '0';
-        setTimeout(function() {
-            if (locationLocked) return;
-            locationPlaceholder.textContent = locationWords[locationIndex];
-            locationPlaceholder.style.opacity = '1';
-        }, 200);
-    }
-
-    function rotateProperty() {
-        if (propertyLocked) return;
-        propertyIndex = (propertyIndex + 1) % propertyWords.length;
-        propertyPlaceholder.style.opacity = '0';
-        setTimeout(function() {
-            if (propertyLocked) return;
-            propertyPlaceholder.textContent = propertyWords[propertyIndex];
-            propertyPlaceholder.style.opacity = '1';
-        }, 200);
-    }
-
-    // ===== SMOOTH TRANSITION =====
-    locationPlaceholder.style.transition = 'opacity 0.3s ease';
-    propertyPlaceholder.style.transition = 'opacity 0.3s ease';
-
-    // ===== INTERVALS =====
-    var locationInterval = null;
-    var propertyInterval = null;
-
-    function startLocationRotation() {
-        if (locationLocked) return;
-        if (locationInterval) return; // already running
-        locationInterval = setInterval(rotateLocation, 2500);
-    }
-
-    function startPropertyRotation() {
-        if (propertyLocked) return;
-        if (propertyInterval) return; // already running
-        propertyInterval = setInterval(rotateProperty, 2500);
-    }
-
-    // Start only the ones that aren't locked
-    startLocationRotation();
-    startPropertyRotation();
-
-    // ===== LOCK HELPERS =====
-    function lockLocation(text) {
-        locationLocked = true;
-        if (locationInterval) {
-            clearInterval(locationInterval);
-            locationInterval = null;
-        }
-        if (text) locationPlaceholder.textContent = text;
-        locationPlaceholder.style.opacity = '1';
-        try {
-            sessionStorage.setItem('bnb_location_locked', '1');
-            if (text) sessionStorage.setItem('bnb_location_text', text);
-        } catch (e) {}
-    }
-
-    function lockProperty(text) {
-        propertyLocked = true;
-        if (propertyInterval) {
-            clearInterval(propertyInterval);
-            propertyInterval = null;
-        }
-        if (text) propertyPlaceholder.textContent = text;
-        propertyPlaceholder.style.opacity = '1';
-        try {
-            sessionStorage.setItem('bnb_property_locked', '1');
-            if (text) sessionStorage.setItem('bnb_property_text', text);
-        } catch (e) {}
-    }
-
-    // ===== LOCK ON TRIGGER CLICK =====
-    // (User opening the menu → freeze that field's placeholder on current word)
-    var locationTrigger = document.querySelector('.dropdown-trigger-location');
-    var propertyTrigger = document.querySelector('.dropdown-trigger-property');
-
-    if (locationTrigger) {
-        locationTrigger.addEventListener('click', function() {
-            // Only lock if the user is actually interacting with location
-            lockLocation(locationPlaceholder.textContent);
-        });
-    }
-    if (propertyTrigger) {
-        propertyTrigger.addEventListener('click', function() {
-            lockProperty(propertyPlaceholder.textContent);
-        });
-    }
-
-    // ===== LOCK ON OPTION SELECTION =====
-    document.querySelectorAll('.dropdown-option-location').forEach(function(option) {
-        option.addEventListener('click', function(e) {
-            e.stopPropagation();
-            var selectedText = this.querySelector('span').textContent.trim();
-            lockLocation(selectedText);
-            if (hiddenLoc) hiddenLoc.value = this.getAttribute('data-value') || 'all';
-        });
-    });
-
-    document.querySelectorAll('.dropdown-option-property').forEach(function(option) {
-        option.addEventListener('click', function(e) {
-            e.stopPropagation();
-            var selectedText = this.querySelector('span').textContent.trim();
-            lockProperty(selectedText);
-            if (hiddenProp) hiddenProp.value = this.getAttribute('data-value') || '';
-        });
-    });
-
-    // ===== LOCK ON SEARCH INPUT FOCUS =====
-    var locInput = document.querySelector('.location-search-input');
-    var propInput = document.querySelector('.property-search-input');
-
-    if (locInput) {
-        locInput.addEventListener('focus', function() {
-            lockLocation(locationPlaceholder.textContent);
-        });
-    }
-    if (propInput) {
-        propInput.addEventListener('focus', function() {
-            lockProperty(propertyPlaceholder.textContent);
-        });
-    }
-
-    // ===== APPLY FILTERS BUTTON =====
-    // Only lock a field if the user actually chose a value for it.
-    // The other field keeps rotating dynamically — even across the page reload.
-    var applyBtn = document.getElementById('applyFilters');
-    if (applyBtn) {
-        applyBtn.addEventListener('click', function() {
-            // ----- Location -----
-            if (hiddenLoc && hiddenLoc.value && hiddenLoc.value !== 'all') {
-                var lo = hiddenLoc.querySelector('option[value="' + hiddenLoc.value + '"]');
-                lockLocation(lo ? lo.textContent.trim() : locationPlaceholder.textContent);
-            } else {
-                // User did NOT filter by location → keep it dynamic
-                try {
-                    sessionStorage.removeItem('bnb_location_locked');
-                    sessionStorage.removeItem('bnb_location_text');
-                } catch (e) {}
-            }
-
-            // ----- Property Type -----
-            if (hiddenProp && hiddenProp.value) {
-                var po = hiddenProp.querySelector('option[value="' + hiddenProp.value + '"]');
-                lockProperty(po ? po.textContent.trim() : propertyPlaceholder.textContent);
-            } else {
-                // User did NOT filter by property type → keep it dynamic
-                try {
-                    sessionStorage.removeItem('bnb_property_locked');
-                    sessionStorage.removeItem('bnb_property_text');
-                } catch (e) {}
-            }
-        });
-    }
-
-})();
-</script>
 <script>
 (function () {
   'use strict';
@@ -3344,14 +2765,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const goingDown = y > lastY;
     lastY = y;
 
-    // Only hide when scrolled PAST the threshold AND moving down.
-    // At/near top -> always show.
     if (y <= SCROLL_THRESHOLD) {
       document.body.classList.remove('is-scrolled');
     } else if (goingDown) {
       document.body.classList.add('is-scrolled');
     } else {
-      // scrolling up -> reveal logo again (feels natural)
       document.body.classList.remove('is-scrolled');
     }
 
@@ -3369,27 +2787,12 @@ document.addEventListener('DOMContentLoaded', function () {
   window.addEventListener('resize', updateOnScroll, { passive: true });
   window.addEventListener('orientationchange', updateOnScroll, { passive: true });
 
-  // On load: force the correct state for the current scroll position.
-  // This is what fixes "logo hidden on desktop before scrolling".
-  document.body.classList.remove('is-scrolled'); // start visible
+  document.body.classList.remove('is-scrolled');
   updateOnScroll();
 })();
 </script>
 
 <script>
-/* ============================================
-   SEARCH BUTTON — SMART REVEAL + BIDIRECTIONAL ADVANCE
-
-   Rules:
-   - Button HIDDEN on fresh load with no filters.
-   - Button VISIBLE on load if the URL already has filters
-     (user just searched / landed on a filtered page).
-   - Button appears the moment the user picks a filter.
-   - Picking location → focus property (only if property is empty).
-   - Picking property type → focus location (only if location is empty).
-   - No ping-ponging once both fields are filled.
-   - Enter in either field submits if at least one filter is set.
-   ============================================ */
 (function () {
   'use strict';
 
@@ -3402,7 +2805,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     if (!btn) return;
 
-    /* ---------- BUTTON VISIBILITY ---------- */
     function reveal() {
       btn.classList.add('is-active');
       const pill = btn.closest('.filters-section');
@@ -3415,10 +2817,6 @@ document.addEventListener('DOMContentLoaded', function () {
       if (pill) pill.classList.remove('has-search-active');
     }
 
-    /* ---------- CHECK: does the URL carry any filter? ----------
-       Used on page load so that after a search, the button stays
-       visible on the results page instead of disappearing.
-    --------------------------------------------------------- */
     function urlHasFilters() {
       const params = new URLSearchParams(window.location.search);
       const loc = (params.get('location') || '').trim();
@@ -3426,19 +2824,12 @@ document.addEventListener('DOMContentLoaded', function () {
       return (loc !== '' && loc !== 'all') || prop !== '';
     }
 
-    /* ---------- ADVANCE HELPER ----------
-       Only moves focus to the target field if it's currently empty.
-       Prevents ping-ponging once both fields are filled.
-    ------------------------------------ */
     function advanceTo(el) {
       if (!el) return;
       if (el.value && el.value.trim() !== '') return;
-      setTimeout(function () {
-        el.focus({ preventScroll: true });
-      }, 120);
+      setTimeout(function () { el.focus({ preventScroll: true }); }, 120);
     }
 
-    /* ---------- LOCATION SELECT ---------- */
     if (hiddenLoc) {
       let prevVal = hiddenLoc.value;
       hiddenLoc.addEventListener('change', function () {
@@ -3456,7 +2847,6 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
 
-    /* ---------- PROPERTY TYPE SELECT ---------- */
     if (hiddenProp) {
       let prevVal = hiddenProp.value;
       hiddenProp.addEventListener('change', function () {
@@ -3468,15 +2858,12 @@ document.addEventListener('DOMContentLoaded', function () {
           reveal();
           advanceTo(locInput);
         } else {
-          const locSet = hiddenLoc &&
-            hiddenLoc.value !== '' &&
-            hiddenLoc.value !== 'all';
+          const locSet = hiddenLoc && hiddenLoc.value !== '' && hiddenLoc.value !== 'all';
           if (!locSet) hide();
         }
       });
     }
 
-    /* ---------- ENTER TO SEARCH ---------- */
     [locInput, propInput].forEach(function (el) {
       if (!el) return;
       el.addEventListener('keydown', function (e) {
@@ -3487,15 +2874,8 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     });
 
-    /* ---------- INITIAL STATE ----------
-       If the URL carries a filter (results page), show the button.
-       Otherwise start hidden.
-    ------------------------------------ */
-    if (urlHasFilters()) {
-      reveal();
-    } else {
-      hide();
-    }
+    if (urlHasFilters()) reveal();
+    else hide();
   }
 
   if (document.readyState === 'loading') {
@@ -3507,15 +2887,9 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 
 <script>
-/* ============================================
-   AMENITIES ROW — DETECT OVERFLOW
-   Only shows the right-edge fade when there
-   are more amenities than fit on one line.
-   ============================================ */
 (function () {
   function checkOverflow() {
     document.querySelectorAll('.amenities-row').forEach(function (row) {
-      // Reset first so scrollWidth recalculates cleanly
       row.classList.remove('is-overflowing');
       if (row.scrollWidth > row.clientWidth + 1) {
         row.classList.add('is-overflowing');
@@ -3529,11 +2903,12 @@ document.addEventListener('DOMContentLoaded', function () {
     checkOverflow();
   }
 
-  // Re-check on resize / orientation change
   window.addEventListener('resize', checkOverflow, { passive: true });
   window.addEventListener('orientationchange', checkOverflow, { passive: true });
 })();
 </script>
+
+
 {% endblock %}
 
 {% block scripts %}

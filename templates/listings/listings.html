@@ -1376,18 +1376,7 @@ body.is-scrolled #filterReal .start-hosting-btn {
   }
 }
 
-  /* Remove trailing pill padding when Search is inactive —
-     property field flows to the pill edge */
-  #filterReal .filters-section:not(:has(#applyFilters.is-active)) {
-    padding-right: 0 !important;
-  }
 
-  /* Add the padding back to the property trigger so the text
-     doesn't touch the pill's rounded corner */
-  #filterReal .filters-section:not(:has(#applyFilters.is-active)) .filter-dropdown:last-of-type .dropdown-trigger-property {
-    padding-right: 26px !important;
-    border-radius: 100px !important;
-  }
 /* ============================================================
    12. SPACING / GRID GAPS
    ============================================================ */
@@ -1770,7 +1759,10 @@ body.is-scrolled #filterReal .start-hosting-btn {
   </div>
 </div>
 
-      <!-- Search Button — RED -->
+
+    </div>
+
+        <!-- Search Button — RED -->
       <button id="applyFilters" class="apply-button" style="
           background: #D32F2F;
           color: #ffffff;
@@ -1799,9 +1791,6 @@ body.is-scrolled #filterReal .start-hosting-btn {
           <i class="fa-solid fa-magnifying-glass" style="font-size: 13px;"></i>
         </span>
       </button>
-
-
-    </div>
     <!-- Start Hosting — desktop only, far right -->
 <a href="{% url 'my_bnb_listings' %}" class="start-hosting-btn">
   <span class="sh-icon" aria-hidden="true"><i class="fa fa-globe"></i></span>

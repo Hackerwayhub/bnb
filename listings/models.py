@@ -465,7 +465,7 @@ class Listing(models.Model):
 
     def admin_whatsapp_link(self):
         """WhatsApp link with admin number, booking message, and hidden masked host code"""
-        message = f"Hello! I'd like to inquire about this property:\n"
+        message = f"Hello bnb.co.ke! I'd like to make reservation for this this property:\n"
         message += f"Property: {self.title}\n"
         message += f"Location: {self.get_location_display()} - {self.specific_location}\n"
         message += f"Host: {self.host_name}\n"

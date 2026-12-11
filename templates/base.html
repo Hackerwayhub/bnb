@@ -151,6 +151,8 @@
   <!-- ============================================
        GLOBAL NAVIGATION CSS
        ============================================ -->
+
+
   <style>
     /* Prevent body scroll when overlay menu is open */
     body.menu-open {
@@ -253,7 +255,7 @@
     #myNav {
       position: fixed;
       inset: 0;
-      background: rgba(15, 27, 45, 0.98);
+      background: #000000;
       backdrop-filter: blur(20px);
       z-index: 1000;
       display: flex;
@@ -534,19 +536,8 @@
           <i class="fa fa-home" style="font-size: 18px; color: #FF5A5F;"></i>
         </div>
         <div class="link-content">
-          <div>BnB, Staycations & Holiday homes</div>
+          <div>BnB, Safari stays & Holiday homes</div>
           <small>Book verified properties across Kenya</small>
-        </div>
-        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-      </a>
-
-      <a href="{% url 'safari_landing' %}" class="nav-link">
-        <div class="link-icon" style="background: rgba(212, 160, 23, 0.2);">
-          <i class="fa fa-binoculars" style="font-size: 18px; color: #D4A017;"></i>
-        </div>
-        <div class="link-content">
-          <div>Welcome to Kenya</div>
-          <small>Your Kenyan travel partner</small>
         </div>
         <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
       </a>
@@ -573,23 +564,12 @@
         <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
       </a>
 
-      <a href="{% url 'my_bnb_listings' %}" class="nav-link">
-        <div class="link-icon" style="background: rgba(0, 123, 255, 0.2);">
-          <i class="fas fa-list" style="font-size: 18px; color: #3B82F6;"></i>
-        </div>
-        <div class="link-content">
-          <div>Host Account</div>
-          <small>Manage your listings</small>
-        </div>
-        <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
-      </a>
-
       <a href="{% url 'profile' %}" class="nav-link">
         <div class="link-icon" style="background: rgba(139, 92, 246, 0.2);">
           <i class="fa fa-user-cog" style="font-size: 18px; color: #8B5CF6;"></i>
         </div>
         <div class="link-content">
-          <div>My Profile</div>
+          <div>Profile</div>
           <small>Update your details & settings</small>
         </div>
         <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>

@@ -1,0 +1,2262 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+  {% if listings %}
+    {% for listing in listings|slice:":3" %}
+      {% with listing.all_images as images %}
+        {% if images %}
+          <link rel="preload"
+                as="image"
+                href="{{ images.0.url }}"
+                fetchpriority="{% if forloop.first %}high{% else %}auto{% endif %}">
+        {% endif %}
+      {% endwith %}
+    {% endfor %}
+  {% endif %}
+{% endblock %}
+
+
+{% block content %}
+
+<style>
+/* ============================================================
+   TABLE OF CONTENTS
+   ------------------------------------------------------------
+   01. CATEGORY CHIP BAR
+   02. PROGRESSIVE SEARCH BAR
+   03. LISTINGS GRID SKELETON
+   04. LISTING CARDS + IMAGES
+   05. AMENITIES ROW + VIEW BUTTON
+   06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS
+   07. NO-LISTINGS BOT + TYPEWRITER
+   08. LOGO FADE ON SCROLL
+   09. START HOSTING BUTTON
+   10. SPACING / GRID GAPS
+   11. REDUCED MOTION
+   12. RESPONSIVE BREAKPOINTS
+   ============================================================ */
+
+/* 01. CATEGORY CHIP BAR */
+
+.category-bar-shell {
+  position: sticky;
+  top: 12px;
+  z-index: 50;
+  margin: 9px 9px 20px 9px;
+  border-radius: 18px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  background: transparent;
+}
+
+.filters-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+
+.category-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  padding: 8px 4px;
+  width: 100%;
+}
+
+@media (min-width: 992px) {
+  .filters-container {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 6px 4px;
+  }
+
+  .logo-section {
+    order: 1;
+    flex: 0 0 auto;
+    justify-content: flex-start;
+    width: auto;
+    padding-left: 6px;
+  }
+
+  .category-bar {
+    order: 2;
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 0 20px;
+  }
+
+  .category-chips-scroll {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+
+  .start-hosting-btn {
+    order: 3;
+    flex: 0 0 auto;
+    display: inline-flex;
+  }
+}
+
+.category-chips-scroll {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 4px 2px;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%);
+}
+
+.category-chips-scroll.is-overflowing {
+  justify-content: flex-start;
+}
+
+.category-chips-scroll::-webkit-scrollbar { display: none; }
+
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 18px;
+  border-radius: 100px;
+  background: #fbfaf7;
+  border: 1px solid #e4e1da;
+  color: #2a2a2a;
+  text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.22s ease,
+    color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.18s ease;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(45, 42, 38, 0.04),
+    0 4px 14px -10px rgba(45, 42, 38, 0.15);
+}
+
+.category-chip i {
+  font-size: 13px;
+  color: #3a3a3a;
+  opacity: 0.85;
+  transition: color 0.22s ease, opacity 0.22s ease;
+}
+
+.category-chip:hover,
+.category-chip:focus-visible {
+  background: #ffffff;
+  border-color: #cfc8bb;
+  color: #1a1a1a;
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 2px 6px rgba(45, 42, 38, 0.06),
+    0 10px 24px -14px rgba(45, 42, 38, 0.28);
+}
+
+.category-chip:hover i,
+.category-chip:focus-visible i {
+  opacity: 1;
+  color: #1a1a1a;
+}
+
+.category-chip:focus-visible {
+  outline: 2px solid #2a2a2a;
+  outline-offset: 2px;
+}
+
+.category-chip.is-active {
+  background: #2a2825;
+  border-color: #2a2825;
+  color: #faf7f0;
+  font-weight: 600;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.15) inset,
+    0 2px 6px rgba(20, 18, 15, 0.18),
+    0 12px 28px -14px rgba(20, 18, 15, 0.45);
+}
+
+.category-chip.is-active i {
+  color: #e0c79a;
+  opacity: 1;
+}
+
+.category-chip.is-active:hover,
+.category-chip.is-active:focus-visible {
+  background: #1a1816;
+  border-color: #1a1816;
+  color: #ffffff;
+}
+
+.category-chip.is-active:hover i,
+.category-chip.is-active:focus-visible i {
+  color: #f0d9ad;
+}
+
+@media (max-width: 640px) {
+  .category-chip {
+    padding: 9px 15px;
+    font-size: 12.5px;
+    gap: 7px;
+  }
+  .category-chip i { font-size: 12px; }
+}
+
+/* ============================================================
+   02. PROGRESSIVE SEARCH BAR (location + property only)
+   ============================================================ */
+
+.search-pill-shell {
+  margin: 4px auto 0;
+  width: 100%;
+  max-width: 860px;
+  padding: 0 4px;
+  position: relative;
+  z-index: 40;
+}
+
+.search-pill {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid #e4e1da;
+  border-radius: 100px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 2px 4px rgba(45, 42, 38, 0.04),
+    0 12px 32px -18px rgba(45, 42, 38, 0.18);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  position: relative;
+  isolation: isolate;
+}
+
+.search-pill:focus-within {
+  border-color: #cfc8bb;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 1) inset,
+    0 4px 10px rgba(45, 42, 38, 0.06),
+    0 20px 44px -18px rgba(45, 42, 38, 0.25);
+}
+
+.search-segment {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 10px 20px;
+  border-radius: 100px;
+  cursor: pointer;
+  flex: 1 1 auto;
+  min-width: 0;
+  transition: background 0.18s ease;
+}
+
+.search-segment:hover { background: #faf8f4; }
+.search-segment.is-active { background: #faf8f4; }
+
+.search-segment__label {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8478;
+  line-height: 1;
+  margin-bottom: 4px;
+  user-select: none;
+}
+
+.search-segment__input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #1a1a1a;
+  letter-spacing: 0.005em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+
+.search-segment__input::placeholder {
+  color: #9d9789;
+  font-weight: 400;
+}
+
+.search-pill__divider {
+  align-self: stretch;
+  width: 1px;
+  background: #eae6dd;
+  margin: 14px 0;
+  flex: 0 0 1px;
+}
+
+.search-pill__btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 5px;
+  padding: 0 22px;
+  min-width: 56px;
+  background: #2a2825;
+  color: #ffffff;
+  border: none;
+  border-radius: 100px;
+  cursor: pointer;
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition:
+    background 0.2s ease,
+    padding 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    min-width 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.search-pill__btn:hover,
+.search-pill__btn:focus-visible {
+  background: #111111;
+  box-shadow: 0 8px 20px -8px rgba(20, 18, 15, 0.5);
+}
+
+.search-pill__btn i { font-size: 13px; }
+
+.search-pill__btn-label {
+  display: none;
+  white-space: nowrap;
+}
+
+.search-pill__btn.is-active {
+  padding: 0 26px;
+  min-width: 120px;
+}
+
+.search-pill__btn.is-active .search-pill__btn-label {
+  display: inline;
+}
+
+.search-suggestions {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  background: #ffffff;
+  border: 1px solid #eae6dd;
+  border-radius: 22px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 4px 12px rgba(45, 42, 38, 0.05),
+    0 28px 60px -24px rgba(45, 42, 38, 0.28);
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 10px;
+  z-index: 9999;
+  display: none;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.search-suggestions.is-open {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.search-suggestions::-webkit-scrollbar { width: 6px; }
+.search-suggestions::-webkit-scrollbar-thumb {
+  background: #e0dbd0;
+  border-radius: 3px;
+}
+
+.suggestion-group { padding: 4px 0 8px; }
+.suggestion-group + .suggestion-group {
+  border-top: 1px solid #f3efe6;
+  margin-top: 4px;
+}
+
+.suggestion-group__title {
+  padding: 8px 14px 6px;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8a8478;
+}
+
+.suggestion-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13.5px;
+  color: #1a1a1a;
+  transition: background 0.15s ease;
+  user-select: none;
+}
+
+.suggestion-item:hover,
+.suggestion-item.is-focused {
+  background: #f4f1ea;
+}
+
+.suggestion-item__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #f4f1ea;
+  color: #2a2825;
+  font-size: 12px;
+}
+
+.suggestion-item__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-item mark {
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: #B85450;
+}
+
+.suggestion-empty {
+  padding: 24px 14px;
+  text-align: center;
+  color: #8a8478;
+  font-size: 13px;
+}
+
+/* ---- Search responsive ---- */
+@media (max-width: 991px) {
+  .search-pill-shell { max-width: 100%; padding: 0; }
+}
+
+@media (max-width: 767px) {
+  .search-pill { border-radius: 18px; }
+  .search-segment {
+    padding: 8px 14px;
+    border-radius: 14px;
+  }
+  .search-segment__label {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+  .search-segment__input { font-size: 16px; }
+  .search-pill__divider { margin: 10px 0; }
+  .search-pill__btn { padding: 0 16px; min-width: 48px; }
+  .search-pill__btn.is-active { min-width: 56px; padding: 0 18px; }
+  .search-pill__btn-label { display: none !important; }
+  .search-suggestions { border-radius: 18px; max-height: 60vh; }
+}
+
+@media (max-width: 420px) {
+  .search-segment { padding: 7px 10px; }
+  .search-segment__label { font-size: 9.5px; }
+  .search-segment__input { font-size: 15px; }
+  .search-pill__btn { padding: 0 12px; min-width: 42px; }
+  .search-pill__btn i { font-size: 12px; }
+}
+
+/* 03. LISTINGS GRID SKELETON */
+
+.listings-skeleton {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.skeleton-card {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.skeleton-card-img {
+  width: 100%;
+  height: 280px;
+  background-color: #e0e0e0;
+}
+
+.skeleton-card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.skeleton-card-line {
+  height: 14px;
+  border-radius: 6px;
+  background-color: #e0e0e0;
+}
+
+.listings-skeleton .shimmer {
+  background-color: #e0e0e0;
+  position: relative;
+  overflow: hidden;
+}
+
+.listings-skeleton .shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.65) 50%, transparent 100%);
+  animation: listingsShimmer 1.4s infinite;
+}
+
+@keyframes listingsShimmer {
+  100% { transform: translateX(100%); }
+}
+
+.listings-grid-loading {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease;
+}
+
+.listings-grid-loaded {
+  opacity: 1;
+  visibility: visible;
+}
+
+.listings-skeleton.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+/* 04. LISTING CARDS + IMAGES */
+
+.listing-card {
+  background: #ffffff;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 16px -8px rgba(0, 0, 0, 0.10);
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+  height: 100%;
+}
+
+.listing-card:hover {
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.06),
+    0 12px 32px -10px rgba(0, 0, 0, 0.18);
+  transform: translateY(-2px);
+}
+
+.listing-card .listing-info {
+  background: #fafbfc;
+  border-top: 1px solid #f0f0f0;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.card-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+  margin: 0;
+  color: #111;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-title-link { color: inherit; text-decoration: none; transition: color 0.18s ease; }
+.card-title-link:hover, .card-title-link:focus-visible {
+  color: #D32F2F;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.card-title .verified-badge {
+  color: #34a853;
+  font-size: 0.8rem;
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+.card-price {
+  flex: 0 0 auto;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #28a745;
+  white-space: nowrap;
+  letter-spacing: -0.2px;
+}
+
+.card-price small {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #666;
+  margin-left: 1px;
+}
+
+.card-price-muted { font-size: 0.78rem; font-weight: 600; color: #888; }
+
+.card-location {
+  font-size: 0.75rem;
+  color: #666;
+  margin: 0 0 6px 0;
+  line-height: 1.4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.card-location i { color: #007bff; font-size: 0.7rem; flex-shrink: 0; }
+
+@media (max-width: 380px) {
+  .card-title-row { flex-wrap: wrap; gap: 2px; }
+  .card-price { font-size: 0.8rem; }
+}
+
+.listing-img-wrapper {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  background-color: #e2e8f0;
+  overflow: hidden;
+  border-radius: 14px 14px 0 0;
+}
+
+.listing-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.listing-img.loaded { opacity: 1; }
+
+.gallery-thumbnails {
+  position: absolute !important;
+  bottom: 12px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px;
+  padding: 6px 10px;
+  z-index: 5;
+  pointer-events: none;
+  width: auto !important;
+}
+
+.gallery-thumbnail {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.25s ease;
+  flex-shrink: 0;
+}
+
+.gallery-thumbnail:hover {
+  background: rgba(255, 255, 255, 0.85);
+  transform: scale(1.2);
+}
+
+.gallery-thumbnail.active {
+  width: 20px;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+@media (max-width: 576px) {
+  .gallery-thumbnails { gap: 4px; bottom: 8px !important; }
+  .gallery-thumbnail { width: 6px; height: 6px; }
+  .gallery-thumbnail.active { width: 16px; }
+}
+
+/* 05. AMENITIES ROW + VIEW BUTTON */
+
+.amenities-block {
+  margin: 15px 0 0 0;
+  padding: 12px 0 0 0;
+  border-top: 1px solid #eee;
+}
+
+.amenities-header { margin-bottom: 10px; }
+
+.amenities-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin: 0;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.amenities-row-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+}
+
+.amenities-row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 20px), transparent 100%);
+}
+
+.amenities-row:not(.is-overflowing) {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.amenity-item { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-width: 0; }
+.amenity-icon { font-size: 0.85rem; flex-shrink: 0; width: 14px; text-align: center; }
+.amenity-label { font-size: 0.78rem; color: #555; white-space: nowrap; }
+
+.card-view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  background: transparent;
+  color: #111;
+  text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.card-view-btn-label { line-height: 1; color: #555; transition: color 0.2s ease; }
+
+.card-view-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(211, 47, 47, 0.08);
+  color: #D32F2F;
+  font-size: 0.7rem;
+  border: 1px solid rgba(211, 47, 47, 0.15);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+  box-shadow: 0 1px 2px rgba(211, 47, 47, 0.06);
+}
+
+.card-view-btn:hover, .card-view-btn:focus-visible { color: #D32F2F; }
+.card-view-btn:hover .card-view-btn-label,
+.card-view-btn:focus-visible .card-view-btn-label { color: #D32F2F; }
+
+.card-view-btn:hover .card-view-btn-icon,
+.card-view-btn:focus-visible .card-view-btn-icon {
+  background: #D32F2F;
+  color: #ffffff;
+  transform: translateX(2px);
+  box-shadow: 0 3px 8px rgba(211, 47, 47, 0.25);
+}
+
+.amenities-block--no-list {
+  border-bottom: 1px solid #eee;
+  padding-bottom: 12px;
+}
+
+@media (max-width: 480px) {
+  .amenities-row { gap: 12px; }
+  .amenity-label { font-size: 0.75rem; }
+  .card-view-btn { font-size: 0.72rem; gap: 6px; }
+  .card-view-btn-icon { width: 22px; height: 22px; font-size: 0.65rem; }
+}
+
+/* 06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS */
+
+.section-block { margin: 0 0 48px 0; padding: 0; }
+.section-block:last-child { margin-bottom: 20px; }
+
+.section-block[data-category] {
+  --accent: #2a2825;
+  --accent-bg: #F4F1EA;
+}
+
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 20px 0;
+  padding: 0 8px;
+  flex-wrap: wrap;
+}
+
+.section-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.section-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-bg, #f4f1ea);
+  color: var(--accent, #2a2825);
+  font-size: 16px;
+  flex-shrink: 0;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.section-block:hover .section-title-icon {
+  transform: scale(1.04);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 4px 12px -4px var(--accent, #2a2825);
+}
+
+.section-title-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.section-title {
+  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+  color: #111;
+  margin: 0;
+}
+
+.section-subtitle {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: #777;
+  margin: 0;
+}
+
+.section-view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: transparent;
+  border: 1px solid #e4e1da;
+  color: #2a2825;
+  text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.section-view-all:hover,
+.section-view-all:focus-visible {
+  background: var(--accent, #2a2825);
+  border-color: var(--accent, #2a2825);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px var(--accent, rgba(20, 18, 15, 0.35));
+}
+
+.section-view-all i { font-size: 11px; transition: transform 0.2s ease; }
+.section-view-all:hover i, .section-view-all:focus-visible i { transform: translateX(2px); }
+
+.section-scroll-row {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 4px 8px 20px 8px;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #d6d1c4 transparent;
+}
+
+.section-scroll-row::-webkit-scrollbar { height: 6px; }
+.section-scroll-row::-webkit-scrollbar-track { background: transparent; }
+.section-scroll-row::-webkit-scrollbar-thumb {
+  background: #e0dbd0;
+  border-radius: 3px;
+}
+.section-scroll-row::-webkit-scrollbar-thumb:hover { background: #cfc8ba; }
+
+.section-card {
+  flex: 0 0 auto;
+  width: 300px;
+  max-width: 85vw;
+  scroll-snap-align: start;
+}
+
+@media (min-width: 992px) {
+  .section-card { width: 320px; }
+}
+
+@media (max-width: 640px) {
+  .section-scroll-row { gap: 14px; padding: 4px 4px 16px 4px; }
+  .section-card { width: 260px; }
+  .section-title { font-size: 1.1rem; }
+  .section-title-icon {
+    width: 34px;
+    height: 34px;
+    font-size: 13px;
+    border-radius: 10px;
+  }
+  .section-subtitle { font-size: 0.76rem; }
+  .section-view-all { padding: 7px 14px; font-size: 12px; }
+}
+
+@media (max-width: 380px) {
+  .section-card { width: 230px; }
+  .section-header { gap: 10px; }
+  .section-view-all { padding: 6px 12px; font-size: 11.5px; }
+}
+
+/* 07. NO-LISTINGS BOT + TYPEWRITER */
+
+.dancing-bot-wrapper { flex-shrink: 0; }
+
+.dancing-bot {
+  position: relative;
+  width: 110px;
+  height: 120px;
+  animation: floatBot 2s ease-in-out infinite;
+  cursor: pointer;
+}
+
+@keyframes floatBot {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+.bot-head {
+  position: relative;
+  width: 70px;
+  height: 65px;
+  background: radial-gradient(circle at 30% 30%, #e0e7ff, #b7c9e2);
+  border-radius: 50% 45% 55% 50%;
+  margin: 0 auto;
+  box-shadow: 0 6px 12px rgba(0,0,0,0.1);
+  animation: headBob 0.8s infinite alternate;
+}
+
+@keyframes headBob {
+  0% { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(3px) rotate(2deg); }
+}
+
+.eyes {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  padding-top: 22px;
+}
+
+.eye {
+  width: 12px;
+  height: 12px;
+  background: #0a1a2f;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #fef9e6;
+  animation: blink 3s infinite;
+}
+
+.eye.right { animation-delay: 0.2s; }
+
+@keyframes blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+.simple-body {
+  width: 45px;
+  height: 35px;
+  background: linear-gradient(135deg, #3e5a8f, #2b3b5c);
+  border-radius: 20px 20px 16px 16px;
+  margin: 5px auto 0;
+  box-shadow: inset 0 1px 3px rgba(255,255,200,0.3), 0 3px 6px rgba(0,0,0,0.1);
+}
+
+.arm {
+  position: absolute;
+  width: 22px;
+  height: 8px;
+  background: #2e4a7c;
+  border-radius: 20px;
+  top: 65px;
+}
+
+.left-arm {
+  left: -8px;
+  transform: rotate(-20deg);
+  animation: swingLeft 0.6s infinite alternate;
+}
+
+.right-arm {
+  right: -8px;
+  transform: rotate(20deg);
+  animation: swingRight 0.6s infinite alternate;
+}
+
+@keyframes swingLeft {
+  0% { transform: rotate(-25deg); }
+  100% { transform: rotate(15deg); }
+}
+
+@keyframes swingRight {
+  0% { transform: rotate(25deg); }
+  100% { transform: rotate(-15deg); }
+}
+
+.typewriter-container {
+  display: inline-flex;
+  align-items: baseline;
+  background: rgba(255,255,245,0.5);
+  padding: 12px 20px;
+  border-radius: 60px;
+  backdrop-filter: blur(4px);
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  max-width: 100%;
+}
+
+.typewriter-text {
+  background: linear-gradient(125deg, #1c2b44, #2a3f62);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+
+.cursor-blink {
+  display: inline-block;
+  width: 3px;
+  height: 1.4rem;
+  background: #ff8c42;
+  margin-left: 5px;
+  border-radius: 4px;
+  animation: cursorFlash 0.8s step-end infinite;
+  flex-shrink: 0;
+}
+
+@keyframes cursorFlash {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@media (max-width: 550px) {
+  .typewriter-text { font-size: 1rem; white-space: normal; word-break: keep-all; }
+  .typewriter-container { padding: 8px 16px; }
+  .cursor-blink { height: 1.2rem; }
+  .dancing-bot { width: 95px; height: 100px; }
+  .bot-head { width: 60px; height: 55px; }
+  .simple-body { width: 40px; height: 28px; }
+}
+
+@media (max-width: 360px) {
+  .typewriter-text { font-size: 0.9rem; }
+  .dancing-bot { width: 80px; height: 88px; }
+  .bot-head { width: 52px; height: 48px; }
+  .eyes { gap: 16px; padding-top: 18px; }
+  .eye { width: 10px; height: 10px; }
+  .simple-body { width: 34px; height: 24px; }
+  .arm { width: 18px; height: 6px; top: 55px; }
+}
+
+/* 08. LOGO FADE ON SCROLL */
+
+.logo-section {
+  transition: opacity 0.25s ease, max-height 0.3s ease, margin 0.3s ease;
+  max-height: 60px;
+  opacity: 1;
+  overflow: visible;
+}
+
+body.is-scrolled .logo-section {
+  opacity: 0;
+  max-height: 0;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+
+/* 09. START HOSTING BUTTON */
+
+.start-hosting-btn { display: none; }
+
+@media (min-width: 992px) {
+  body.is-scrolled .start-hosting-btn {
+    opacity: 0;
+    max-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateX(8px);
+  }
+
+  .start-hosting-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px 8px 8px;
+    background: #faf8f4;
+    border: 1px solid #e4e1da;
+    border-radius: 100px;
+    text-decoration: none;
+    font-family: 'Poppins', 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    color: #2a2825;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .start-hosting-btn:hover,
+  .start-hosting-btn:focus-visible {
+    background: #ffffff;
+    border-color: #cfc8bb;
+    color: #111;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px -10px rgba(45, 42, 38, 0.25);
+  }
+
+  .start-hosting-btn:focus-visible {
+    outline: 2px solid #2a2825;
+    outline-offset: 2px;
+  }
+
+  .start-hosting-btn .sh-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2a2825;
+    color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Inter', system-ui, sans-serif;
+    letter-spacing: 0;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .start-hosting-btn .sh-icon i { font-size: 12px; color: #ffffff; }
+  .start-hosting-btn .sh-label { color: inherit; font-size: 13px; font-weight: 600; }
+}
+
+/* 10. SPACING / GRID GAPS */
+
+#listingsSkeleton {
+  margin-top: 0 !important;
+  margin-bottom: 24px !important;
+}
+
+#gallery-container { margin-top: 0 !important; }
+
+@media (max-width: 768px) {
+  #listingsSkeleton { margin-bottom: 16px !important; }
+}
+
+/* 11. REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer::after { animation: none; }
+
+  .listings-grid-loading,
+  .listings-skeleton.hidden,
+  .category-chip,
+  .listing-card,
+  .section-view-all,
+  .search-pill,
+  .search-suggestions {
+    transition: none;
+  }
+
+  .category-chip:hover,
+  .category-chip:active,
+  .listing-card:hover,
+  .section-view-all:hover {
+    transform: none;
+  }
+}
+
+/* 12. RESPONSIVE BREAKPOINTS */
+
+@media (max-width: 991px) {
+  .listings-skeleton { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 575px) {
+  .listings-skeleton { grid-template-columns: 1fr; }
+  .skeleton-card-img { height: 220px; }
+  .category-bar-shell { top: 6px; margin: 6px 6px 16px 6px; }
+  .listing-img-wrapper { height: 200px; }
+}
+
+@media (max-width: 380px) {
+  .listing-img-wrapper { height: 180px; }
+  .amenities-row { gap: 10px; }
+}
+</style>
+
+
+<!-- ============================================
+     CATEGORY CHIP BAR + PROGRESSIVE SEARCH
+     ============================================ -->
+<div class="category-bar-shell">
+  <div class="filters-container">
+
+
+    <!-- Category chips + Start Hosting -->
+    <div class="category-bar">
+      <div class="category-chips-scroll" id="categoryChipsScroll" aria-label="Filter by category">
+
+        <a href="{% url 'home' %}"
+           class="category-chip {% if not current_filters.category or current_filters.category == 'all' %}is-active{% endif %}"
+           data-category=""
+           style="--chip-accent: #e0c79a;">
+          <i class="fa-solid fa-compass" aria-hidden="true"></i>
+          <span>Explore</span>
+        </a>
+
+        {% for cat in categories %}
+          <a href="{{ cat.href }}"
+             class="category-chip {% if current_filters.category == cat.code %}is-active{% endif %}"
+             data-category="{{ cat.code }}"
+             style="--chip-accent: {{ cat.accent|default:'#e0c79a' }};">
+            <i class="fa-solid {{ cat.icon }}" aria-hidden="true"></i>
+            <span>{{ cat.name }}</span>
+          </a>
+        {% endfor %}
+
+      </div>
+
+
+    </div>
+
+    <!-- Progressive search bar -->
+    <div class="search-pill-shell">
+      <form class="search-pill" id="progressiveSearchForm" autocomplete="off" role="search">
+
+        <div class="search-segment search-segment--location" data-segment="location">
+          <label for="psLocation" class="search-segment__label">Where to?</label>
+          <input type="text"
+                 id="psLocation"
+                 class="search-segment__input"
+                 placeholder="Anywhere in Kenya"
+                 aria-label="Location"
+                 aria-autocomplete="list"
+                 aria-controls="searchSuggestions">
+        </div>
+
+        <div class="search-pill__divider" aria-hidden="true"></div>
+
+
+        <div class="search-segment search-segment--property" data-segment="property">
+          <label for="psProperty" class="search-segment__label">Property type</label>
+          <input type="text"
+                 id="psProperty"
+                 class="search-segment__input"
+                 placeholder="Any property"
+                 aria-label="Property type"
+                 aria-autocomplete="list"
+                 aria-controls="searchSuggestions">
+        </div>
+
+        <button type="submit" class="search-pill__btn" id="psSubmit" aria-label="Search">
+          <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+          <span class="search-pill__btn-label">Search</span>
+        </button>
+
+        <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Suggestions"></div>
+
+        <input type="hidden" name="location"      id="psLocationValue"  value="{{ current_filters.location|default:'' }}">
+        <input type="hidden" name="category"      id="psCategoryValue"  value="{{ current_filters.category|default:'' }}">
+        <input type="hidden" name="property_type" id="psPropertyValue"  value="{{ current_filters.property_type|default:'' }}">
+      </form>
+    </div>
+
+  </div>
+</div>
+<!-- END CATEGORY CHIP BAR + PROGRESSIVE SEARCH -->
+
+
+<!-- ============================================
+     LISTINGS — grouped by category on home,
+     paginated grid everywhere else
+     ============================================ -->
+<section>
+  <div style="border-radius:21px; overflow: hidden; margin-top: 5px;">
+    <div class="container-fluid">
+
+      <!-- Skeleton -->
+      <div class="listings-skeleton" id="listingsSkeleton" aria-hidden="true">
+        {% for i in "123" %}
+        <div class="skeleton-card">
+          <div class="skeleton-card-img shimmer"></div>
+          <div class="skeleton-card-body">
+            <div class="skeleton-card-line shimmer" style="width:35%;height:10px;"></div>
+            <div class="skeleton-card-line shimmer" style="width:70%;height:16px;margin-top:6px;"></div>
+            <div class="skeleton-card-line shimmer" style="width:45%;height:20px;margin-top:12px;"></div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if bnb_section or safari_section or holiday_section %}
+      <div class="listings-grid-loading" id="gallery-container">
+
+        {# BnB #}
+        {% if bnb_section %}
+        <div class="section-block" data-category="bnb" style="--accent: #B85450; --accent-bg: #FBEEEC;">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <span class="section-title-icon"><i class="fa-solid fa-building-user" aria-hidden="true"></i></span>
+              <div class="section-title-text">
+                <h2 class="section-title">BnB &amp; Staycations</h2>
+                <p class="section-subtitle">Studios, apartments &amp; city stays</p>
+              </div>
+            </div>
+            <a href="{% url 'bnb_list' %}" class="section-view-all">
+              View all BnB <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="section-scroll-row">
+            {% for listing in bnb_section %}
+              <div class="section-card">
+                {% include "listings/_listing_card.html" with listing=listing %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {# Safari #}
+        {% if safari_section %}
+        <div class="section-block" data-category="safari" style="--accent: #8B6F2E; --accent-bg: #F5EFDF;">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <span class="section-title-icon"><i class="fa-solid fa-binoculars" aria-hidden="true"></i></span>
+              <div class="section-title-text">
+                <h2 class="section-title">Safari Lodges &amp; Camps</h2>
+                <p class="section-subtitle">Lodges, tented camps &amp; safari stays</p>
+              </div>
+            </div>
+            <a href="{% url 'safari_list' %}" class="section-view-all">
+              View all Safari <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="section-scroll-row">
+            {% for listing in safari_section %}
+              <div class="section-card">
+                {% include "listings/_listing_card.html" with listing=listing %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        {# Holiday Homes #}
+        {% if holiday_section %}
+        <div class="section-block" data-category="holiday" style="--accent: #3E7C6B; --accent-bg: #E8F1EE;">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <span class="section-title-icon"><i class="fa-solid fa-umbrella-beach" aria-hidden="true"></i></span>
+              <div class="section-title-text">
+                <h2 class="section-title">Holiday Homes</h2>
+                <p class="section-subtitle">Villas, beach houses &amp; private homes</p>
+              </div>
+            </div>
+            <a href="{% url 'holiday_homes_list' %}" class="section-view-all">
+              View all Holiday Homes <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+          <div class="section-scroll-row">
+            {% for listing in holiday_section %}
+              <div class="section-card">
+                {% include "listings/_listing_card.html" with listing=listing %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+      {% else %}
+      {# Fallback paginated grid for category pages / search results #}
+      <div class="row listings-grid-loading" id="gallery-container">
+        {% if listings %}
+          {% for listing in listings %}
+            <div class="col-md-4 col-sm-6 mb-4" style="margin-bottom:15px !important;">
+              {% include "listings/_listing_card.html" with listing=listing %}
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="col-12">
+            <div class="no-listings" style="text-align: center; padding: 40px 20px;">
+              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2rem; max-width: 700px; margin: 0 auto;">
+                <div class="dancing-bot-wrapper">
+                  <div class="dancing-bot">
+                    <div class="bot-head">
+                      <div class="eyes">
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                      </div>
+                    </div>
+                    <div class="simple-body"></div>
+                    <div class="arm left-arm"></div>
+                    <div class="arm right-arm"></div>
+                  </div>
+                </div>
+                <div class="typewriter-container">
+                  <span id="dynamic-message" class="typewriter-text"></span>
+                  <span class="cursor-blink"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</section>
+
+
+<!-- Pagination -->
+{% if page_obj and page_obj.has_other_pages %}
+<section class="pagination-section" style="margin: 40px 0 20px 0;">
+  <div class="container-fluid">
+    <div class="pagination-wrapper" style="display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap;">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}{% if request.GET.property_type %}&property_type={{ request.GET.property_type }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+           class="pagination-btn prev"
+           style="background:#fff;color:#333;padding:10px 20px;text-decoration:none;border-radius:30px;border:1px solid #ddd;display:inline-flex;align-items:center;gap:8px;font-weight:500;">
+          <i class="fa fa-chevron-left" aria-hidden="true" style="font-size:12px;"></i> Previous
+        </a>
+      {% endif %}
+
+      <div class="page-numbers" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+        {% for page_num in page_obj.paginator.page_range %}
+          {% if page_num == page_obj.number %}
+            <span class="current-page"
+                  style="background:#2a2825;color:#fff;min-width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;">
+              {{ page_num }}
+            </span>
+          {% elif page_num > page_obj.number|add:'-3' and page_num < page_obj.number|add:'3' %}
+            <a href="?page={{ page_num }}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}{% if request.GET.property_type %}&property_type={{ request.GET.property_type }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+               style="background:#fff;color:#333;min-width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid #ddd;font-weight:500;">
+              {{ page_num }}
+            </a>
+          {% endif %}
+        {% endfor %}
+      </div>
+
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if request.GET.location %}&location={{ request.GET.location }}{% endif %}{% if request.GET.property_type %}&property_type={{ request.GET.property_type }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}"
+           class="pagination-btn next"
+           style="background:#fff;color:#333;padding:10px 20px;text-decoration:none;border-radius:30px;border:1px solid #ddd;display:inline-flex;align-items:center;gap:8px;font-weight:500;">
+          Next <i class="fa fa-chevron-right" aria-hidden="true" style="font-size:12px;"></i>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+
+<!-- SEO content -->
+{% if selected_location != 'all' %}
+<section class="seo-location-section">
+  <div class="container-fluid">
+    <div class="seo-content-wrapper">
+      <div class="seo-content-grid">
+        <div class="nearby-areas-card">
+          <h3 class="nearby-title">BnB, staycations &amp; holiday homes in Kenya</h3>
+          <div class="nearby-links-container">
+            {% for location in all_locations %}
+              {% if location.code != selected_location and forloop.counter0 < 15 %}
+                <a href="{% url 'listings_by_location' location.slug %}" class="nearby-link">{{ location.name }}</a>
+              {% endif %}
+            {% endfor %}
+            {% if all_locations|length > 16 %}
+              <a href="{% url 'home' %}" class="nearby-link view-more">View More Areas</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="main-content-card">
+          <div class="content-grid">
+            <p class="content-paragraph">
+              Discover the finest selection of <strong>BnB, staycations &amp; holiday homes in {{ location_name }}</strong>.
+              Our curated collection of properties in {{ location_name }} offers premium accommodation
+              with complete comfort and professional hosting.
+            </p>
+            <p class="content-paragraph">
+              Our <strong>featured BnB, staycations &amp; holiday homes in {{ location_name }}</strong> are available
+              for various occasions including business trips, family vacations, weekend getaways, and extended stays.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="location-navigation-container">
+      <a href="{% url 'home' %}" class="location-navigation-btn">
+        <i class="fa fa-arrow-left" aria-hidden="true"></i> Back to All Locations
+      </a>
+    </div>
+  </div>
+</section>
+{% else %}
+<section class="seo-location-section">
+  <div class="container-fluid">
+    <div class="seo-content-wrapper">
+      <div class="seo-content-grid">
+        <div class="main-content-card">
+          <div class="content-grid">
+            <p class="content-paragraph">
+              Explore our extensive collection of <strong>BnB, staycations &amp; holiday homes in Kenya!</strong>.
+              Whether you're planning a beach getaway in Diani, a business trip in Nairobi, a safari adventure in Maasai Mara,
+              or a mountain retreat in Nanyuki, we offer premium accommodation options across the country.
+            </p>
+            <p class="content-paragraph">
+              Our <strong>BnB, staycations &amp; holiday homes in Kenya!</strong> cater to various travel needs
+              including family vacations, romantic getaways, corporate stays, and group retreats.
+            </p>
+          </div>
+        </div>
+        <div class="nearby-areas-card">
+          <h3 class="nearby-title">Explore more locations!</h3>
+          <div class="nearby-links-container">
+            {% for location in all_locations %}
+              {% if forloop.counter0 < 15 %}
+                <a href="{% url 'listings_by_location' location.slug %}" class="nearby-link">{{ location.name }}</a>
+              {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+
+<!-- JSON data for the search bar -->
+{{ all_locations|json_script:"ps-locations-data" }}
+{{ categories|json_script:"ps-categories-data" }}
+{{ property_types|json_script:"ps-property-types-data" }}
+
+
+<!-- ============================================
+     SCRIPTS
+     ============================================ -->
+
+<script>
+/* ---------- IMAGE MODAL + GALLERY ---------- */
+let modalCurrentImageIndex = 0;
+let modalAllImages = [];
+let modalCurrentListingId = null;
+
+document.addEventListener('DOMContentLoaded', function () {
+  const modal = document.getElementById('imageModal');
+  if (!modal) return;
+  const modalImage = document.getElementById('modalImage');
+  const modalListingTitle = document.getElementById('modalListingTitle');
+  const priceText = document.getElementById('priceText');
+  const locationText = document.getElementById('locationText');
+  const guestsText = document.getElementById('guestsText');
+  const bedroomsText = document.getElementById('bedroomsText');
+  const bathroomsText = document.getElementById('bathroomsText');
+  const closeBtn = document.querySelector('.close');
+  const currentImageSpan = document.getElementById('currentImage');
+  const totalImagesSpan = document.getElementById('totalImages');
+
+  document.querySelectorAll('.clickable-image').forEach(img => {
+    img.addEventListener('click', function (e) {
+      if (e.target.closest('.gallery-nav') || e.target.closest('.gallery-thumbnail')) return;
+      const listingData = {
+        id: this.getAttribute('data-listing-id'),
+        title: this.getAttribute('data-listing-title'),
+        location: this.getAttribute('data-listing-location'),
+        price: this.getAttribute('data-listing-price'),
+        image: this.getAttribute('data-listing-image'),
+        guests: this.getAttribute('data-listing-guests'),
+        bedrooms: this.getAttribute('data-listing-bedrooms'),
+        bathrooms: this.getAttribute('data-listing-bathrooms')
+      };
+      const allImagesAttr = this.getAttribute('data-all-images');
+      modalAllImages = allImagesAttr ? allImagesAttr.split(',') : [listingData.image];
+      modalCurrentImageIndex = parseInt(this.getAttribute('data-image-index')) || 0;
+      modalCurrentListingId = listingData.id;
+
+      modalImage.src = modalAllImages[modalCurrentImageIndex];
+      modalImage.alt = listingData.title;
+      modalListingTitle.textContent = listingData.title;
+      priceText.textContent = listingData.price;
+      locationText.textContent = listingData.location;
+      guestsText.textContent = listingData.guests;
+      bedroomsText.textContent = listingData.bedrooms;
+      bathroomsText.textContent = listingData.bathrooms;
+
+      currentImageSpan.textContent = modalCurrentImageIndex + 1;
+      totalImagesSpan.textContent = modalAllImages.length;
+
+      modal.style.display = 'block';
+      document.body.classList.add('modal-open');
+      document.body.style.overflow = 'hidden';
+    });
+  });
+
+  function closeModal() {
+    modal.style.display = 'none';
+    document.body.classList.remove('modal-open');
+    document.body.style.overflow = 'auto';
+    modalAllImages = [];
+    modalCurrentImageIndex = 0;
+    modalCurrentListingId = null;
+  }
+
+  if (closeBtn) closeBtn.addEventListener('click', closeModal);
+  modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.style.display === 'block') closeModal();
+    if (modal.style.display === 'block') {
+      if (e.key === 'ArrowRight') modalNextImage();
+      else if (e.key === 'ArrowLeft') modalPrevImage();
+    }
+  });
+
+  let touchStartX = 0, touchEndX = 0;
+  modal.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+  modal.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    const diff = touchStartX - touchEndX;
+    if (Math.abs(diff) > 50) { if (diff > 0) modalNextImage(); else modalPrevImage(); }
+  }, { passive: true });
+});
+
+function modalNextImage() {
+  if (modalAllImages.length > 0) {
+    modalCurrentImageIndex = (modalCurrentImageIndex + 1) % modalAllImages.length;
+    updateModalImage();
+  }
+}
+function modalPrevImage() {
+  if (modalAllImages.length > 0) {
+    modalCurrentImageIndex = (modalCurrentImageIndex - 1 + modalAllImages.length) % modalAllImages.length;
+    updateModalImage();
+  }
+}
+function updateModalImage() {
+  const modalImage = document.getElementById('modalImage');
+  const currentImageSpan = document.getElementById('currentImage');
+  if (modalImage && modalAllImages[modalCurrentImageIndex]) {
+    modalImage.src = modalAllImages[modalCurrentImageIndex];
+    currentImageSpan.textContent = modalCurrentImageIndex + 1;
+  }
+}
+
+window.goToImage = function (galleryId, index, event) {
+  if (event) event.stopPropagation();
+  const gallery = document.getElementById(galleryId);
+  if (!gallery) return;
+  const mainImg = gallery.querySelector('.listing-img');
+  if (!mainImg) return;
+  const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
+  if (!allImages[index]) return;
+  if (mainImg.src === allImages[index]) return;
+  mainImg.classList.remove('loaded');
+  mainImg.src = allImages[index];
+  mainImg.dataset.imageIndex = index;
+  const dots = gallery.querySelectorAll('.gallery-thumbnail');
+  dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
+  gallery.dataset.currentIndex = index;
+};
+
+window.changeImage = function (galleryId, direction, event) {
+  if (event) event.stopPropagation();
+  const gallery = document.getElementById(galleryId);
+  if (!gallery) return;
+  const mainImg = gallery.querySelector('.listing-img');
+  if (!mainImg) return;
+  const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
+  if (allImages.length < 2) return;
+  let current = parseInt(
+    gallery.dataset.currentIndex !== undefined
+      ? gallery.dataset.currentIndex
+      : (mainImg.dataset.imageIndex || 0),
+    10
+  );
+  if (isNaN(current)) current = 0;
+  const next = (current + direction + allImages.length) % allImages.length;
+  window.goToImage(galleryId, next, event);
+};
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.image-gallery').forEach(function (gallery) {
+    const mainImg = gallery.querySelector('.listing-img');
+    if (!mainImg) return;
+    let startX = 0, startY = 0, tracking = false;
+    const SWIPE_MIN = 40, VERTICAL_TOLERANCE = 60;
+
+    function handleSwipeEnd(endX, endY) {
+      const dx = endX - startX, dy = endY - startY;
+      if (Math.abs(dy) > VERTICAL_TOLERANCE) return;
+      if (Math.abs(dx) < SWIPE_MIN) return;
+      const allImages = (mainImg.dataset.allImages || '').split(',').filter(Boolean);
+      if (allImages.length < 2) return;
+      let current = parseInt(
+        gallery.dataset.currentIndex !== undefined
+          ? gallery.dataset.currentIndex
+          : (mainImg.dataset.imageIndex || 0),
+        10
+      );
+      if (isNaN(current)) current = 0;
+      const direction = dx < 0 ? 1 : -1;
+      const next = (current + direction + allImages.length) % allImages.length;
+      window.goToImage(gallery.id, next);
+    }
+
+    gallery.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    gallery.addEventListener('touchend', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      handleSwipeEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+    }, { passive: true });
+    gallery.addEventListener('mousedown', function (e) {
+      e.preventDefault(); startX = e.clientX; startY = e.clientY; tracking = true;
+    });
+    gallery.addEventListener('mouseup', function (e) {
+      if (!tracking) return;
+      tracking = false;
+      handleSwipeEnd(e.clientX, e.clientY);
+    });
+    gallery.addEventListener('mouseleave', () => { tracking = false; });
+  });
+});
+</script>
+
+<script>
+/* ---------- PROGRESSIVE SEARCH (location + property) ---------- */
+(function () {
+  'use strict';
+
+  const form = document.getElementById('progressiveSearchForm');
+  if (!form) return;
+
+  const segments    = Array.from(form.querySelectorAll('.search-segment'));
+  const suggestions = document.getElementById('searchSuggestions');
+  const submitBtn   = document.getElementById('psSubmit');
+
+  const fields = {
+    location: {
+      input:  document.getElementById('psLocation'),
+      hidden: document.getElementById('psLocationValue'),
+    },
+    property: {
+      input:  document.getElementById('psProperty'),
+      hidden: document.getElementById('psPropertyValue'),
+    },
+  };
+
+  // Hidden input for category still exists in the template (used by chips / submit)
+  const categoryHidden = document.getElementById('psCategoryValue');
+
+  let LOCATIONS = [], CATEGORIES = [], PROPERTY_TYPES = [];
+  try { LOCATIONS      = JSON.parse(document.getElementById('ps-locations-data').textContent || '[]'); } catch (e) {}
+  try { CATEGORIES     = JSON.parse(document.getElementById('ps-categories-data').textContent || '[]'); } catch (e) {}
+  try { PROPERTY_TYPES = JSON.parse(document.getElementById('ps-property-types-data').textContent || '[]'); } catch (e) {}
+
+  const propertyItems = PROPERTY_TYPES.map(p =>
+    Array.isArray(p) ? { code: p[0], name: p[1] } : { code: p.code, name: p.name }
+  );
+
+  let activeSegment = null;
+  let focusedIndex  = -1;
+  let currentItems  = [];
+
+  function openPanel(segment) {
+    activeSegment = segment;
+    segments.forEach(s => s.classList.toggle('is-active', s.dataset.segment === segment));
+    buildSuggestions('', segment);
+    suggestions.classList.add('is-open');
+  }
+
+  function closePanel() {
+    activeSegment = null;
+    focusedIndex  = -1;
+    currentItems  = [];
+    segments.forEach(s => s.classList.remove('is-active'));
+    suggestions.classList.remove('is-open');
+    suggestions.innerHTML = '';
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[ch]);
+  }
+
+  function highlight(name, term) {
+    if (!term) return escapeHtml(name);
+    const i = name.toLowerCase().indexOf(term.toLowerCase());
+    if (i < 0) return escapeHtml(name);
+    return escapeHtml(name.slice(0, i)) +
+           '<mark>' + escapeHtml(name.slice(i, i + term.length)) + '</mark>' +
+           escapeHtml(name.slice(i + term.length));
+  }
+
+  function buildSuggestions(term, segment) {
+    const t = (term || '').trim().toLowerCase();
+    const parts = [];
+    currentItems = [];
+
+    function addGroup(title, items, iconResolver, onPick) {
+      const filtered = items.filter(it => !t || it.name.toLowerCase().includes(t));
+      if (!filtered.length) return;
+      parts.push(`<div class="suggestion-group"><div class="suggestion-group__title">${title}</div>`);
+      filtered.slice(0, 8).forEach(it => {
+        const flatIndex = currentItems.length;
+        currentItems.push({ ...it, onPick });
+        parts.push(`
+          <div class="suggestion-item" role="option" data-flat-index="${flatIndex}" tabindex="-1">
+            <span class="suggestion-item__icon"><i class="fa-solid ${iconResolver(it)}" aria-hidden="true"></i></span>
+            <span class="suggestion-item__text">${highlight(it.name, t)}</span>
+          </div>
+        `);
+      });
+      parts.push('</div>');
+    }
+
+    // Only show the group relevant to the active segment
+    if (segment === 'location') {
+      addGroup('Locations', LOCATIONS, () => 'fa-location-dot', it => pickLocation(it));
+    } else if (segment === 'property') {
+      addGroup('Property types', propertyItems, () => 'fa-house', it => pickProperty(it));
+    } else {
+      // Fallback: show both (shouldn't normally happen)
+      addGroup('Locations',      LOCATIONS,      () => 'fa-location-dot', it => pickLocation(it));
+      addGroup('Property types', propertyItems,  () => 'fa-house',        it => pickProperty(it));
+    }
+
+    if (!parts.length) parts.push('<div class="suggestion-empty">No matches found</div>');
+    suggestions.innerHTML = parts.join('');
+
+    suggestions.querySelectorAll('.suggestion-item').forEach(el => {
+      el.addEventListener('mousedown', e => {
+        e.preventDefault();
+        const idx = parseInt(el.dataset.flatIndex, 10);
+        const item = currentItems[idx];
+        if (item && item.onPick) item.onPick(item);
+        closePanel();
+      });
+    });
+
+    focusedIndex = -1;
+  }
+
+  function pickLocation(item) {
+    fields.location.input.value  = item.name;
+    fields.location.hidden.value = item.slug || item.code || '';
+    updateSubmitButton();
+  }
+  function pickProperty(item) {
+    fields.property.input.value  = item.name;
+    fields.property.hidden.value = item.code;
+    updateSubmitButton();
+  }
+
+  (function prefill() {
+    if (!fields.location.input || !fields.location.hidden) return;
+    const locSlug = fields.location.hidden.value;
+    if (locSlug && locSlug !== 'all') {
+      const m = LOCATIONS.find(l => (l.slug || l.code) === locSlug);
+      if (m) fields.location.input.value = m.name;
+    }
+    const propCode = fields.property.hidden.value;
+    if (propCode) {
+      const m = propertyItems.find(p => p.code === propCode);
+      if (m) fields.property.input.value = m.name;
+    }
+    updateSubmitButton();
+  })();
+
+  function updateSubmitButton() {
+    if (!submitBtn) return;
+    const has =
+      (fields.location.hidden.value && fields.location.hidden.value !== 'all') ||
+      (categoryHidden && categoryHidden.value && categoryHidden.value !== 'all') ||
+      (fields.property.hidden.value && fields.property.hidden.value);
+    submitBtn.classList.toggle('is-active', !!has);
+  }
+
+  segments.forEach(seg => {
+    const input = seg.querySelector('.search-segment__input');
+    if (!input) return;
+    const name  = seg.dataset.segment;
+    input.addEventListener('focus', () => { openPanel(name); buildSuggestions(input.value, name); });
+    input.addEventListener('input', () => { buildSuggestions(input.value, name); });
+    seg.addEventListener('click', e => { if (e.target !== input) input.focus(); });
+  });
+
+  document.addEventListener('click', e => { if (!form.contains(e.target)) closePanel(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && activeSegment) { e.preventDefault(); closePanel(); }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (!activeSegment) return;
+    if (!['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) return;
+    const items = suggestions.querySelectorAll('.suggestion-item');
+    if (!items.length) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      focusedIndex = (focusedIndex + 1) % items.length;
+      items.forEach((el, i) => el.classList.toggle('is-focused', i === focusedIndex));
+      items[focusedIndex].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      focusedIndex = (focusedIndex - 1 + items.length) % items.length;
+      items.forEach((el, i) => el.classList.toggle('is-focused', i === focusedIndex));
+      items[focusedIndex].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      if (focusedIndex >= 0 && items[focusedIndex]) {
+        e.preventDefault();
+        const item = currentItems[focusedIndex];
+        if (item && item.onPick) item.onPick(item);
+        closePanel();
+      } else {
+        closePanel();
+      }
+    }
+  });
+
+  Object.values(fields).forEach(f => {
+    if (!f.input) return;
+    f.input.addEventListener('blur', () => {
+      if (!f.input.value.trim()) f.hidden.value = '';
+      updateSubmitButton();
+    });
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    const loc  = fields.location.hidden.value;
+    const cat  = categoryHidden ? categoryHidden.value : '';
+    const prop = fields.property.hidden.value;
+    if (loc && loc !== 'all') params.set('location', loc);
+    if (cat && cat !== 'all') params.set('category', cat);
+    if (prop) params.set('property_type', prop);
+
+    const locMatch = LOCATIONS.find(l => (l.slug || l.code) === loc);
+    const basePath = locMatch ? locMatch.url : window.location.pathname;
+    const qs = params.toString();
+    window.location.href = basePath + (qs ? '?' + qs : '');
+  });
+})();
+</script>
+
+<script>
+/* ---------- SKELETON → GRID REVEAL ---------- */
+(function () {
+  const skeleton = document.getElementById('listingsSkeleton');
+  const gallery  = document.getElementById('gallery-container');
+  if (!skeleton || !gallery) return;
+
+  const MIN_DISPLAY_MS = 600, MAX_WAIT_MS = 3000;
+  const startTime = Date.now();
+  let done = false;
+
+  function finish() {
+    if (done) return;
+    done = true;
+    const remaining = Math.max(0, MIN_DISPLAY_MS - (Date.now() - startTime));
+    setTimeout(() => {
+      skeleton.classList.add('hidden');
+      gallery.classList.remove('listings-grid-loading');
+      gallery.classList.add('listings-grid-loaded');
+      setTimeout(() => {
+        if (skeleton && skeleton.parentNode) skeleton.parentNode.removeChild(skeleton);
+      }, 350);
+    }, remaining);
+  }
+
+  const images = Array.from(gallery.querySelectorAll('.listing-img'));
+  if (images.length === 0) { finish(); return; }
+  let loaded = 0;
+  images.forEach(img => {
+    function tick() { loaded++; if (loaded === images.length) finish(); }
+    if (img.complete && img.naturalWidth > 0) tick();
+    else { img.addEventListener('load', tick, { once: true }); img.addEventListener('error', tick, { once: true }); }
+  });
+  setTimeout(finish, MAX_WAIT_MS);
+})();
+
+/* ---------- NO-LISTINGS BOT + TYPEWRITER ---------- */
+(function () {
+  const el = document.getElementById('dynamic-message');
+  if (!el) return;
+  const message = " Hi there! drop us a chat for fast, secure and seamless booking!";
+  let i = 0, isDeleting = false;
+  function animate() {
+    if (!isDeleting) {
+      if (i < message.length) { el.innerText = message.slice(0, i + 1); i++; setTimeout(animate, 70); }
+      else { isDeleting = true; setTimeout(animate, 1800); }
+    } else {
+      if (i > 0) { el.innerText = message.slice(0, i - 1); i--; setTimeout(animate, 45); }
+      else { isDeleting = false; setTimeout(animate, 700); }
+    }
+  }
+  animate();
+
+  const bot = document.querySelector('.dancing-bot');
+  if (bot) {
+    bot.addEventListener('click', () => {
+      bot.style.transform = 'scale(0.95)';
+      setTimeout(() => bot.style.transform = '', 150);
+      document.querySelectorAll('.eye').forEach(e => {
+        e.style.backgroundColor = '#ffcf40';
+        setTimeout(() => e.style.backgroundColor = '#0a1a2f', 200);
+      });
+    });
+  }
+})();
+</script>
+
+<script>
+/* ---------- STICKY SCROLL STATE ---------- */
+(function () {
+  const SCROLL_THRESHOLD = 60;
+  let ticking = false, lastY = window.scrollY;
+  function updateOnScroll() {
+    const y = window.scrollY, goingDown = y > lastY;
+    lastY = y;
+    if (y <= SCROLL_THRESHOLD) document.body.classList.remove('is-scrolled');
+    else if (goingDown) document.body.classList.add('is-scrolled');
+    else document.body.classList.remove('is-scrolled');
+    ticking = false;
+  }
+  function onScroll() {
+    if (!ticking) { window.requestAnimationFrame(updateOnScroll); ticking = true; }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', updateOnScroll, { passive: true });
+  document.body.classList.remove('is-scrolled');
+  updateOnScroll();
+})();
+
+/* ---------- CHIP OVERFLOW ---------- */
+(function () {
+  function update() {
+    const scroller = document.getElementById('categoryChipsScroll');
+    if (!scroller) return;
+    scroller.classList.toggle('is-overflowing', scroller.scrollWidth > scroller.clientWidth + 1);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', update);
+  else update();
+  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener('orientationchange', update, { passive: true });
+})();
+
+/* ---------- AUTO-SCROLL ACTIVE CHIP ---------- */
+(function () {
+  function center() {
+    const scroller = document.getElementById('categoryChipsScroll');
+    if (!scroller) return;
+    const active = scroller.querySelector('.category-chip.is-active');
+    if (!active) return;
+    const sRect = scroller.getBoundingClientRect();
+    const aRect = active.getBoundingClientRect();
+    if (aRect.left < sRect.left || aRect.right > sRect.right) {
+      const target = active.offsetLeft - scroller.clientWidth / 2 + active.clientWidth / 2;
+      scroller.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', center);
+  else center();
+})();
+
+/* ---------- AMENITIES OVERFLOW MASK ---------- */
+(function () {
+  function check() {
+    document.querySelectorAll('.amenities-row').forEach(row => {
+      row.classList.remove('is-overflowing');
+      if (row.scrollWidth > row.clientWidth + 1) row.classList.add('is-overflowing');
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', check);
+  else check();
+  window.addEventListener('resize', check, { passive: true });
+})();
+
+/* ---------- SHARE HELPERS ---------- */
+(function () {
+  'use strict';
+  function absoluteUrl(path) {
+    if (!path) return '';
+    if (/^https?:\/\//i.test(path)) return path;
+    return window.location.origin + path;
+  }
+  async function shareListing({ url, title, description }) {
+    const fullUrl = absoluteUrl(url);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text: description || title, url: fullUrl });
+        return;
+      } catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      showNotification('Link copied — paste it anywhere to share');
+      return;
+    } catch (err) {}
+    window.prompt('Copy this link to share:', fullUrl);
+  }
+  function showNotification(message) {
+    const el = document.createElement('div');
+    el.textContent = message;
+    el.style.cssText =
+      'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);' +
+      'background:#333;color:#fff;padding:12px 24px;border-radius:30px;' +
+      'z-index:10000;font-size:14px;font-weight:500;' +
+      'box-shadow:0 2px 10px rgba(0,0,0,0.2);opacity:0;transition:opacity .3s ease;';
+    document.body.appendChild(el);
+    requestAnimationFrame(() => (el.style.opacity = '1'));
+    setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2200);
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.share-btn, .hero-btn-share').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        shareListing({
+          url: btn.dataset.url || window.location.pathname,
+          title: btn.dataset.title || document.title,
+          description: btn.dataset.description || ''
+        });
+      });
+    });
+  });
+})();
+</script>
+
+
+
+
+{% endblock %}
+
+{% block scripts %}
+{% endblock %}

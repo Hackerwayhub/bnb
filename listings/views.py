@@ -27,24 +27,88 @@ logger = logging.getLogger(__name__)
 
 
 # ============================================================================
+# CATEGORY CONFIGURATION
+# ============================================================================
+# Maps URL-friendly category key → transaction_type values + display metadata.
+# NOTE: 'shortlet' is kept alongside 'bnb' for backward compatibility —
+# every existing listing in the DB has transaction_type='shortlet'.
+CATEGORY_MAP = {
+    'bnb': {
+        'transaction_types': ['shortlet', 'bnb'],
+        'name': 'BnB & Staycations',
+        'tagline': 'Studios, apartments & city stays',
+        'icon': 'fa-building-user',          # was fa-house-chimney
+        'accent': '#D32F2F',
+        'seo_heading': 'BnB, Staycations & Holiday Homes in Kenya',
+        'url_name': 'bnb_list',
+    },
+    'safari': {
+        'transaction_types': ['safari_stay'],
+        'name': 'Safari Lodges & Camps',
+        'tagline': 'Lodges, tented camps & safari stays',
+        'icon': 'fa-binoculars',             # was fa-tent
+        'accent': '#8B5A2B',
+        'seo_heading': 'Safari Lodges & Camps in Kenya',
+        'url_name': 'safari_list',
+    },
+    'holiday': {
+        'transaction_types': ['holiday_home'],
+        'name': 'Holiday Homes',
+        'tagline': 'Villas, beach houses & private homes',
+        'icon': 'fa-umbrella-beach',         # was fa-house-chimney-window
+        'accent': '#2E7D32',
+        'seo_heading': 'Holiday Homes in Kenya',
+        'url_name': 'holiday_homes_list',
+    },
+}
+
+VALID_CATEGORIES = list(CATEGORY_MAP.keys()) + ['all']
+
+
+# ============================================================================
+# HELPER: build the category chip list for templates
+# ============================================================================
+def build_category_chips():
+    """
+    Returns a list of dicts consumed by the template chip bar:
+        [{'code', 'name', 'icon', 'href'}, ...]
+
+    'href' falls back to ?category=<code> if the named URL isn't resolvable,
+    so the chips never break even if a url name is missing.
+    """
+    chips = []
+    for key, meta in CATEGORY_MAP.items():
+        try:
+            href = reverse(meta['url_name'])
+        except Exception:
+            href = f'?category={key}'
+        chips.append({
+            'code': key,
+            'name': meta['name'],
+            'icon': meta['icon'],
+            'href': href,
+        })
+    return chips
+
+
+# ============================================================================
 # HELPER FUNCTIONS - Shared logic for all listing views
 # ============================================================================
 
 def get_filtered_listings(request, base_queryset=None, **kwargs):
     """
-    Shared filtering logic for all listing views
+    Shared filtering logic for all listing views.
+    Category filtering is handled by the caller (see listing_list / _category_page).
     """
     if base_queryset is None:
         base_queryset = Listing.objects.filter(is_approved=True)
 
-    # Get filters from request
     location = kwargs.get('location') or request.GET.get('location')
     property_type = kwargs.get('property_type') or request.GET.get('property_type')
     min_price = request.GET.get('min_price')
     max_price = request.GET.get('max_price')
     listing_type = request.GET.get('listing_type', 'all')
 
-    # Apply filters
     if location and location != 'all':
         base_queryset = base_queryset.filter(location=location)
     if property_type:
@@ -59,46 +123,75 @@ def get_filtered_listings(request, base_queryset=None, **kwargs):
     return base_queryset
 
 
-def prepare_listing_context(request, queryset, context_extra=None):
+def prepare_listing_context(request, queryset, context_extra=None, category=None):
     """
-    Prepare common context for listing pages (both location and property type)
-    This creates all the data needed for listings.html template
+    Prepare common context for listing pages.
+
+    - When category='all'  → build 3 sections (BnB / Safari / Holiday), 6 each
+    - When category='bnb'|'safari'|'holiday' → build a single paginated flat grid
+
+    Args:
+        request: the current request
+        queryset: the pre-filtered queryset of Listing objects
+        context_extra: optional dict to merge into the returned context
+        category: explicit category key ('all'|'bnb'|'safari'|'holiday').
+                  If None, falls back to request.GET.get('category', 'all').
     """
-    # Generate a random seed based on session or current timestamp
+    # Resolve category — kwarg wins over query param
+    if category is None:
+        category = request.GET.get('category', 'all')
+    if category not in VALID_CATEGORIES:
+        category = 'all'
+
+    # ---- Random shuffle (preserved from original) ----
     random_seed = request.session.get('random_seed', random.randint(1, 1000000))
     request.session['random_seed'] = random_seed + 1
 
-    # Convert to list for shuffling
     all_listings = list(queryset)
 
-    # Separate featured and non-featured listings
-    featured_listings = [listing for listing in all_listings if listing.listing_type == 'featured']
-    non_featured_listings = [listing for listing in all_listings if listing.listing_type != 'featured']
+    featured_listings = [l for l in all_listings if l.listing_type == 'featured']
+    non_featured_listings = [l for l in all_listings if l.listing_type != 'featured']
 
-    # Shuffle both lists separately with the current random seed
     random.seed(random_seed)
     random.shuffle(featured_listings)
     random.shuffle(non_featured_listings)
-
-    # Combine: featured first, then non-featured
     all_listings_shuffled = featured_listings + non_featured_listings
 
-    # Pagination
-    paginator = Paginator(all_listings_shuffled, 9)  # 6 listings per page for better UX
-    page_number = request.GET.get('page')
-    page_obj = paginator.get_page(page_number)
+    # ---- Build sections OR paginated grid ----
+    bnb_section = safari_section = holiday_section = None
+    page_obj = None
+    listings_for_template = []
 
-    # Get counts
+    if category == 'all':
+        def _section(types, limit=6):
+            items = [
+                l for l in all_listings_shuffled
+                if l.transaction_type in types
+            ]
+            return items[:limit]
+
+        bnb_section     = _section(CATEGORY_MAP['bnb']['transaction_types'])
+        safari_section  = _section(CATEGORY_MAP['safari']['transaction_types'])
+        holiday_section = _section(CATEGORY_MAP['holiday']['transaction_types'])
+
+        listings_for_template = bnb_section + safari_section + holiday_section
+    else:
+        paginator = Paginator(all_listings_shuffled, 9)
+        page_number = request.GET.get('page')
+        page_obj = paginator.get_page(page_number)
+        listings_for_template = page_obj.object_list
+
+    # ---- Counts ----
     total_listings = len(all_listings_shuffled)
     featured_count = len(featured_listings)
     free_count = len(non_featured_listings)
 
-    # Get featured listings for slider
+    # ---- Featured slider (preserved) ----
     featured_slider_listings = featured_listings[:3]
     if not featured_slider_listings:
         featured_slider_listings = non_featured_listings[:3]
 
-    # Create location data with slugs for template
+    # ---- Locations with slugs (preserved) ----
     all_location_choices = Listing.LOCATIONS
     locations_with_slugs = []
     location_choices_dict = dict(all_location_choices)
@@ -109,23 +202,26 @@ def prepare_listing_context(request, queryset, context_extra=None):
             'code': location_code,
             'name': loc_display_name,
             'slug': slug,
-            'url': f'/location/{slug}/'
+            'url': f'/location/{slug}/',
         })
 
-    # Get property types from model choices
-    property_types = Listing.PROPERTY_TYPES
+    # ---- Category chips (NEW — this is what the template loops over) ----
+    categories = build_category_chips()
 
-    # Get listing types from model choices
-    listing_types = Listing.LISTING_TYPE_CHOICES
-
-    # Base context
+    # ---- Base context ----
     context = {
-        'listings': page_obj,
+        'listings': listings_for_template,
         'page_obj': page_obj,
+        'category': category,
+        'category_meta': CATEGORY_MAP.get(category),  # None when 'all'
+        'categories': categories,                     # <-- chips for the template
+        'bnb_section': bnb_section,
+        'safari_section': safari_section,
+        'holiday_section': holiday_section,
         'all_locations': locations_with_slugs,
         'location_choices_dict': location_choices_dict,
-        'property_types': property_types,
-        'listing_types': listing_types,
+        'property_types': Listing.PROPERTY_TYPES,
+        'listing_types': Listing.LISTING_TYPE_CHOICES,
         'total_listings': total_listings,
         'featured_count': featured_count,
         'free_count': free_count,
@@ -137,10 +233,10 @@ def prepare_listing_context(request, queryset, context_extra=None):
             'listing_type': request.GET.get('listing_type', 'all'),
             'min_price': request.GET.get('min_price'),
             'max_price': request.GET.get('max_price'),
+            'category': category,
         },
     }
 
-    # Add extra context if provided
     if context_extra:
         context.update(context_extra)
 
@@ -148,42 +244,47 @@ def prepare_listing_context(request, queryset, context_extra=None):
 
 
 def get_location_slug_mappings():
-    """
-    Create mapping between location slugs and codes
-    """
+    """Create mapping between location slugs and codes."""
     LOCATION_SLUGS = {}
     for location_code, location_display_name in Listing.LOCATIONS:
         slug = location_code.lower()
         LOCATION_SLUGS[slug] = location_code
     return LOCATION_SLUGS
 
+
 def get_property_type_slug_mappings():
-    """
-    Create mapping between property type slugs and codes
-    Your property_type_slug from URL is 'rent_studio' (with underscore, not hyphen)
-    """
+    """Create mapping between property type slugs and codes."""
     PROPERTY_TYPE_SLUGS = {}
     for code, display_name in Listing.PROPERTY_TYPES:
-        # The slug is the same as the code (with underscore)
-        # Because your URL is /property-type/rent_studio/ not /property-type/rent-studio/
-        slug = code  # Keep the underscore
-        PROPERTY_TYPE_SLUGS[slug] = code
+        PROPERTY_TYPE_SLUGS[code] = code  # slug == code (keeps underscore)
     return PROPERTY_TYPE_SLUGS
 
+
 # ============================================================================
-# MAIN LISTING VIEWS - Both use the same listings.html template
+# MAIN LISTING VIEWS
 # ============================================================================
 
 def listing_list(request, location_slug=None):
     """
-    Home page - Display all approved listings or location-specific listings
-    Uses listings.html template
+    Home page — master list.
+
+    Behavior:
+        /                                → 3 sections (BnB, Safari, Holiday)
+        /?category=bnb                   → flat BnB grid
+        /?category=safari                → flat Safari grid
+        /?category=holiday               → flat Holiday grid
+        /location/kilimani/              → sections filtered to Kilimani
+        /location/kilimani/?category=bnb → flat BnB grid in Kilimani
     """
-    # Get location mappings
+    # ---- Resolve category ----
+    category = request.GET.get('category', 'all')
+    if category not in VALID_CATEGORIES:
+        category = 'all'
+
+    # ---- Resolve location (preserved) ----
     LOCATION_SLUGS = get_location_slug_mappings()
     location_choices_dict = dict(Listing.LOCATIONS)
 
-    # Get selected location from URL slug or query parameter
     if location_slug:
         selected_location = LOCATION_SLUGS.get(location_slug)
         location_specific = True
@@ -191,12 +292,12 @@ def listing_list(request, location_slug=None):
         selected_location = request.GET.get('location', 'all')
         location_specific = False
 
-    # Get location name for display
     display_location_name = 'All Locations'
     if selected_location and selected_location != 'all':
-        display_location_name = location_choices_dict.get(selected_location, selected_location.title())
+        display_location_name = location_choices_dict.get(
+            selected_location, selected_location.title()
+        )
 
-    # Get location slug for current location (for template)
     current_location_slug = None
     if selected_location and selected_location != 'all':
         for slug, code in LOCATION_SLUGS.items():
@@ -204,10 +305,46 @@ def listing_list(request, location_slug=None):
                 current_location_slug = slug
                 break
 
-    # Get filtered listings
-    queryset = get_filtered_listings(request, location=selected_location)
+    # ---- Base queryset + category pre-filter ----
+    base_qs = Listing.objects.filter(is_approved=True)
+    if category != 'all':
+        base_qs = base_qs.filter(
+            transaction_type__in=CATEGORY_MAP[category]['transaction_types']
+        )
 
-    # Prepare context
+    queryset = get_filtered_listings(
+        request, base_queryset=base_qs, location=selected_location
+    )
+
+    # ---- Title / meta (category-aware) ----
+    if category != 'all':
+        cat_name = CATEGORY_MAP[category]['name']
+        if selected_location != 'all':
+            title = f'{cat_name} in {display_location_name} | bnb.co.ke'
+            meta = (
+                f'Browse verified {cat_name.lower()} in {display_location_name}. '
+                f'Photos, amenities, and instant WhatsApp booking.'
+            )
+        else:
+            title = f'{cat_name} in Kenya | bnb.co.ke'
+            meta = (
+                f'Browse verified {cat_name.lower()} across Kenya — '
+                f'Nairobi, Mombasa, Diani, Maasai Mara and more.'
+            )
+    else:
+        if selected_location != 'all':
+            title = f'BnB, staycations & holiday homes in {display_location_name}'
+            meta = (
+                f'BnB, staycations & holiday homes in {display_location_name}. '
+                f'Browse verified listings with photos, amenities, and booking details.'
+            )
+        else:
+            title = 'BnB, staycations & holiday homes in Kenya!'
+            meta = (
+                'BnB, staycations & holiday homes in Kenya. '
+                'Browse verified listings with photos, amenities, and booking details.'
+            )
+
     context_extra = {
         'selected_location': selected_location,
         'selected_listing_type': request.GET.get('listing_type', 'all'),
@@ -215,45 +352,46 @@ def listing_list(request, location_slug=None):
         'current_location_slug': current_location_slug,
         'location_specific': location_specific,
         'page_type': 'location',
-        'title': f'BnB, staycations & holiday homes in {display_location_name}' if selected_location != 'all' else 'BnB, staycations & holiday homes in Kenya!',
-        'meta_description': f'BnB, staycations & holiday homes in {display_location_name}. Browse verified listings with photos, amenities, and booking details.' if selected_location != 'all' else 'BnB, staycations & holiday homes in Kenya. Browse verified listings with photos, amenities, and booking details.',
+        'title': title,
+        'meta_description': meta,
     }
 
-    context = prepare_listing_context(request, queryset, context_extra)
+    context = prepare_listing_context(
+        request, queryset, context_extra, category=category
+    )
     return render(request, 'listings/listings.html', context)
 
 
 def listings_by_property_type(request, property_type_slug):
     """
-    Display listings filtered by property type
-    URL example: /property-type/rent_studio/
-    Uses listings.html template
+    Display listings filtered by property type.
+    URL example: /property-type/studio_staycation/
     """
-    # Get property type mappings
     PROPERTY_TYPE_SLUGS = get_property_type_slug_mappings()
     all_property_types = dict(Listing.PROPERTY_TYPES)
 
-    # Get the property type code from slug
     property_code = PROPERTY_TYPE_SLUGS.get(property_type_slug)
-
     if not property_code:
-        # Handle invalid property type slug
         messages.error(request, 'Invalid property type')
-        return redirect('home')  # Changed from 'listing_list' to 'home'
+        return redirect('home')
 
-    # Get property display name for template
-    property_display_name = all_property_types.get(property_code, property_code.replace('_', ' ').title())
+    property_display_name = all_property_types.get(
+        property_code, property_code.replace('_', ' ').title()
+    )
 
-    # Get current location from query params if any
+    # Optional category filter
+    category = request.GET.get('category', 'all')
+    if category not in VALID_CATEGORIES:
+        category = 'all'
+
     selected_location = request.GET.get('location', 'all')
-
-    # Get location name for display if location is selected
     location_name = ''
     if selected_location and selected_location != 'all':
         location_dict = dict(Listing.LOCATIONS)
-        location_name = location_dict.get(selected_location, selected_location.title())
+        location_name = location_dict.get(
+            selected_location, selected_location.title()
+        )
 
-    # Get location slug for current location (for template)
     LOCATION_SLUGS = get_location_slug_mappings()
     current_location_slug = None
     if selected_location and selected_location != 'all':
@@ -262,10 +400,17 @@ def listings_by_property_type(request, property_type_slug):
                 current_location_slug = slug
                 break
 
-    # Get filtered listings
-    queryset = get_filtered_listings(request, property_type=property_code)
+    # Base queryset + category filter
+    base_qs = Listing.objects.filter(is_approved=True)
+    if category != 'all':
+        base_qs = base_qs.filter(
+            transaction_type__in=CATEGORY_MAP[category]['transaction_types']
+        )
 
-    # Prepare context
+    queryset = get_filtered_listings(
+        request, base_queryset=base_qs, property_type=property_code
+    )
+
     context_extra = {
         'property_code': property_code,
         'property_name': property_display_name,
@@ -276,16 +421,109 @@ def listings_by_property_type(request, property_type_slug):
         'current_location_slug': current_location_slug,
         'page_type': 'property_type',
         'is_property_type_page': True,
-        'title':  f'{property_display_name} ~ BnB.co.ke',
+        'title': f'{property_display_name} ~ BnB.co.ke',
         'page_title': f'{property_display_name} ~ BnB.co.ke',
-        'meta_description': f'Find the best {property_display_name} properties in Kenya. Browse listings for bnb,staycations, rent, and shortlet.',
+        'meta_description': (
+            f'Find the best {property_display_name} properties in Kenya. '
+            f'Browse listings for bnb, staycations, and shortlet.'
+        ),
     }
 
-    context = prepare_listing_context(request, queryset, context_extra)
+    context = prepare_listing_context(
+        request, queryset, context_extra, category=category
+    )
     return render(request, 'listings/listings.html', context)
 
+
 # ============================================================================
-# LISTING MANAGEMENT VIEWS (Unchanged)
+# DEDICATED CATEGORY VIEWS — /bnb/, /safari/, /holiday-homes/
+# ============================================================================
+
+def _category_page(request, category_key, template='listings/listings.html'):
+    """
+    Shared implementation for the 3 dedicated category pages.
+    Reuses the exact same listing_list logic but pre-locks the category.
+    Always renders as a flat grid (not sections), with pagination.
+    """
+    LOCATION_SLUGS = get_location_slug_mappings()
+    location_choices_dict = dict(Listing.LOCATIONS)
+
+    selected_location = request.GET.get('location', 'all')
+    display_location_name = 'All Locations'
+    if selected_location and selected_location != 'all':
+        display_location_name = location_choices_dict.get(
+            selected_location, selected_location.title()
+        )
+
+    current_location_slug = None
+    if selected_location and selected_location != 'all':
+        for slug, code in LOCATION_SLUGS.items():
+            if code == selected_location:
+                current_location_slug = slug
+                break
+
+    # Pre-filtered queryset
+    base_qs = Listing.objects.filter(
+        is_approved=True,
+        transaction_type__in=CATEGORY_MAP[category_key]['transaction_types'],
+    )
+    queryset = get_filtered_listings(
+        request, base_queryset=base_qs, location=selected_location
+    )
+
+    cat_name = CATEGORY_MAP[category_key]['name']
+
+    context_extra = {
+        'category': category_key,
+        'category_meta': CATEGORY_MAP[category_key],
+        'selected_location': selected_location,
+        'selected_listing_type': request.GET.get('listing_type', 'all'),
+        'location_name': display_location_name,
+        'current_location_slug': current_location_slug,
+        'location_specific': False,
+        'page_type': 'category',
+        'title': (
+            f'{cat_name} in {display_location_name} | bnb.co.ke'
+            if selected_location != 'all'
+            else f'{cat_name} in Kenya | bnb.co.ke'
+        ),
+        'meta_description': (
+            f'Browse verified {cat_name.lower()} '
+            f'{"in " + display_location_name if selected_location != "all" else "across Kenya"}. '
+            f'Photos, amenities, instant WhatsApp booking.'
+        ),
+    }
+
+    context = prepare_listing_context(
+        request, queryset, context_extra, category=category_key
+    )
+    return render(request, template, context)
+
+
+# NOTE: previously defined twice in the original file (once at the top of the
+# "dedicated category views" section, then again at the bottom of the file
+# pointing at custom templates). Those have been consolidated into a SINGLE
+# definition here. If you'd rather keep the custom per-category templates,
+# they are used below; swap the template= argument to 'listings/listings.html'
+# to use the shared template instead.
+
+def bnb_list(request):
+    """Dedicated BnB page — /bnb/"""
+    return _category_page(request, 'bnb', template='listings/bnb.html')
+
+
+def safari_list(request):
+    """Dedicated Safari Lodges page — /safari/"""
+    return _category_page(request, 'safari', template='listings/safari.html')
+
+
+def holiday_homes_list(request):
+    """Dedicated Holiday Homes page — /holiday-homes/"""
+    return _category_page(request, 'holiday', template='listings/holidayhomes.html')
+
+
+# ============================================================================
+# LISTING MANAGEMENT VIEWS (unchanged)
 # ============================================================================
 
 @login_required
@@ -296,12 +534,10 @@ def submit_listing(request):
     if request.method == 'POST':
         form = ListingSubmissionForm(request.POST, request.FILES, user=request.user)
 
-        # Debug: Print form errors if any
         if not form.is_valid():
             print("Form errors:", form.errors.as_json())
             print("Form non-field errors:", form.non_field_errors())
 
-            # Add detailed error messages for the user
             for field, errors in form.errors.items():
                 for error in errors:
                     if field == '__all__':
@@ -321,15 +557,12 @@ def submit_listing(request):
             listing = form.save(commit=False)
             listing_type = form.cleaned_data.get('listing_type', 'free')
 
-            # Set listing type and featured status
             listing.listing_type = listing_type
             listing.is_featured = (listing_type == 'featured')
 
-            # For featured listings, set the payment amount
             if listing_type == 'featured':
                 listing.featured_payment_amount = 1000.00
 
-            # Ensure required fields are set
             if not listing.host_name and request.user:
                 full_name = f"{request.user.first_name} {request.user.last_name}".strip()
                 listing.host_name = full_name if full_name else request.user.username
@@ -337,39 +570,36 @@ def submit_listing(request):
             if not listing.host_email and request.user:
                 listing.host_email = request.user.email
 
-            # Save the listing
             listing.save()
-
-            # Save many-to-many and file fields
             form.save_m2m()
 
-            # Different success messages based on listing type
             if listing_type == 'featured':
-                messages.success(request,
-                                 f'🎉 Your FEATURED property listing has been submitted successfully! '
-                                 f'Please pay KES 1,000 to activate your featured listing. '
-                                 f'Once payment is confirmed, your listing will appear at the TOP of search results '
-                                 f'and will be approved within 2 hours.'
-                                 )
+                messages.success(
+                    request,
+                    f'🎉 Your FEATURED property listing has been submitted successfully! '
+                    f'Please pay KES 1,000 to activate your featured listing. '
+                    f'Once payment is confirmed, your listing will appear at the TOP of search results '
+                    f'and will be approved within 2 hours.'
+                )
             else:
-                messages.success(request,
-                                 '🎉 Your FREE property listing has been submitted successfully! '
-                                 'It will be reviewed by our team and approved within 24 hours. '
-                                 'You will be notified once it\'s live.'
-                                 )
+                messages.success(
+                    request,
+                    '🎉 Your FREE property listing has been submitted successfully! '
+                    'It will be reviewed by our team and approved within 24 hours. '
+                    'You will be notified once it\'s live.'
+                )
 
-            return redirect('my_bnb_listings')  # Redirect to user's listings page
+            return redirect('my_bnb_listings')
 
         except Exception as e:
-            # Catch any unexpected errors
             messages.error(request, f'An error occurred while saving: {str(e)}')
             import traceback
-            traceback.print_exc()  # This will print the full error to your console
+            traceback.print_exc()
 
             context = {
                 'form': form,
                 'title': 'Submit Listing ~ BnB.co.ke',
-                'page_title': 'Submit  listing ~ BnB.co.ke',
+                'page_title': 'Submit listing ~ BnB.co.ke',
                 'featured_price': 3000.00,
             }
             return render(request, 'listings/create_listing.html', context)
@@ -387,18 +617,19 @@ def submit_listing(request):
 
 
 def book_via_whatsapp(request):
-    """
-    Simple WhatsApp booking page - Just a big WhatsApp button
-    """
+    """Simple WhatsApp booking page."""
     context = {
         'page_title': 'Book via WhatsApp ~ BnB.co.ke',
-        'title':  'Book via WhatsApp ~ BnB.co.ke',
-        'meta_description': 'Book your property directly on WhatsApp. Chat with hosts instantly, get quick responses.',
-        'whatsapp_number': '+254798246467',  # Your business WhatsApp number
+        'title': 'Book via WhatsApp ~ BnB.co.ke',
+        'meta_description': (
+            'Book your property directly on WhatsApp. '
+            'Chat with hosts instantly, get quick responses.'
+        ),
+        'whatsapp_number': '+254798246467',
     }
     return render(request, 'listings/book_via_whatsapp.html', context)
 
-# listings/views.py - inside booking_view
+
 def booking_view(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
@@ -415,7 +646,6 @@ def booking_view(request, listing_id):
 
             # --- Send booking confirmation emails ---
             try:
-                # ✅ CALCULATE PRICING DETAILS (this was missing!)
                 if booking.check_in and booking.check_out:
                     number_of_nights = (booking.check_out - booking.check_in).days
                 else:
@@ -424,7 +654,6 @@ def booking_view(request, listing_id):
                 price_per_night = listing.price_per_night or listing.price or 0
                 total_price = number_of_nights * price_per_night
 
-                # Common context
                 base_context = {
                     'booking': booking,
                     'listing': listing,
@@ -450,7 +679,10 @@ def booking_view(request, listing_id):
 
                 guest_recipients = [booking.guest_email, 'booking.bnb.co.ke@gmail.com']
                 seen = set()
-                guest_recipients = [e for e in guest_recipients if e and not (e in seen or seen.add(e))]
+                guest_recipients = [
+                    e for e in guest_recipients
+                    if e and not (e in seen or seen.add(e))
+                ]
 
                 send_mail(
                     subject=subject,
@@ -462,7 +694,7 @@ def booking_view(request, listing_id):
                 )
                 logger.info(f"Guest confirmation sent to {guest_recipients} for booking {booking.id}")
 
-                # ---------- EMAIL 2: Host (no phone) ----------
+                # ---------- EMAIL 2: Host ----------
                 if listing.host_email and listing.host_email not in guest_recipients:
                     host_html = render_to_string('emails/booking_host_notification.html', base_context)
                     host_plain = strip_tags(host_html)
@@ -478,7 +710,6 @@ def booking_view(request, listing_id):
                     logger.info(f"Host notification sent to {listing.host_email} for booking {booking.id}")
 
             except Exception as e:
-                # ✅ Print full traceback so you can see the real error next time
                 import traceback
                 traceback.print_exc()
                 logger.error(
@@ -490,7 +721,6 @@ def booking_view(request, listing_id):
                     'Your booking was saved, but we could not send the confirmation email. '
                     'Please contact support if you do not receive it.'
                 )
-            # --- End email sending ---
 
             messages.success(
                 request,
@@ -517,20 +747,20 @@ def booking_view(request, listing_id):
     }
     return render(request, 'listings/booking_form.html', context)
 
+
 def booking_confirmation(request, booking_id):
-    """Display booking confirmation page"""
+    """Display booking confirmation page."""
     booking = get_object_or_404(Booking, id=booking_id)
     listing = booking.listing
 
-    # ✅ Safely handle missing dates
     if booking.check_in and booking.check_out:
-        check_in_formatted  = booking.check_in.strftime('%B %d, %Y')
+        check_in_formatted = booking.check_in.strftime('%B %d, %Y')
         check_out_formatted = booking.check_out.strftime('%B %d, %Y')
-        number_of_nights    = (booking.check_out - booking.check_in).days
+        number_of_nights = (booking.check_out - booking.check_in).days
     else:
-        check_in_formatted  = 'Not specified'
+        check_in_formatted = 'Not specified'
         check_out_formatted = 'Not specified'
-        number_of_nights    = 0
+        number_of_nights = 0
 
     total_price_formatted = (
         f"{booking.total_price:,.2f}"
@@ -551,14 +781,12 @@ def booking_confirmation(request, booking_id):
     }
     return render(request, 'booking_confirmation.html', context)
 
+
 @login_required
 def my_listings(request):
-    """
-    Display user's listings
-    """
+    """Display user's listings."""
     listings = Listing.objects.filter(user=request.user).order_by('-created_at')
 
-    # Statistics
     active_listings = listings.filter(is_approved=True)
     featured_listings = listings.filter(listing_type='featured')
 
@@ -566,18 +794,18 @@ def my_listings(request):
         'listings': listings,
         'active_listings': active_listings,
         'featured_listings': featured_listings,
-        'pending_bookings': 0,  # You can add this later
+        'pending_bookings': 0,
         'title': 'My Listings ~ BnB.co.ke',
-        'page_title': 'My Listings'
+        'page_title': 'My Listings',
     }
     return render(request, 'listings/my_listings.html', context)
 
+
 @login_required
 def edit_listing(request, listing_id):
-    """Edit existing listing - only accessible by listing owner"""
+    """Edit existing listing - only accessible by listing owner."""
     listing = get_object_or_404(Listing, id=listing_id)
 
-    # Check if user owns the listing
     if listing.user != request.user:
         messages.error(request, 'You do not have permission to edit this listing.')
         return redirect('my_bnb_listings')
@@ -590,7 +818,6 @@ def edit_listing(request, listing_id):
             user=request.user
         )
         if form.is_valid():
-            # Handle image deletions before saving
             if request.POST.get('delete_main_image') == 'true':
                 listing.main_image.delete(save=False)
                 listing.main_image = None
@@ -636,7 +863,6 @@ def edit_listing(request, listing_id):
     else:
         form = ListingSubmissionForm(instance=listing, user=request.user)
 
-    # ---- Build the image tile list for the edit template ----
     image_fields = [
         (form['image_2'], 'Photo 2'),
         (form['image_3'], 'Photo 3'),
@@ -650,18 +876,18 @@ def edit_listing(request, listing_id):
     context = {
         'form': form,
         'listing': listing,
-        'image_fields': image_fields,   # ← NEW
+        'image_fields': image_fields,
         'title': f'Edit {listing.title} ~ BnB.co.ke',
         'page_title': 'Edit Listing',
     }
     return render(request, 'listings/edit_listing.html', context)
 
+
 @login_required
 def delete_listing(request, listing_id):
-    """Delete listing - only accessible by listing owner"""
+    """Delete listing - only accessible by listing owner."""
     listing = get_object_or_404(Listing, id=listing_id)
 
-    # Check if user owns the listing
     if listing.user != request.user:
         messages.error(request, 'You do not have permission to delete this listing.')
         return redirect('my_bnb_listings')
@@ -674,21 +900,17 @@ def delete_listing(request, listing_id):
     context = {
         'listing': listing,
         'title': f'Delete {listing.title} ~ BnB.co.ke',
-        'page_title': 'Delete Listing'
+        'page_title': 'Delete Listing',
     }
     return render(request, 'listings/delete_listing.html', context)
 
+
 def listing_detail(request, slug):
-    """
-    Display individual listing detail page.
-    Includes OG/SEO context so shared links render a rich preview.
-    """
+    """Display individual listing detail page with OG/SEO context."""
     listing = get_object_or_404(Listing, slug=slug, is_approved=True)
 
     is_owner = request.user.is_authenticated and listing.user == request.user
 
-    # ---- Build the share preview image URL ----
-    # Priority: main_image → first image in all_images → generic fallback
     share_image_url = None
     if listing.main_image:
         share_image_url = request.build_absolute_uri(listing.main_image.url)
@@ -698,14 +920,11 @@ def listing_detail(request, slug):
             share_image_url = request.build_absolute_uri(images[0].url)
 
     if not share_image_url:
-        # Generic fallback so OG tags are never empty
         share_image_url = request.build_absolute_uri(
-            static('images/open.jpg')  # adjust if you use a different default
+            static('images/open.jpg')
         )
 
-    # ---- Build a clean share description ----
     if listing.description:
-        # Strip newlines, cap at ~155 chars for OG best practice
         clean_desc = ' '.join(listing.description.split())
         if len(clean_desc) > 155:
             clean_desc = clean_desc[:152].rstrip() + '...'
@@ -715,7 +934,6 @@ def listing_detail(request, slug):
             f'{listing.get_location_display()} — {listing.specific_location}'
         )
 
-    # ---- Build the full share URL (canonical) ----
     share_url = request.build_absolute_uri(
         reverse('listing_detail', kwargs={'slug': listing.slug})
     )
@@ -723,14 +941,13 @@ def listing_detail(request, slug):
     context = {
         'listing': listing,
         'is_owner': is_owner,
-        'title': f'BnB  {listing.title} ',
-        'page_title': f'BnB  {listing.title} ',
+        'title': f'BnB {listing.title}',
+        'page_title': f'BnB {listing.title}',
         'meta_description': (
             f'Book BnB/Airbnb {listing.title} in {listing.get_location_display()}. '
             f'{listing.guests} guests, {listing.bedrooms} bedrooms, '
             f'KES {listing.price_per_night}/night.'
         ),
-        # ---- NEW: OG/Share context ----
         'share_title': listing.title,
         'share_description': clean_desc,
         'share_image_url': share_image_url,
@@ -760,10 +977,9 @@ INVEST_TIERS = {
         'name': 'Premium Unit',
         'setup_fee': Decimal('750000'),
         'monthly_estimate': Decimal('75000'),
-        'description': 'furnished apartments',
+        'description': 'Furnished apartments',
     },
-
-'Luxury': {
+    'Luxury': {
         'name': 'luxury Unit',
         'setup_fee': Decimal('1500000'),
         'monthly_estimate': Decimal('150000'),
@@ -771,18 +987,11 @@ INVEST_TIERS = {
     },
 }
 
-INVEST_LOCATIONS = [
-    'Kilimani', 'Kileleshwa', 'Westlands',
+INVEST_LOCATIONS = ['Kilimani', 'Kileleshwa', 'Westlands']
 
-]
 
 def invest_landing(request):
-    """
-    Public advisory landing page for bnb.co.ke Invest.
-    Positions bnb.co.ke as an advisory service that helps individuals
-    invest in BnB / holiday-home property in Kenya.
-    """
-    # Advisory packages — what we DO for the investor
+    """Public advisory landing page for bnb.co.ke Invest."""
     ADVISORY_PACKAGES = {
         'starter': {
             'name': 'Starter Advisory',
@@ -855,19 +1064,28 @@ def invest_landing(request):
     }
     return render(request, 'listings/invest.html', context)
 
+
 def safari_landing(request):
     context = {
-        'title': 'welcome Kenya Safari & travel ',
+        'title': 'welcome Kenya Safari & travel',
         'page_title': 'welcome Kenya Safari',
-        'meta_description': 'Curated luxury safari packages in Kenya. Stay at Mahali Mzuri, Angama Mara, and more.',
+        'meta_description': (
+            'Curated luxury safari packages in Kenya. '
+            'Stay at Mahali Mzuri, Angama Mara, and more.'
+        ),
     }
     return render(request, 'listings/welcomekenya.html', context)
+
 
 def bnb_faq(request):
     return render(request, 'faq/bnb_faq.html', {
         'title': 'FAQ — bnb.co.ke | BnB Stays, Staycations & Holiday Homes in Kenya',
-        'meta_description': 'Frequently asked questions about booking BnB stays, staycations, and holiday homes on bnb.co.ke. Answers for guests and hosts in Kenya.',
+        'meta_description': (
+            'Frequently asked questions about booking BnB stays, staycations, '
+            'and holiday homes on bnb.co.ke. Answers for guests and hosts in Kenya.'
+        ),
     })
+
 
 def terms_page(request):
     return render(request, 'legal/terms.html')

@@ -8,15 +8,36 @@ from django.conf import settings
 class Listing(models.Model):
     # Property Types
     PROPERTY_TYPES = [
+        # ═══════════════════════════════════════════
+        # CATEGORY 1: BnB / STAYCATION
+        # ═══════════════════════════════════════════
+        ('studio_staycation', 'Studio'),
+        ('one_bedroom_staycation', 'One Bedroom'),
+        ('two_bedroom_staycation', 'Two Bedroom'),
+        ('three_bedroom_staycation', 'Three Bedroom'),
+        ('Own_compound_staycation', 'Own Compound'),
+        ('hidden_gems', 'Hidden Gems / Cabins'),
 
-        ('studio_staycation', ' Studio '),
-        ('one_bedroom_staycation', ' One Bedroom '),
-        ('two_bedroom_staycation', ' Two Bedroom '),
-        ('three_bedroom_staycation', 'Three Bedroom '),
-        ('Own_compound_staycation', 'Own compound'),
-        ('hidden_gems', 'Hidden gems/Cabins/Villa'),
-        ('beach_house_staycation', ' Beach house'),
+        # ═══════════════════════════════════════════
+        # CATEGORY 2: SAFARI LODGE / CAMP / STAY
+        # ═══════════════════════════════════════════
+        ('lodge', 'Safari Lodge'),
+        ('lodge_suite', 'Lodge Suite'),
+        ('tented_camp', 'Tented Camp'),
+        ('safari_camp', 'Safari Camp'),
+        ('eco_lodge', 'Eco Lodge'),
+        ('boutique_lodge', 'Boutique Lodge'),
+        ('banda', 'Banda / Cottage (Safari)'),
 
+        # ═══════════════════════════════════════════
+        # CATEGORY 3: HOLIDAY HOME
+        # ═══════════════════════════════════════════
+        ('beach_house_staycation', 'Beach House'),
+        ('villa', 'Villa'),
+        ('bungalow', 'Bungalow'),
+        ('cottage', 'Cottage'),
+        ('mansion', 'Mansion / Estate'),
+        ('private_home', 'Private Home'),
     ]
 
     LOCATIONS = [
@@ -139,9 +160,10 @@ class Listing(models.Model):
     ]
 
     TRANSACTION_TYPE_CHOICES = [
+
         ('shortlet', 'Bnb / staycation'),
-
-
+        ('safari_stay', 'Safari Lodge / Camp / Stay'),
+        ('holiday_home', 'Holiday Home'),
     ]
 
     PROPERTY_CONDITION_CHOICES = [
@@ -688,27 +710,22 @@ class Booking(models.Model):
         return f"Inquiry #{self.id} - {self.guest_name} - {self.listing.title}"
 
     def save(self, *args, **kwargs):
-        # Store the current price when inquiry is created
-        if not self.price_at_inquiry and self.listing:
-            if self.listing.transaction_type == 'shortlet' and self.listing.price_per_night:
-                self.price_at_inquiry = self.listing.price_per_night
-            elif self.listing.price:
-                self.price_at_inquiry = self.listing.price
+        self.is_featured = (self.listing_type == 'featured')
 
-        # ============================================================
-        # NEW: Calculate number of nights and total price
-        # ============================================================
-        if self.check_in and self.check_out:
-            self.number_of_nights = (self.check_out - self.check_in).days
+        if self.user and not self.host_email:
+            self.host_email = self.user.email
+        if self.user and not self.host_name:
+            full_name = f"{self.user.first_name} {self.user.last_name}".strip()
+            self.host_name = full_name if full_name else self.user.username
 
-            # Calculate total price based on listing pricing
-            if self.listing:
-                if self.listing.transaction_type == 'shortlet' and self.listing.price_per_night:
-                    self.total_price = self.number_of_nights * self.listing.price_per_night
-                elif self.listing.price_per_night:
-                    self.total_price = self.number_of_nights * self.listing.price_per_night
-                elif self.listing.price and self.number_of_nights:
-                    self.total_price = self.number_of_nights * self.listing.price
+        # All three categories price per night
+        if self.price and not self.price_per_night:
+            self.price_per_night = self.price
+
+        if not self.slug:
+            from django.utils.text import slugify
+            import uuid
+            self.slug = slugify(f"{self.title}-{uuid.uuid4().hex[:8]}")
 
         super().save(*args, **kwargs)
 

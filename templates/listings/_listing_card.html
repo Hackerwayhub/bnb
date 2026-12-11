@@ -1,0 +1,151 @@
+{# templates/listings/_listing_card.html #}
+<div class="listing-card">
+
+  <div class="image-gallery" id="grid-gallery-{{ listing.id }}">
+    {% if listing.main_image %}
+      {% with listing.all_images as images %}
+        {% if images|length > 0 %}
+          <div class="listing-img-wrapper">
+            <img src="{{ images.0.url }}"
+                 alt="{{ listing.title }} - Image 1"
+                 class="listing-img clickable-image"
+                 loading="lazy"
+                 onload="this.classList.add('loaded');"
+                 onerror="this.style.display='none';"
+                 data-gallery-id="grid-{{ listing.id }}"
+                 data-image-index="0"
+                 data-listing-id="{{ listing.id }}"
+                 data-listing-title="{{ listing.title }}"
+                 data-listing-location="{{ listing.get_location_display }}"
+                 data-listing-phone="{{ listing.host_phone }}"
+                 data-listing-price="{{ listing.price_per_night }}"
+                 data-listing-type="{{ listing.property_type }}"
+                 data-listing-image="{{ images.0.url }}"
+                 data-listing-guests="{{ listing.guests }}"
+                 data-listing-bedrooms="{{ listing.bedrooms }}"
+                 data-listing-bathrooms="{{ listing.bathrooms }}"
+                 data-listing-description="{{ listing.description|default:'No description available'|escapejs }}"
+                 data-all-images='{% for img in images %}{{ img.url }}{% if not forloop.last %},{% endif %}{% endfor %}'>
+
+            {% if images|length > 1 %}
+              <div class="gallery-thumbnails">
+                {% for img in images %}
+                  <div class="gallery-thumbnail {% if forloop.first %}active{% endif %}"
+                       onclick="goToImage('grid-{{ listing.id }}', {{ forloop.counter0 }}, event)"
+                       role="button"
+                       aria-label="Go to image {{ forloop.counter }} of {{ images|length }}">
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          </div>
+        {% endif %}
+      {% endwith %}
+    {% else %}
+      <div class="listing-img-wrapper">
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#4285f4 0%,#34a853 100%);"
+             class="clickable-image"
+             data-listing-id="{{ listing.id }}"
+             data-listing-title="{{ listing.title }}"
+             data-listing-location="{{ listing.get_location_display }}"
+             data-listing-phone="{{ listing.host_phone }}"
+             data-listing-price="{{ listing.price_per_night }}"
+             data-listing-type="{{ listing.property_type }}"
+             data-listing-guests="{{ listing.guests }}"
+             data-listing-bedrooms="{{ listing.bedrooms }}"
+             data-listing-bathrooms="{{ listing.bathrooms }}">
+          <i class="fa fa-home" aria-hidden="true" style="font-size:4rem;color:white;"></i>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="property-type-badge {{ listing.property_type }}" style="top:15px;right:15px;padding:5px 12px;font-size:0.6rem;">
+    {{ listing.get_property_type_display }}
+  </div>
+
+  <div class="listing-info" style="padding: 12px 16px 16px 16px;">
+
+    <div class="card-title-row">
+      <h3 class="card-title">
+        <a href="{% url 'listing_detail' listing.slug %}" class="card-title-link">
+          {{ listing.title|title }}
+        </a>
+        {% if listing.is_approved %}
+          <span class="verified-badge" title="Verified property">
+            <i class="fa fa-check-circle" aria-hidden="true"></i>
+          </span>
+        {% endif %}
+      </h3>
+      <span class="card-price">
+        {% if listing.transaction_type == 'shortlet' and listing.price_per_night %}
+          Ksh {{ listing.price_per_night|floatformat:0 }}<small>/night</small>
+        {% elif listing.transaction_type == 'rent' and listing.price_per_month %}
+          Ksh {{ listing.price_per_month|floatformat:0 }}<small>/mo</small>
+        {% elif listing.transaction_type == 'sale' and listing.price %}
+          Ksh {{ listing.price|floatformat:0 }}
+        {% else %}
+          <span class="card-price-muted">On request</span>
+        {% endif %}
+      </span>
+    </div>
+
+    <p class="card-location">
+      <i class="fa fa-map-marker" aria-hidden="true"></i>
+      {{ listing.get_location_display }} • {{ listing.specific_location }}
+    </p>
+
+    {% if listing.wifi or listing.parking or listing.kitchen or listing.pool or listing.ac or listing.tv or listing.gym or listing.pet_friendly or listing.garden or listing.balcony or listing.elevator or listing.security_guards or listing.cctv or listing.generator or listing.laundry_room %}
+      <div class="amenities-block">
+        <div class="amenities-header">
+          <h4 class="amenities-title">Amenities</h4>
+        </div>
+        <div class="amenities-row-wrap">
+          <div class="amenities-row" aria-label="Amenities">
+            {% if listing.wifi %}<span class="amenity-item"><i class="fa fa-wifi amenity-icon" style="color:#007bff;" aria-hidden="true"></i><span class="amenity-label">WiFi</span></span>{% endif %}
+            {% if listing.parking %}<span class="amenity-item"><i class="fa fa-car amenity-icon" style="color:#28a745;" aria-hidden="true"></i><span class="amenity-label">Parking</span></span>{% endif %}
+            {% if listing.pool %}<span class="amenity-item"><i class="fa fa-person-swimming amenity-icon" style="color:#17a2b8;" aria-hidden="true"></i><span class="amenity-label">Pool</span></span>{% endif %}
+            {% if listing.balcony %}<span class="amenity-item"><i class="fa fa-building amenity-icon" style="color:#7f8c8d;" aria-hidden="true"></i><span class="amenity-label">Balcony</span></span>{% endif %}
+            {% if listing.kitchen %}<span class="amenity-item"><i class="fa fa-utensils amenity-icon" style="color:#e67e22;" aria-hidden="true"></i><span class="amenity-label">Kitchen</span></span>{% endif %}
+            {% if listing.ac %}<span class="amenity-item"><i class="fa fa-snowflake amenity-icon" style="color:#00bcd4;" aria-hidden="true"></i><span class="amenity-label">AC</span></span>{% endif %}
+            {% if listing.gym %}<span class="amenity-item"><i class="fa fa-dumbbell amenity-icon" style="color:#9b59b6;" aria-hidden="true"></i><span class="amenity-label">Gym</span></span>{% endif %}
+            {% if listing.pet_friendly %}<span class="amenity-item"><i class="fa fa-paw amenity-icon" style="color:#8e6e53;" aria-hidden="true"></i><span class="amenity-label">Pets</span></span>{% endif %}
+            {% if listing.garden %}<span class="amenity-item"><i class="fa fa-tree amenity-icon" style="color:#27ae60;" aria-hidden="true"></i><span class="amenity-label">Garden</span></span>{% endif %}
+            {% if listing.elevator %}<span class="amenity-item"><i class="fa fa-elevator amenity-icon" style="color:#34495e;" aria-hidden="true"></i><span class="amenity-label">Lift</span></span>{% endif %}
+            {% if listing.security_guards %}<span class="amenity-item"><i class="fa fa-user-shield amenity-icon" style="color:#2c3e50;" aria-hidden="true"></i><span class="amenity-label">Guard</span></span>{% endif %}
+            {% if listing.cctv %}<span class="amenity-item"><i class="fa fa-video amenity-icon" style="color:#2c3e50;" aria-hidden="true"></i><span class="amenity-label">CCTV</span></span>{% endif %}
+            {% if listing.generator %}<span class="amenity-item"><i class="fa fa-bolt amenity-icon" style="color:#f39c12;" aria-hidden="true"></i><span class="amenity-label">Backup</span></span>{% endif %}
+            {% if listing.laundry_room %}<span class="amenity-item"><i class="fa fa-tshirt amenity-icon" style="color:#16a085;" aria-hidden="true"></i><span class="amenity-label">Laundry</span></span>{% endif %}
+          </div>
+          <a href="{% url 'listing_detail' listing.slug %}" class="card-view-btn" title="View full details, photos, and amenities">
+            <span class="card-view-btn-label">View</span>
+            <span class="card-view-btn-icon" aria-hidden="true">
+              <i class="fa fa-arrow-right"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    {% else %}
+      <div class="amenities-block amenities-block--no-list">
+        <div class="amenities-header">
+          <h4 class="amenities-title">Explore listing</h4>
+        </div>
+        <div class="amenities-row-wrap">
+          <div class="amenities-row">
+            <span class="amenity-item">
+              <i class="fa fa-circle-info amenity-icon" style="color:#D32F2F;" aria-hidden="true"></i>
+              <span class="amenity-label">Photos &amp; full details</span>
+            </span>
+          </div>
+          <a href="{% url 'listing_detail' listing.slug %}" class="card-view-btn" title="View full details, photos, and amenities">
+            <span class="card-view-btn-label">View</span>
+            <span class="card-view-btn-icon" aria-hidden="true">
+              <i class="fa fa-arrow-right"></i>
+            </span>
+          </a>
+        </div>
+      </div>
+    {% endif %}
+
+  </div>
+</div>

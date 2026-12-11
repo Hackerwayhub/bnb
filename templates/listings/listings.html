@@ -25,13 +25,13 @@
 <style>
 /* ============================================================
    TABLE OF CONTENTS
-   00. DESIGN TOKENS (colors, spacing, type, radius, shadow, motion)
+   00. DESIGN TOKENS
    01. BASE / RESET
-   02. CATEGORY CHIP BAR
+   02. CATEGORY CHIP BAR  (desktop separation fix)
    03. LISTINGS GRID SKELETON
    04. LISTING CARDS + IMAGES
    05. AMENITIES ROW + VIEW BUTTON
-   06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS
+   06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS  (tightened desktop spacing)
    07. NO-LISTINGS BOT + TYPEWRITER
    08. LOGO FADE ON SCROLL
    09. START HOSTING BUTTON
@@ -57,18 +57,18 @@
   --space-9:  96px;
 
   /* ---- Type scale (1.25 modular ratio, base 16px) ---- */
-  --text-xs:   0.75rem;   /* 12px — labels, captions */
-  --text-sm:   0.875rem;  /* 14px — body small */
-  --text-base: 1rem;      /* 16px — body */
-  --text-md:   1.125rem;  /* 18px — emphasized body */
-  --text-lg:   1.25rem;   /* 20px — card titles, section title */
-  --text-xl:   1.5rem;    /* 24px */
-  --text-2xl:  1.875rem;  /* 30px */
-  --text-3xl:  2.25rem;   /* 36px */
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-md:   1.125rem;
+  --text-lg:   1.25rem;
+  --text-xl:   1.5rem;
+  --text-2xl:  1.875rem;
+  --text-3xl:  2.25rem;
 
-  --leading-tight:  1.2;
-  --leading-snug:   1.35;
-  --leading-normal: 1.55;
+  --leading-tight:   1.2;
+  --leading-snug:    1.35;
+  --leading-normal:  1.55;
   --leading-relaxed: 1.7;
 
   --tracking-tight:  -0.02em;
@@ -94,17 +94,17 @@
   --color-surface:      #ffffff;
   --color-surface-alt:  #fbfaf7;
 
-  --color-border:        #e4e1da;   /* hairline */
+  --color-border:        #e4e1da;
   --color-border-strong: #cfc8bb;
   --color-border-subtle: #eeeae2;
 
   --color-text:         #1a1a1a;
   --color-text-strong:  #111111;
-  --color-text-muted:   #5c5c5c;   /* 6.0:1 on white — passes AA */
-  --color-text-subtle:  #6b6b6b;   /* 5.1:1 on white — passes AA */
+  --color-text-muted:   #5c5c5c;
+  --color-text-subtle:  #6b6b6b;
 
   /* ---- Semantic ---- */
-  --color-success:      #1e7a3a;   /* darker green for AA on white */
+  --color-success:      #1e7a3a;
   --color-success-soft: #e6f4ea;
   --color-error:        #c62828;
   --color-error-soft:   #fdecea;
@@ -112,11 +112,11 @@
   --color-info-soft:    #e8f1fb;
   --color-warning:      #b26a00;
 
-  /* ---- Brand accent (used sparingly — 10% rule) ---- */
-  --color-accent:        #2a2825;   /* charcoal primary */
+  /* ---- Brand accent ---- */
+  --color-accent:        #2a2825;
   --color-accent-hover:  #1a1816;
   --color-accent-on:     #faf7f0;
-  --color-accent-warm:   #d4a95f;   /* warm gold, icon accent only */
+  --color-accent-warm:   #d4a95f;
 
   /* ---- Elevation ---- */
   --shadow-xs: 0 1px 0 rgba(255, 255, 255, 0.9) inset,
@@ -144,12 +144,10 @@
    01. BASE / RESET
    ============================================================ */
 
-/* Ensure consistent box sizing and reduced-motion default */
 *, *::before, *::after {
   box-sizing: border-box;
 }
 
-/* ---- Global focus-visible: branded ring, not browser default ---- */
 :where(a, button, [role="button"], .category-chip, .section-view-all,
        .start-hosting-btn, .card-view-btn, .gallery-thumbnail):focus-visible {
   outline: none;
@@ -158,17 +156,33 @@
 }
 
 /* ============================================================
-   02. CATEGORY CHIP BAR
+   02. CATEGORY CHIP BAR — desktop separation fix
    ============================================================ */
 
+/* ---- Shell: solid band, hairline border, room below ---- */
 .category-bar-shell {
   position: sticky;
-  top: var(--space-3);
+  top: var(--space-2);
   z-index: 50;
-  margin: var(--space-2) var(--space-2) var(--space-5);
-  border-radius: var(--radius-xl);
-  padding-block: var(--space-1);
-  background: transparent;
+  margin: 0;
+  padding: var(--space-4) 0 var(--space-6);
+  border-radius: 0;
+  background: var(--color-bg);                 /* solid — prevents bleed-through */
+  border-bottom: 1px solid var(--color-border-subtle);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+  transition:
+    box-shadow       var(--duration-base) var(--ease-out),
+    border-color     var(--duration-base) var(--ease-out),
+    background-color var(--duration-base) var(--ease-out);
+}
+
+/* ---- Pinned state: elevate the bar once page is scrolled ---- */
+body.is-scrolled .category-bar-shell {
+  border-bottom-color: var(--color-border);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 8px 24px -16px rgba(20, 18, 15, 0.22),
+    0 1px 3px rgba(20, 18, 15, 0.05);
 }
 
 .filters-container {
@@ -188,13 +202,31 @@
   width: 100%;
 }
 
+/* ---- Desktop layout: logo | centered chips | start hosting ---- */
 @media (min-width: 992px) {
+  .category-bar-shell {
+    top: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-4) var(--space-5);
+    border-radius: 0;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  body.is-scrolled .category-bar-shell {
+    border-bottom-color: var(--color-border);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 10px 28px -18px rgba(20, 18, 15, 0.25),
+      0 1px 3px rgba(20, 18, 15, 0.06);
+  }
+
   .filters-container {
     flex-direction: row !important;
     align-items: center !important;
     justify-content: space-between !important;
     gap: var(--space-5) !important;
-    padding: var(--space-1) var(--space-1);
+    padding: var(--space-2) var(--space-1);
   }
 
   .logo-section {
@@ -267,7 +299,7 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
-  min-height: var(--touch-min);          /* 44px tap target */
+  min-height: var(--touch-min);
   border-radius: var(--radius-full);
   background: var(--color-surface-alt);
   border: 1px solid var(--color-border);
@@ -315,7 +347,6 @@
   color: var(--color-text-strong);
 }
 
-/* Active chip — charcoal + warm accent */
 .category-chip.is-active {
   background: var(--color-accent);
   border-color: var(--color-accent);
@@ -338,7 +369,6 @@
   color: #ffffff;
 }
 
-/* Disabled state (defensive — add :disabled to any chip if needed) */
 .category-chip:disabled,
 .category-chip[aria-disabled="true"] {
   opacity: 0.55;
@@ -352,6 +382,23 @@
     font-size: var(--text-sm);
     gap: var(--space-1);
   }
+}
+
+/* ---- Listings shell: top gap below the sticky bar ---- */
+.listings-section {
+  margin-top: var(--space-7);   /* 48px desktop */
+}
+
+@media (max-width: 991px) {
+  .listings-section {
+    margin-top: var(--space-6); /* 32px mobile */
+  }
+}
+
+.listings-shell {
+  border-radius: var(--radius-2xl);
+  overflow: hidden;
+  margin-top: 0;
 }
 
 /* ============================================================
@@ -541,8 +588,8 @@
 }
 
 .card-location {
-  font-size: var(--text-sm);              /* 14px, on scale */
-  color: var(--color-text-muted);         /* AA contrast */
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
   margin: 0 0 var(--space-1) 0;
   line-height: var(--leading-normal);
   display: flex;
@@ -582,7 +629,7 @@
 
 .listing-img.loaded { opacity: 1; }
 
-/* ---- Gallery dots — keep visual size, expand tap target ---- */
+/* ---- Gallery dots — visual size stays, tap target = 44px ---- */
 .gallery-thumbnails {
   position: absolute !important;
   bottom: var(--space-3) !important;
@@ -599,7 +646,6 @@
 }
 
 .gallery-thumbnail {
-  /* Visual size */
   width: 10px;
   height: 10px;
   border-radius: var(--radius-full);
@@ -614,14 +660,13 @@
     width            var(--duration-base) var(--ease-out),
     border-radius    var(--duration-base) var(--ease-out);
   flex-shrink: 0;
-  /* Expand tap target to 44px without changing visual size */
   position: relative;
 }
 
 .gallery-thumbnail::before {
   content: "";
   position: absolute;
-  inset: -17px;           /* (44 - 10) / 2 = 17 */
+  inset: -17px;
   border-radius: var(--radius-full);
 }
 
@@ -729,7 +774,6 @@
   white-space: nowrap;
 }
 
-/* ---- View button: min 44px tap height ---- */
 .card-view-btn {
   display: inline-flex;
   align-items: center;
@@ -759,7 +803,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-6);            /* 32px visual */
+  width: var(--space-6);
   height: var(--space-6);
   border-radius: var(--radius-full);
   background: rgba(198, 40, 40, 0.08);
@@ -804,14 +848,27 @@
 
 /* ============================================================
    06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS
+       (tightened desktop spacing)
    ============================================================ */
 
 .section-block {
-  margin: 0 0 var(--space-7) 0;
+  margin: 0 0 var(--space-6) 0;
   padding: 0;
 }
 
-.section-block:last-child { margin-bottom: var(--space-5); }
+.section-block:last-child {
+  margin-bottom: var(--space-4);
+}
+
+/* Desktop: tighter rhythm between sections */
+@media (min-width: 992px) {
+  .section-block {
+    margin-bottom: var(--space-5);   /* 24px desktop */
+  }
+  .section-block:last-child {
+    margin-bottom: var(--space-3);   /* 12px */
+  }
+}
 
 .section-header {
   display: flex;
@@ -821,6 +878,12 @@
   margin: 0 0 var(--space-4) 0;
   padding: 0 var(--space-2);
   flex-wrap: wrap;
+}
+
+@media (min-width: 992px) {
+  .section-header {
+    margin-bottom: var(--space-3);   /* 12px heading → row gap */
+  }
 }
 
 .section-title-wrap {
@@ -834,7 +897,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--space-7);            /* 48px */
+  width: var(--space-7);
   height: var(--space-7);
   border-radius: var(--radius-lg);
   background: var(--color-bg-muted);
@@ -919,12 +982,18 @@
   gap: var(--space-5);
   overflow-x: auto;
   overflow-y: hidden;
-  padding: var(--space-1) var(--space-2) var(--space-5) var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-3) var(--space-2);
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: #d6d1c4 transparent;
+}
+
+@media (min-width: 992px) {
+  .section-scroll-row {
+    padding-bottom: var(--space-2);   /* 8px — scrollbar clearance only */
+  }
 }
 
 .section-scroll-row::-webkit-scrollbar { height: 6px; }
@@ -1239,10 +1308,8 @@ body.is-scrolled .logo-section {
    ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  /* Kill shimmer animation */
   .listings-skeleton .shimmer::after { animation: none; }
 
-  /* Disable transitions on all interactive components */
   .listings-grid-loading,
   .listings-skeleton.hidden,
   .category-chip,
@@ -1251,11 +1318,11 @@ body.is-scrolled .logo-section {
   .start-hosting-btn,
   .gallery-thumbnail,
   .card-view-btn-icon,
-  .logo-section {
+  .logo-section,
+  .category-bar-shell {
     transition: none !important;
   }
 
-  /* Remove hover transforms */
   .category-chip:hover,
   .category-chip:active,
   .listing-card:hover,
@@ -1264,7 +1331,6 @@ body.is-scrolled .logo-section {
     transform: none !important;
   }
 
-  /* Stop decorative bot & typewriter animations */
   .dancing-bot,
   .bot-head,
   .eye,
@@ -1275,7 +1341,6 @@ body.is-scrolled .logo-section {
     animation: none !important;
   }
 
-  /* Snap scroll rows instead of smooth */
   .section-scroll-row,
   .category-chips-scroll {
     scroll-behavior: auto !important;
@@ -1342,10 +1407,10 @@ body.is-scrolled .logo-section {
 <!-- ============================================
      LISTINGS — grouped by category
      ============================================ -->
-<section>
-  <div style="border-radius:21px; overflow: hidden; margin-top: 5px;">
+<section class="listings-section">
+  <div class="listings-shell">
     <div class="container-fluid">
-
+        
       <!-- SKELETON -->
       <div class="listings-skeleton" id="listingsSkeleton" aria-hidden="true">
         {% for i in "123" %}
@@ -1391,34 +1456,6 @@ body.is-scrolled .logo-section {
         </div>
         {% endif %}
 
-        {# ---------- Safari ---------- #}
-        {% if safari_section %}
-        <div class="section-block">
-          <div class="section-header">
-            <div class="section-title-wrap">
-              <span class="section-title-icon">
-                <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
-              </span>
-              <div class="section-title-text">
-
-                <p class="section-subtitle">Lodges, camps &amp; safari stays</p>
-              </div>
-            </div>
-            <a href="{% url 'safari_list' %}" class="section-view-all">
-              View all Safari
-              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-          </div>
-
-          <div class="section-scroll-row">
-            {% for listing in safari_section %}
-              <div class="section-card">
-                {% include "listings/_listing_card.html" with listing=listing %}
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
 
         {# ---------- Holiday Homes ---------- #}
         {% if holiday_section %}
@@ -1440,6 +1477,35 @@ body.is-scrolled .logo-section {
 
           <div class="section-scroll-row">
             {% for listing in holiday_section %}
+              <div class="section-card">
+                {% include "listings/_listing_card.html" with listing=listing %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+           {# ---------- Safari ---------- #}
+        {% if safari_section %}
+        <div class="section-block">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <span class="section-title-icon">
+                <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
+              </span>
+              <div class="section-title-text">
+
+                <p class="section-subtitle"> Safari Lodges, Camps &amp; Experiences</p>
+              </div>
+            </div>
+            <a href="{% url 'safari_list' %}" class="section-view-all">
+              View all Safari
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="section-scroll-row">
+            {% for listing in safari_section %}
               <div class="section-card">
                 {% include "listings/_listing_card.html" with listing=listing %}
               </div>

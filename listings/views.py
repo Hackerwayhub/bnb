@@ -44,7 +44,7 @@ CATEGORY_MAP = {
     },
     'safari': {
         'transaction_types': ['safari_stay'],
-        'name': 'Safari Lodges & Camps',
+        'name': 'Safari Lodges, Camps & Experiences',
         'tagline': 'Lodges, tented camps & safari stays',
         'icon': 'fa-binoculars',             # was fa-tent
         'accent': '#8B5A2B',

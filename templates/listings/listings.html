@@ -22,6 +22,7 @@
 <!-- ============================================
      CATEGORY CHIP BAR + START HOSTING
      ============================================ -->
+
 <style>
 /* ============================================================
    TABLE OF CONTENTS
@@ -165,7 +166,8 @@
   top: var(--space-2);
   z-index: 50;
   margin: 0;
-  padding: var(--space-4) 0 var(--space-3);   /* was --space-6 (32px) → now --space-3 (12px) */
+  /* MOBILE: add horizontal breathing room so logo/chips never touch the edge */
+  padding: var(--space-4) var(--space-3) var(--space-3);
   border-radius: 0;
   background: transparent;
   border-bottom: 1px solid transparent;
@@ -209,8 +211,13 @@ body.is-scrolled .category-bar-shell {
   align-items: center;
   gap: var(--space-2);
   background: transparent;
-  padding: var(--space-2) var(--space-1);
+  padding: var(--space-2) 0;
   width: 100%;
+}
+
+/* Mobile logo: nudge in from the shell padding so it doesn't feel glued */
+.logo-section {
+  padding-left: var(--space-1);
 }
 
 /* ---- Desktop layout: logo | centered chips | start hosting ---- */
@@ -218,7 +225,7 @@ body.is-scrolled .category-bar-shell {
   .category-bar-shell {
     top: 0;
     margin: 0;
-    padding: var(--space-3) var(--space-4) var(--space-3);   /* was --space-5 (24px) → now --space-3 (12px) */
+    padding: var(--space-3) var(--space-4) var(--space-3);
     border-radius: 0;
     background: transparent;
   }
@@ -275,7 +282,7 @@ body.is-scrolled .category-bar-shell {
   overflow-y: hidden;
   flex: 1 1 auto;
   min-width: 0;
-  padding: var(--space-1);
+  padding: var(--space-1) 0;
   scroll-behavior: smooth;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
@@ -393,18 +400,18 @@ body.is-scrolled .category-bar-shell {
 
 /* ---- Listings shell: top gap below the sticky bar ---- */
 .listings-section {
-  margin-top: var(--space-4);   /* was --space-7 (48px) → now --space-4 (16px) */
+  margin-top: var(--space-4);
 }
 
 @media (min-width: 992px) {
   .listings-section {
-    margin-top: var(--space-4);  /* 16px desktop */
+    margin-top: var(--space-4);
   }
 }
 
 @media (max-width: 991px) {
   .listings-section {
-    margin-top: var(--space-3);  /* 12px mobile */
+    margin-top: var(--space-3);
   }
 }
 
@@ -880,12 +887,10 @@ body.is-scrolled .category-bar-shell {
   }
 }
 
-/* First section starts closer to the bar */
 .section-block:first-child {
   margin-top: 0;
 }
 
-/* First section header top gap reduced */
 .section-block:first-child .section-header {
   margin-top: 0;
 }
@@ -895,14 +900,14 @@ body.is-scrolled .category-bar-shell {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin: 0 0 var(--space-3) 0;   /* was --space-4 (16px) → now --space-3 (12px) */
+  margin: 0 0 var(--space-3) 0;
   padding: 0 var(--space-2);
   flex-wrap: wrap;
 }
 
 @media (min-width: 992px) {
   .section-header {
-    margin-bottom: var(--space-2);   /* 8px desktop */
+    margin-bottom: var(--space-2);
   }
 }
 
@@ -1001,7 +1006,7 @@ body.is-scrolled .category-bar-shell {
   gap: var(--space-5);
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0 var(--space-2) var(--space-3) var(--space-2);   /* was top --space-1 (4px) → now 0 */
+  padding: 0 var(--space-2) var(--space-3) var(--space-2);
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;

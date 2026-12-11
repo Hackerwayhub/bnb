@@ -22,16 +22,17 @@
 <!-- ============================================
      CATEGORY CHIP BAR + START HOSTING
      ============================================ -->
+
 <style>
 /* ============================================================
    TABLE OF CONTENTS
    00. DESIGN TOKENS
    01. BASE / RESET
-   02. CATEGORY CHIP BAR  (desktop separation fix)
+   02. CATEGORY CHIP BAR  (transparent — hairline separator only)
    03. LISTINGS GRID SKELETON
    04. LISTING CARDS + IMAGES
    05. AMENITIES ROW + VIEW BUTTON
-   06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS  (tightened desktop spacing)
+   06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS
    07. NO-LISTINGS BOT + TYPEWRITER
    08. LOGO FADE ON SCROLL
    09. START HOSTING BUTTON
@@ -156,10 +157,10 @@
 }
 
 /* ============================================================
-   02. CATEGORY CHIP BAR — desktop separation fix
+   02. CATEGORY CHIP BAR — transparent, hairline separator only
    ============================================================ */
 
-/* ---- Shell: solid band, hairline border, room below ---- */
+/* ---- Shell: no background, sticky, separator at bottom edge ---- */
 .category-bar-shell {
   position: sticky;
   top: var(--space-2);
@@ -167,22 +168,38 @@
   margin: 0;
   padding: var(--space-4) 0 var(--space-6);
   border-radius: 0;
-  background: var(--color-bg);                 /* solid — prevents bleed-through */
-  border-bottom: 1px solid var(--color-border-subtle);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
-  transition:
-    box-shadow       var(--duration-base) var(--ease-out),
-    border-color     var(--duration-base) var(--ease-out),
-    background-color var(--duration-base) var(--ease-out);
+  background: transparent;              /* NO white background */
+  border-bottom: 1px solid transparent;  /* reserve 1px so layout doesn't jump */
+  transition: border-color var(--duration-base) var(--ease-out);
 }
 
-/* ---- Pinned state: elevate the bar once page is scrolled ---- */
+/* Hairline separator that fades in once the bar is pinned.
+   Sits at the very bottom edge of the shell (below the chips),
+   so it reads as a boundary — not as a card background. */
+.category-bar-shell::after {
+  content: "";
+  position: absolute;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 0;
+  height: 1px;
+  background: var(--color-border-subtle);
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out),
+              background-color var(--duration-base) var(--ease-out);
+  pointer-events: none;
+}
+
+body.is-scrolled .category-bar-shell::after {
+  opacity: 1;
+  background: var(--color-border);
+}
+
+/* Optional: tiny soft shadow floating UP from the hairline
+   (so the pinned bar detaches from listings without a fill).
+   Remove this block entirely if you want the hairline only. */
 body.is-scrolled .category-bar-shell {
-  border-bottom-color: var(--color-border);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 8px 24px -16px rgba(20, 18, 15, 0.22),
-    0 1px 3px rgba(20, 18, 15, 0.05);
+  box-shadow: 0 1px 0 rgba(20, 18, 15, 0.0); /* no-op baseline */
 }
 
 .filters-container {
@@ -209,16 +226,12 @@ body.is-scrolled .category-bar-shell {
     margin: 0;
     padding: var(--space-3) var(--space-4) var(--space-5);
     border-radius: 0;
-    background: var(--color-bg);
-    border-bottom: 1px solid var(--color-border-subtle);
+    background: transparent;
   }
 
-  body.is-scrolled .category-bar-shell {
-    border-bottom-color: var(--color-border);
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.9) inset,
-      0 10px 28px -18px rgba(20, 18, 15, 0.25),
-      0 1px 3px rgba(20, 18, 15, 0.06);
+  .category-bar-shell::after {
+    left: var(--space-5);
+    right: var(--space-5);
   }
 
   .filters-container {
@@ -629,7 +642,6 @@ body.is-scrolled .category-bar-shell {
 
 .listing-img.loaded { opacity: 1; }
 
-/* ---- Gallery dots — visual size stays, tap target = 44px ---- */
 .gallery-thumbnails {
   position: absolute !important;
   bottom: var(--space-3) !important;
@@ -848,7 +860,6 @@ body.is-scrolled .category-bar-shell {
 
 /* ============================================================
    06. SECTION HEADINGS + HORIZONTAL SCROLL ROWS
-       (tightened desktop spacing)
    ============================================================ */
 
 .section-block {
@@ -860,7 +871,6 @@ body.is-scrolled .category-bar-shell {
   margin-bottom: var(--space-4);
 }
 
-/* Desktop: tighter rhythm between sections */
 @media (min-width: 992px) {
   .section-block {
     margin-bottom: var(--space-5);   /* 24px desktop */
@@ -882,7 +892,7 @@ body.is-scrolled .category-bar-shell {
 
 @media (min-width: 992px) {
   .section-header {
-    margin-bottom: var(--space-3);   /* 12px heading → row gap */
+    margin-bottom: var(--space-3);
   }
 }
 
@@ -976,7 +986,6 @@ body.is-scrolled .category-bar-shell {
   transform: translateX(2px);
 }
 
-/* ---- Horizontal scroll row ---- */
 .section-scroll-row {
   display: flex;
   gap: var(--space-5);
@@ -992,7 +1001,7 @@ body.is-scrolled .category-bar-shell {
 
 @media (min-width: 992px) {
   .section-scroll-row {
-    padding-bottom: var(--space-2);   /* 8px — scrollbar clearance only */
+    padding-bottom: var(--space-2);
   }
 }
 
@@ -1319,7 +1328,7 @@ body.is-scrolled .logo-section {
   .gallery-thumbnail,
   .card-view-btn-icon,
   .logo-section,
-  .category-bar-shell {
+  .category-bar-shell::after {
     transition: none !important;
   }
 
@@ -1410,7 +1419,6 @@ body.is-scrolled .logo-section {
 <section class="listings-section">
   <div class="listings-shell">
     <div class="container-fluid">
-        
       <!-- SKELETON -->
       <div class="listings-skeleton" id="listingsSkeleton" aria-hidden="true">
         {% for i in "123" %}

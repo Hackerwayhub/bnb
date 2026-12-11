@@ -42,15 +42,6 @@ CATEGORY_MAP = {
         'seo_heading': 'BnB, Staycations & Holiday Homes in Kenya',
         'url_name': 'bnb_list',
     },
-    'safari': {
-        'transaction_types': ['safari_stay'],
-        'name': 'Safari Lodges, Camps & Experiences',
-        'tagline': 'Lodges, tented camps & safari stays',
-        'icon': 'fa-binoculars',             # was fa-tent
-        'accent': '#8B5A2B',
-        'seo_heading': 'Safari Lodges & Camps in Kenya',
-        'url_name': 'safari_list',
-    },
     'holiday': {
         'transaction_types': ['holiday_home'],
         'name': 'Holiday Homes',
@@ -59,6 +50,16 @@ CATEGORY_MAP = {
         'accent': '#2E7D32',
         'seo_heading': 'Holiday Homes in Kenya',
         'url_name': 'holiday_homes_list',
+    },
+
+    'safari': {
+        'transaction_types': ['safari_stay'],
+        'name': 'Safari Lodges, Camps & Experiences',
+        'tagline': 'Lodges, tented camps & safari stays',
+        'icon': 'fa-binoculars',  # was fa-tent
+        'accent': '#8B5A2B',
+        'seo_heading': 'Safari Lodges & Camps in Kenya',
+        'url_name': 'safari_list',
     },
 }
 

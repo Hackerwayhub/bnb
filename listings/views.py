@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 CATEGORY_MAP = {
     'bnb': {
         'transaction_types': ['shortlet', 'bnb'],
-        'name': 'BnB & Staycations',
+        'name': 'BnB ',
         'tagline': 'Studios, apartments & city stays',
         'icon': 'fa-building-user',          # was fa-house-chimney
         'accent': '#D32F2F',

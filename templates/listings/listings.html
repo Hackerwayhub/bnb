@@ -22,7 +22,6 @@
 <!-- ============================================
      CATEGORY CHIP BAR + START HOSTING
      ============================================ -->
-
 <style>
 /* ============================================================
    TABLE OF CONTENTS
@@ -166,16 +165,14 @@
   top: var(--space-2);
   z-index: 50;
   margin: 0;
-  padding: var(--space-4) 0 var(--space-6);
+  padding: var(--space-4) 0 var(--space-3);   /* was --space-6 (32px) → now --space-3 (12px) */
   border-radius: 0;
-  background: transparent;              /* NO white background */
-  border-bottom: 1px solid transparent;  /* reserve 1px so layout doesn't jump */
+  background: transparent;
+  border-bottom: 1px solid transparent;
   transition: border-color var(--duration-base) var(--ease-out);
 }
 
-/* Hairline separator that fades in once the bar is pinned.
-   Sits at the very bottom edge of the shell (below the chips),
-   so it reads as a boundary — not as a card background. */
+/* Hairline separator that fades in once the bar is pinned */
 .category-bar-shell::after {
   content: "";
   position: absolute;
@@ -195,11 +192,8 @@ body.is-scrolled .category-bar-shell::after {
   background: var(--color-border);
 }
 
-/* Optional: tiny soft shadow floating UP from the hairline
-   (so the pinned bar detaches from listings without a fill).
-   Remove this block entirely if you want the hairline only. */
 body.is-scrolled .category-bar-shell {
-  box-shadow: 0 1px 0 rgba(20, 18, 15, 0.0); /* no-op baseline */
+  box-shadow: 0 1px 0 rgba(20, 18, 15, 0.0);
 }
 
 .filters-container {
@@ -224,7 +218,7 @@ body.is-scrolled .category-bar-shell {
   .category-bar-shell {
     top: 0;
     margin: 0;
-    padding: var(--space-3) var(--space-4) var(--space-5);
+    padding: var(--space-3) var(--space-4) var(--space-3);   /* was --space-5 (24px) → now --space-3 (12px) */
     border-radius: 0;
     background: transparent;
   }
@@ -399,12 +393,18 @@ body.is-scrolled .category-bar-shell {
 
 /* ---- Listings shell: top gap below the sticky bar ---- */
 .listings-section {
-  margin-top: var(--space-7);   /* 48px desktop */
+  margin-top: var(--space-4);   /* was --space-7 (48px) → now --space-4 (16px) */
+}
+
+@media (min-width: 992px) {
+  .listings-section {
+    margin-top: var(--space-4);  /* 16px desktop */
+  }
 }
 
 @media (max-width: 991px) {
   .listings-section {
-    margin-top: var(--space-6); /* 32px mobile */
+    margin-top: var(--space-3);  /* 12px mobile */
   }
 }
 
@@ -873,11 +873,21 @@ body.is-scrolled .category-bar-shell {
 
 @media (min-width: 992px) {
   .section-block {
-    margin-bottom: var(--space-5);   /* 24px desktop */
+    margin-bottom: var(--space-5);
   }
   .section-block:last-child {
-    margin-bottom: var(--space-3);   /* 12px */
+    margin-bottom: var(--space-3);
   }
+}
+
+/* First section starts closer to the bar */
+.section-block:first-child {
+  margin-top: 0;
+}
+
+/* First section header top gap reduced */
+.section-block:first-child .section-header {
+  margin-top: 0;
 }
 
 .section-header {
@@ -885,14 +895,14 @@ body.is-scrolled .category-bar-shell {
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-4);
-  margin: 0 0 var(--space-4) 0;
+  margin: 0 0 var(--space-3) 0;   /* was --space-4 (16px) → now --space-3 (12px) */
   padding: 0 var(--space-2);
   flex-wrap: wrap;
 }
 
 @media (min-width: 992px) {
   .section-header {
-    margin-bottom: var(--space-3);
+    margin-bottom: var(--space-2);   /* 8px desktop */
   }
 }
 
@@ -991,7 +1001,7 @@ body.is-scrolled .category-bar-shell {
   gap: var(--space-5);
   overflow-x: auto;
   overflow-y: hidden;
-  padding: var(--space-1) var(--space-2) var(--space-3) var(--space-2);
+  padding: 0 var(--space-2) var(--space-3) var(--space-2);   /* was top --space-1 (4px) → now 0 */
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
@@ -1027,7 +1037,7 @@ body.is-scrolled .category-bar-shell {
 @media (max-width: 640px) {
   .section-scroll-row {
     gap: var(--space-3);
-    padding: var(--space-1) var(--space-1) var(--space-4) var(--space-1);
+    padding: 0 var(--space-1) var(--space-4) var(--space-1);
   }
   .section-card { width: 260px; }
   .section-title-icon {

@@ -1472,7 +1472,7 @@ body.is-scrolled .logo-section {
           <div class="section-scroll-row">
             {% for listing in bnb_section %}
               <div class="section-card">
-                {% include "listings/_listing_card.html" with listing=listing %}
+                {% include "listings/partial_card.html" with listing=listing %}
               </div>
             {% endfor %}
           </div>
@@ -1501,7 +1501,7 @@ body.is-scrolled .logo-section {
           <div class="section-scroll-row">
             {% for listing in holiday_section %}
               <div class="section-card">
-                {% include "listings/_listing_card.html" with listing=listing %}
+               {% include "listings/partial_card.html" with listing=listing %}
               </div>
             {% endfor %}
           </div>
@@ -1530,7 +1530,7 @@ body.is-scrolled .logo-section {
           <div class="section-scroll-row">
             {% for listing in safari_section %}
               <div class="section-card">
-                {% include "listings/_listing_card.html" with listing=listing %}
+               {% include "listings/partial_card.html" with listing=listing %}
               </div>
             {% endfor %}
           </div>
@@ -1545,7 +1545,7 @@ body.is-scrolled .logo-section {
         {% if listings %}
           {% for listing in listings %}
             <div class="col-md-4 col-sm-6 mb-4" style="margin-bottom:15px !important;">
-              {% include "listings/listingcard.html" with listing=listing %}
+              {% include "listings/_listing_card.html" with listing=listing %}
             </div>
           {% endfor %}
         {% else %}

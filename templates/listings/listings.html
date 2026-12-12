@@ -1545,7 +1545,7 @@ body.is-scrolled .logo-section {
         {% if listings %}
           {% for listing in listings %}
             <div class="col-md-4 col-sm-6 mb-4" style="margin-bottom:15px !important;">
-              {% include "listings/_listing_card.html" with listing=listing %}
+              {% include "listings/listingcard.html" with listing=listing %}
             </div>
           {% endfor %}
         {% else %}

@@ -1317,7 +1317,16 @@ body.is-scrolled .logo-section {
 <div class="category-bar-shell">
   <div class="filters-container">
 
-
+     <!-- Logo — left on desktop, centered on mobile -->
+    <div class="logo-section" data-nosnippet>
+      <a href="{% url 'home' %}" class="filter-logo-link"
+         style="text-decoration:none;display:flex;align-items:center;gap:6px;">
+        <img src="{% static 'images/android-chrome-192x192.png' %}"
+             alt="bnb.co.ke"
+             data-nosnippet
+             style="height:26px;width:auto;display:block !important;object-fit:contain;">
+      </a>
+    </div>
     <!-- Category chips + Start Hosting -->
     <div class="category-bar">
       <div class="category-chips-scroll" id="categoryChipsScroll" aria-label="Filter by category">

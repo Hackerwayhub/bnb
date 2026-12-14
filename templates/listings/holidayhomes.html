@@ -529,7 +529,7 @@
 
 
 /* ============================================================
-   SEARCH BAR — HIDE ON SCROLL UP, SHOW ON SCROLL DOWN
+   SEARCH BAR — HIDE ON SCROLL DOWN, SHOW ON SCROLL UP
    ============================================================ */
 
 .search-pill-shell {
@@ -545,8 +545,8 @@
   max-height: 120px;
 }
 
-/* Scrolled UP → collapse the search bar out of the layout */
-body.is-scrolled-up .search-pill-shell {
+/* Scrolled DOWN → collapse the search bar (out of the way while browsing) */
+body.is-scrolled-down .search-pill-shell {
   max-height: 0;
   opacity: 0;
   transform: translateY(-8px);
@@ -556,16 +556,16 @@ body.is-scrolled-up .search-pill-shell {
   pointer-events: none;
 }
 
-/* Scrolled DOWN → ensure it's visible */
-body.is-scrolled-down .search-pill-shell {
+/* Scrolled UP → reveal the search bar (user wants to search again) */
+body.is-scrolled-up .search-pill-shell {
   max-height: 120px;
   opacity: 1;
   transform: translateY(0);
   pointer-events: auto;
 }
 
-/* Keep visible while the user is interacting with the search */
-body.is-scrolled-up .search-pill-shell:focus-within {
+/* Never hide while the user is actively typing in it */
+body.is-scrolled-down .search-pill-shell:focus-within {
   max-height: 120px;
   opacity: 1;
   transform: translateY(0);
@@ -2271,11 +2271,11 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.classList.add('is-scrolled');
 
     if (delta > DELTA_THRESHOLD) {
-      // Scrolling DOWN → show search bar
+      // Scrolling DOWN → hide search bar (reading more listings)
       document.body.classList.remove('is-scrolled-up');
       document.body.classList.add('is-scrolled-down');
     } else if (delta < -DELTA_THRESHOLD) {
-      // Scrolling UP → hide search bar
+      // Scrolling UP → show search bar (user wants to search again)
       document.body.classList.remove('is-scrolled-down');
       document.body.classList.add('is-scrolled-up');
     }
@@ -2293,8 +2293,6 @@ document.addEventListener('DOMContentLoaded', function () {
   updateOnScroll();
 })();
 </script>
-
-
 
 {% endblock %}
 

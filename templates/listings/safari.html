@@ -1871,13 +1871,25 @@ document.addEventListener('DOMContentLoaded', function () {
     },
   };
 
-  // Hidden input for category still exists in the template (used by chips / submit)
   const categoryHidden = document.getElementById('psCategoryValue');
 
-  let LOCATIONS = [], CATEGORIES = [], PROPERTY_TYPES = [];
-  try { LOCATIONS      = JSON.parse(document.getElementById('ps-locations-data').textContent || '[]'); } catch (e) {}
-  try { CATEGORIES     = JSON.parse(document.getElementById('ps-categories-data').textContent || '[]'); } catch (e) {}
-  try { PROPERTY_TYPES = JSON.parse(document.getElementById('ps-property-types-data').textContent || '[]'); } catch (e) {}
+  // ---- Safe JSON load helpers -------------------------------------------
+  function readJson(id) {
+    const el = document.getElementById(id);
+    if (!el) return [];
+    const raw = (el.textContent || '').trim();
+    if (!raw || raw === 'null') return [];
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  let LOCATIONS      = readJson('ps-locations-data');
+  let CATEGORIES     = readJson('ps-categories-data');
+  let PROPERTY_TYPES = readJson('ps-property-types-data');
 
   const propertyItems = PROPERTY_TYPES.map(p =>
     Array.isArray(p) ? { code: p[0], name: p[1] } : { code: p.code, name: p.name }
@@ -1940,13 +1952,11 @@ document.addEventListener('DOMContentLoaded', function () {
       parts.push('</div>');
     }
 
-    // Only show the group relevant to the active segment
     if (segment === 'location') {
       addGroup('Locations', LOCATIONS, () => 'fa-location-dot', it => pickLocation(it));
     } else if (segment === 'property') {
       addGroup('Property types', propertyItems, () => 'fa-house', it => pickProperty(it));
     } else {
-      // Fallback: show both (shouldn't normally happen)
       addGroup('Locations',      LOCATIONS,      () => 'fa-location-dot', it => pickLocation(it));
       addGroup('Property types', propertyItems,  () => 'fa-house',        it => pickProperty(it));
     }
@@ -1978,18 +1988,34 @@ document.addEventListener('DOMContentLoaded', function () {
     updateSubmitButton();
   }
 
+  // ---- Prefill: hidden inputs first, then query string as fallback ------
   (function prefill() {
-    if (!fields.location.input || !fields.location.hidden) return;
-    const locSlug = fields.location.hidden.value;
-    if (locSlug && locSlug !== 'all') {
-      const m = LOCATIONS.find(l => (l.slug || l.code) === locSlug);
-      if (m) fields.location.input.value = m.name;
+    const qs = new URLSearchParams(window.location.search);
+
+    if (fields.location.input && fields.location.hidden) {
+      let locSlug = fields.location.hidden.value || qs.get('location') || '';
+      if (!locSlug || locSlug === 'all') locSlug = '';
+      fields.location.hidden.value = locSlug;
+      if (locSlug) {
+        const m = LOCATIONS.find(l => (l.slug || l.code) === locSlug);
+        fields.location.input.value = m ? m.name : locSlug;
+      }
     }
-    const propCode = fields.property.hidden.value;
-    if (propCode) {
-      const m = propertyItems.find(p => p.code === propCode);
-      if (m) fields.property.input.value = m.name;
+
+    if (fields.property.input && fields.property.hidden) {
+      let propCode = fields.property.hidden.value || qs.get('property_type') || '';
+      fields.property.hidden.value = propCode;
+      if (propCode) {
+        const m = propertyItems.find(p => p.code === propCode);
+        fields.property.input.value = m ? m.name : propCode;
+      }
     }
+
+    if (categoryHidden) {
+      const cat = categoryHidden.value || qs.get('category') || '';
+      categoryHidden.value = (!cat || cat === 'all') ? '' : cat;
+    }
+
     updateSubmitButton();
   })();
 
@@ -2052,20 +2078,21 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   });
 
+  // ---- SUBMIT: stay on the current path so the bar stays with results ---
   form.addEventListener('submit', e => {
     e.preventDefault();
     const params = new URLSearchParams();
-    const loc  = fields.location.hidden.value;
-    const cat  = categoryHidden ? categoryHidden.value : '';
-    const prop = fields.property.hidden.value;
+
+    const loc  = (fields.location.hidden.value || '').trim();
+    const cat  = (categoryHidden ? categoryHidden.value : '').trim();
+    const prop = (fields.property.hidden.value || '').trim();
+
     if (loc && loc !== 'all') params.set('location', loc);
     if (cat && cat !== 'all') params.set('category', cat);
-    if (prop) params.set('property_type', prop);
+    if (prop)                 params.set('property_type', prop);
 
-    const locMatch = LOCATIONS.find(l => (l.slug || l.code) === loc);
-    const basePath = locMatch ? locMatch.url : window.location.pathname;
     const qs = params.toString();
-    window.location.href = basePath + (qs ? '?' + qs : '');
+    window.location.href = window.location.pathname + (qs ? '?' + qs : '');
   });
 })();
 </script>

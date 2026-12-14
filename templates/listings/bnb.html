@@ -1929,7 +1929,6 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
-
 <script>
 /* ---------- PROGRESSIVE SEARCH (location + property) ---------- */
 (function () {
@@ -1969,13 +1968,55 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  let LOCATIONS      = readJson('ps-locations-data');
+  // Normalize whatever the view serialized into {code, name} objects.
+  // Handles: list of 2-tuples, list of dicts (code/name, value/label, slug/title, id),
+  // dict serialized as object (fallback), and drops anything without a usable name.
+  function normalizeLocation(x) {
+    if (Array.isArray(x)) {
+      return { slug: x[0], code: x[1] || x[0], name: x[1] || x[0] };
+    }
+    if (x && typeof x === 'object') {
+      return {
+        slug: x.slug || x.code || x.value || x.id || '',
+        code: x.code || x.slug || x.value || x.id || '',
+        name: x.name || x.label || x.title || x.slug || x.code || x.value || '',
+      };
+    }
+    return null;
+  }
+
+  function normalizeProperty(x) {
+    if (Array.isArray(x)) {
+      return { code: x[0], name: x[1] || x[0] };
+    }
+    if (x && typeof x === 'object') {
+      return {
+        code: x.code || x.value || x.slug || x.id || '',
+        name: x.name || x.label || x.title || x.code || x.value || '',
+      };
+    }
+    return null;
+  }
+
+  let LOCATIONS      = readJson('ps-locations-data').map(normalizeLocation).filter(x => x && x.name);
   let CATEGORIES     = readJson('ps-categories-data');
   let PROPERTY_TYPES = readJson('ps-property-types-data');
 
-  const propertyItems = PROPERTY_TYPES.map(p =>
-    Array.isArray(p) ? { code: p[0], name: p[1] } : { code: p.code, name: p.name }
-  );
+  // If the view serialized PROPERTY_TYPES as a dict (object), readJson returns []
+  // above. Try to recover by reading it as an object and converting to pairs.
+  if (!PROPERTY_TYPES.length) {
+    const ptEl = document.getElementById('ps-property-types-data');
+    if (ptEl) {
+      try {
+        const parsed = JSON.parse((ptEl.textContent || '').trim());
+        if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
+          PROPERTY_TYPES = Object.entries(parsed).map(([k, v]) => [k, v]);
+        }
+      } catch (e) { /* ignore */ }
+    }
+  }
+
+  const propertyItems = PROPERTY_TYPES.map(normalizeProperty).filter(x => x && x.name);
 
   let activeSegment = null;
   let focusedIndex  = -1;
@@ -2005,7 +2046,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function highlight(name, term) {
     if (!term) return escapeHtml(name);
-    const i = name.toLowerCase().indexOf(term.toLowerCase());
+    const i = String(name).toLowerCase().indexOf(term.toLowerCase());
     if (i < 0) return escapeHtml(name);
     return escapeHtml(name.slice(0, i)) +
            '<mark>' + escapeHtml(name.slice(i, i + term.length)) + '</mark>' +
@@ -2018,7 +2059,8 @@ document.addEventListener('DOMContentLoaded', function () {
     currentItems = [];
 
     function addGroup(title, items, iconResolver, onPick) {
-      const filtered = items.filter(it => !t || it.name.toLowerCase().includes(t));
+      const safeItems = (items || []).filter(it => it && it.name);
+      const filtered = safeItems.filter(it => !t || String(it.name).toLowerCase().includes(t));
       if (!filtered.length) return;
       parts.push(`<div class="suggestion-group"><div class="suggestion-group__title">${title}</div>`);
       filtered.slice(0, 8).forEach(it => {

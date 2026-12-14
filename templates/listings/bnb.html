@@ -528,52 +528,71 @@
 
 /* ============================================================
    SEARCH BAR — HIDE ON SCROLL DOWN, SHOW ON SCROLL UP
+   NOTE: we animate the pill itself, not the shell, so the
+   absolutely-positioned suggestions dropdown is never clipped.
    ============================================================ */
 
 .search-pill-shell {
+  /* No overflow:hidden here — the dropdown must be able to extend below */
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity   0.24s ease;
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+.search-pill {
   transition:
     transform  0.28s cubic-bezier(0.4, 0, 0.2, 1),
     opacity    0.24s ease,
     max-height 0.28s cubic-bezier(0.4, 0, 0.2, 1),
     margin     0.28s cubic-bezier(0.4, 0, 0.2, 1),
-    padding    0.28s cubic-bezier(0.4, 0, 0.2, 1);
+    padding    0.28s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
   overflow: hidden;
-  transform-origin: top center;
-  will-change: transform, opacity, max-height;
   max-height: 120px;
 }
 
-/* Scrolled DOWN → collapse the search bar (out of the way while browsing) */
+/* Scrolled DOWN → collapse the search pill (out of the way while browsing) */
 body.is-scrolled-down .search-pill-shell {
-  max-height: 0;
-  opacity: 0;
   transform: translateY(-8px);
-  margin-top: 0;
-  padding-top: 0;
-  padding-bottom: 0;
+  opacity: 0;
   pointer-events: none;
 }
 
-/* Scrolled UP → reveal the search bar (user wants to search again) */
+body.is-scrolled-down .search-pill {
+  max-height: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  border-width: 0;
+}
+
+/* Scrolled UP → reveal the search pill (user wants to search again) */
 body.is-scrolled-up .search-pill-shell {
-  max-height: 120px;
-  opacity: 1;
   transform: translateY(0);
+  opacity: 1;
   pointer-events: auto;
 }
 
-/* Never hide while the user is actively typing in it */
-body.is-scrolled-down .search-pill-shell:focus-within {
+body.is-scrolled-up .search-pill {
   max-height: 120px;
-  opacity: 1;
+}
+
+/* Never hide while the user is actively interacting with the search */
+body.is-scrolled-down .search-pill-shell:focus-within {
   transform: translateY(0);
+  opacity: 1;
   pointer-events: auto;
+}
+body.is-scrolled-down .search-pill-shell:focus-within .search-pill {
+  max-height: 120px;
+  border-width: 1px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-pill-shell { transition: none !important; }
+  .search-pill-shell,
+  .search-pill { transition: none !important; }
 }
-
 /* 03. LISTINGS GRID SKELETON */
 
 .listings-skeleton {
@@ -1929,6 +1948,7 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 </script>
+
 <script>
 /* ---------- PROGRESSIVE SEARCH (location + property) ---------- */
 (function () {
@@ -1968,55 +1988,13 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }
 
-  // Normalize whatever the view serialized into {code, name} objects.
-  // Handles: list of 2-tuples, list of dicts (code/name, value/label, slug/title, id),
-  // dict serialized as object (fallback), and drops anything without a usable name.
-  function normalizeLocation(x) {
-    if (Array.isArray(x)) {
-      return { slug: x[0], code: x[1] || x[0], name: x[1] || x[0] };
-    }
-    if (x && typeof x === 'object') {
-      return {
-        slug: x.slug || x.code || x.value || x.id || '',
-        code: x.code || x.slug || x.value || x.id || '',
-        name: x.name || x.label || x.title || x.slug || x.code || x.value || '',
-      };
-    }
-    return null;
-  }
-
-  function normalizeProperty(x) {
-    if (Array.isArray(x)) {
-      return { code: x[0], name: x[1] || x[0] };
-    }
-    if (x && typeof x === 'object') {
-      return {
-        code: x.code || x.value || x.slug || x.id || '',
-        name: x.name || x.label || x.title || x.code || x.value || '',
-      };
-    }
-    return null;
-  }
-
-  let LOCATIONS      = readJson('ps-locations-data').map(normalizeLocation).filter(x => x && x.name);
+  let LOCATIONS      = readJson('ps-locations-data');
   let CATEGORIES     = readJson('ps-categories-data');
   let PROPERTY_TYPES = readJson('ps-property-types-data');
 
-  // If the view serialized PROPERTY_TYPES as a dict (object), readJson returns []
-  // above. Try to recover by reading it as an object and converting to pairs.
-  if (!PROPERTY_TYPES.length) {
-    const ptEl = document.getElementById('ps-property-types-data');
-    if (ptEl) {
-      try {
-        const parsed = JSON.parse((ptEl.textContent || '').trim());
-        if (parsed && !Array.isArray(parsed) && typeof parsed === 'object') {
-          PROPERTY_TYPES = Object.entries(parsed).map(([k, v]) => [k, v]);
-        }
-      } catch (e) { /* ignore */ }
-    }
-  }
-
-  const propertyItems = PROPERTY_TYPES.map(normalizeProperty).filter(x => x && x.name);
+  const propertyItems = PROPERTY_TYPES.map(p =>
+    Array.isArray(p) ? { code: p[0], name: p[1] } : { code: p.code, name: p.name }
+  );
 
   let activeSegment = null;
   let focusedIndex  = -1;
@@ -2046,7 +2024,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function highlight(name, term) {
     if (!term) return escapeHtml(name);
-    const i = String(name).toLowerCase().indexOf(term.toLowerCase());
+    const i = name.toLowerCase().indexOf(term.toLowerCase());
     if (i < 0) return escapeHtml(name);
     return escapeHtml(name.slice(0, i)) +
            '<mark>' + escapeHtml(name.slice(i, i + term.length)) + '</mark>' +
@@ -2059,8 +2037,7 @@ document.addEventListener('DOMContentLoaded', function () {
     currentItems = [];
 
     function addGroup(title, items, iconResolver, onPick) {
-      const safeItems = (items || []).filter(it => it && it.name);
-      const filtered = safeItems.filter(it => !t || String(it.name).toLowerCase().includes(t));
+      const filtered = items.filter(it => !t || it.name.toLowerCase().includes(t));
       if (!filtered.length) return;
       parts.push(`<div class="suggestion-group"><div class="suggestion-group__title">${title}</div>`);
       filtered.slice(0, 8).forEach(it => {

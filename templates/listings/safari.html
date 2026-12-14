@@ -66,7 +66,6 @@
   padding: 8px 4px;
   width: 100%;
 }
-
 @media (min-width: 992px) {
   .filters-container {
     /* Stack chips above the search bar on desktop too */
@@ -93,13 +92,19 @@
     padding: 0 20px;
   }
 
+  .search-pill-shell {
+    order: 3;              /* <-- forces the search bar BELOW the chips */
+    flex: 0 0 auto;
+    width: 100%;
+  }
+
   .category-chips-scroll {
     flex: 0 1 auto;
     justify-content: center;
   }
 
   .start-hosting-btn {
-    order: 3;
+    order: 4;
     flex: 0 0 auto;
     display: inline-flex;
   }

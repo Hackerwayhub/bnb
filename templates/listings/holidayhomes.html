@@ -78,12 +78,14 @@
   }
 
   .logo-section {
-    order: 1;
-    flex: 0 0 auto;
-    justify-content: flex-start;
-    width: auto;
-    padding-left: 6px;
-  }
+  order: 1;
+  flex: 0 0 auto;
+  align-self: flex-start;   /* pin to the left in the column flex container */
+  justify-content: flex-start;
+  width: auto;
+  padding-left: 6px;
+  margin-right: auto;       /* pushes everything else to the right */
+}
 
   .category-bar {
     order: 2;
@@ -1178,6 +1180,10 @@
   max-height: 60px;
   opacity: 1;
   overflow: visible;
+  /* Mobile: nudge the logo in from the screen edge */
+  padding-left: 12px;
+  margin-right: auto;      /* keep it on the left even in a centered column */
+  align-self: flex-start;  /* override .filters-container align-items:center */
 }
 
 body.is-scrolled .logo-section {

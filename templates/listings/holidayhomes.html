@@ -1316,14 +1316,6 @@ body.is-scrolled .logo-section {
     <div class="category-bar">
       <div class="category-chips-scroll" id="categoryChipsScroll" aria-label="Filter by category">
 
-        <a href="{% url 'home' %}"
-           class="category-chip {% if not current_filters.category or current_filters.category == 'all' %}is-active{% endif %}"
-           data-category=""
-           style="--chip-accent: #e0c79a;">
-          <i class="fa-solid fa-compass" aria-hidden="true"></i>
-          <span>Explore</span>
-        </a>
-
         {% for cat in categories %}
           <a href="{{ cat.href }}"
              class="category-chip {% if current_filters.category == cat.code %}is-active{% endif %}"

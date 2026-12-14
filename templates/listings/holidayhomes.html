@@ -73,43 +73,55 @@
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 14px;
-    padding: 6px 4px;
+    gap: 8px;                /* was 14px → tighter between logo / chips / search */
+    padding: 2px 4px;        /* was 6px 4px → less top/bottom */
   }
 
   .logo-section {
-  order: 1;
-  flex: 0 0 auto;
-  align-self: flex-start;   /* pin to the left in the column flex container */
-  justify-content: flex-start;
-  width: auto;
-  padding-left: 6px;
-  margin-right: auto;       /* pushes everything else to the right */
-}
+    order: 1;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    justify-content: flex-start;
+    width: auto;
+    padding-left: 6px;
+    margin-right: auto;
+    margin-bottom: 0;        /* no extra gap below the logo */
+  }
 
   .category-bar {
     order: 2;
     flex: 0 0 auto;
     width: 100%;
     justify-content: center;
-    padding: 0 20px;
-  }
-
-  .search-pill-shell {
-    order: 3;              /* <-- forces the search bar BELOW the chips */
-    flex: 0 0 auto;
-    width: 100%;
+    padding: 0 20px;         /* was 0 20px → drop the 8px vertical padding */
   }
 
   .category-chips-scroll {
     flex: 0 1 auto;
     justify-content: center;
+    padding: 2px 2px;        /* was 4px 2px → tighter vertically */
+  }
+
+  .search-pill-shell {
+    order: 3;
+    flex: 0 0 auto;
+    width: 100%;
+    margin-top: 0;           /* remove the base 4px auto 0 top margin */
   }
 
   .start-hosting-btn {
     order: 4;
     flex: 0 0 auto;
     display: inline-flex;
+  }
+}
+
+@media (min-width: 992px) {
+  .category-bar-shell {
+    top: 6px;                /* was 12px → pins higher, feels less floaty */
+    margin: 4px 9px 12px 9px;/* was 9px 9px 20px 9px → less top/bottom margin */
+    padding-top: 2px;        /* was 6px */
+    padding-bottom: 2px;     /* was 6px */
   }
 }
 

@@ -85,7 +85,6 @@ img, iframe, video {
 
 /* ============================================
    PROPERTY HEADER
-   (container vs. actual h1 styling separated)
    ============================================ */
 .property-header {
   margin-bottom: 8px;
@@ -105,15 +104,23 @@ img, iframe, video {
   overflow-wrap: break-word;
 }
 
+.property-header h1 .title-text {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
 .verified-badge {
   color: #34a853;
-  font-size: 0.95em;
+  font-size: 0.85em;
   display: inline-flex;
   align-items: center;
   flex-shrink: 0;
+  line-height: 1;
+  position: relative;
+  top: 0.04em;
 }
 
-/* Meta row — single line on desktop, ellipsis for long addresses */
+/* Meta row — single line always, truncate when long */
 .property-meta {
   display: flex;
   flex-wrap: nowrap;
@@ -131,6 +138,8 @@ img, iframe, video {
   gap: 6px;
   min-width: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .meta-item i {
@@ -140,14 +149,13 @@ img, iframe, video {
 }
 
 .meta-item.location-item {
-  flex-shrink: 1;
+  flex: 0 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .meta-item.address-item {
-  flex-shrink: 1;
-  max-width: 40%;
+  flex: 1 1 auto;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -156,7 +164,7 @@ img, iframe, video {
 .location-icon { color: #FF0000; }
 
 /* ============================================
-   IMAGE GALLERY (aspect-ratio based)
+   IMAGE GALLERY
    ============================================ */
 .image-gallery-section { margin-bottom: 30px; }
 
@@ -498,29 +506,8 @@ img, iframe, video {
   .detail-items-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-/* Tablet: hide the address from the meta row so location stays on one line */
-@media (min-width: 481px) and (max-width: 767px) {
-  .meta-item.address-item { display: none; }
-}
-
 @media (max-width: 480px) {
   .listing-detail-container { padding: 12px; }
-
-  /* On phones, stack meta items vertically — intentional, not accidental wrap */
-  .property-meta {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .meta-item {
-    white-space: normal;
-    width: 100%;
-  }
-  .meta-item.address-item {
-    max-width: 100%;
-    display: flex;
-  }
-
   .thumbnail-container { grid-template-columns: repeat(2, 1fr); }
   .property-type-badge { top: 12px; right: 12px; font-size: 0.8rem; padding: 6px 12px; }
   .detail-items-grid { grid-template-columns: 1fr; gap: 16px; }
@@ -530,6 +517,8 @@ img, iframe, video {
   .btn { padding: 14px; font-size: 0.95rem; }
   .reviews-grid { grid-template-columns: 1fr; }
   .info-grid { grid-template-columns: 1fr; }
+  /* Meta stays on one line on mobile too — just truncates harder */
+  .property-meta { gap: 10px; font-size: 0.85rem; }
 }
 
 @media (min-width: 481px) and (max-width: 767px) {
@@ -768,7 +757,6 @@ img, iframe, video {
 
   <!-- ============================================
        MOBILE STICKY BOOKING BAR
-       Visible only on small screens (< 1024px).
        ============================================ -->
   <div class="mobile-booking-bar" role="region" aria-label="Quick booking">
 
@@ -823,7 +811,7 @@ img, iframe, video {
       <!-- Property Title and Location -->
       <div class="property-header">
         <h1>
-          {{ listing.title }}
+          <span class="title-text">{{ listing.title }}</span>
           {% if listing.is_verified %}
           <span class="verified-badge" title="Verified property">
             <i class="fa fa-check-circle" aria-hidden="true"></i>
@@ -837,9 +825,9 @@ img, iframe, video {
             {{ listing.get_location_display }}, {{ listing.specific_location }}
           </span>
           {% if listing.address %}
-          <span class="meta-item address-item">
+          <span class="meta-item address-item" title="{{ listing.address }}">
             <i class="fa fa-address-card" aria-hidden="true"></i>
-            {{ listing.address|truncatechars:30 }}
+            {{ listing.address }}
           </span>
           {% endif %}
         </div>

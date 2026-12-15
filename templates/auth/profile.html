@@ -1,722 +1,1023 @@
-{% extends "base.html" %}
 {% load static %}
-
-{% block extra_head %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Manage your bnb.co.ke profile, view your listings, and track your bookings.">
   <title>{{ title|default:"My Profile | bnb.co.ke" }}</title>
-{% endblock %}
 
-{% block content %}
+  <!-- Favicon -->
+  <link rel="icon" href="{% static 'images/favicon.ico' %}" type="image/x-icon">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
 
-<style>
-/* ============================================
-   SELF-CONTAINED RESET — overrides base template leakage
-   ============================================ */
-.profile-container,
-.profile-container * {
-    box-sizing: border-box;
-}
-.profile-container {
-    width: 100%;
-    max-width: 1280px;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    padding: 20px 16px 80px;
-    overflow-x: hidden;
-}
-@media (min-width: 640px) {
+  <!-- Font Awesome 6 (for real, crisp icons) -->
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+
+  <style>
+    /* ============================================
+       STANDALONE DASHBOARD — no base.html overrides
+       ============================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --d-bg: #F4F6F9;
+        --d-surface: #FFFFFF;
+        --d-surface-2: #F8FAFC;
+        --d-ink: #0F172A;
+        --d-ink-soft: #334155;
+        --d-muted: #64748B;
+        --d-border: #E2E8F0;
+        --d-primary: #D32F2F;
+        --d-primary-dark: #B71C1C;
+        --d-primary-soft: rgba(211, 47, 47, 0.10);
+        --d-gold: #D4A017;
+        --d-green: #10B981;
+        --d-blue: #3B82F6;
+        --d-purple: #8B5CF6;
+        --d-amber: #F59E0B;
+        --d-radius-xl: 24px;
+        --d-radius-lg: 18px;
+        --d-radius-md: 14px;
+        --d-radius-sm: 10px;
+        --d-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+        --d-shadow-md: 0 4px 20px -6px rgba(15, 23, 42, 0.10), 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+        --d-shadow-lg: 0 24px 60px -18px rgba(15, 23, 42, 0.22);
+    }
+
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+
+    body {
+        background: var(--d-bg);
+        font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
+        color: var(--d-ink-soft);
+        line-height: 1.55;
+        min-height: 100vh;
+        margin: 0;
+    }
+
     .profile-container {
-        padding: 24px 20px 80px;
+        width: 100%;
+        max-width: 1320px;
+        margin: 0 auto;
+        padding: 24px 28px 100px;
     }
-}
+    @media (max-width: 991px) { .profile-container { padding: 20px 18px 90px; } }
+    @media (max-width: 640px) { .profile-container { padding: 16px 14px 80px; } }
 
-:root {
-    --prof-red: #D32F2F;
-    --prof-red-dark: #B71C1C;
-    --prof-navy: #0F1B2D;
-    --prof-slate: #475569;
-    --prof-bg: #F8FAFC;
-    --prof-gold: #D4A017;
-    --prof-green: #059669;
-    --prof-border: #E2E8F0;
-    --radius-lg: 20px;
-    --radius-md: 14px;
-    --radius-sm: 10px;
-    --shadow-card: 0 4px 24px -8px rgba(15, 27, 45, 0.1);
-    --shadow-hover: 0 20px 48px -16px rgba(15, 27, 45, 0.2);
-}
-
-body {
-    background: var(--prof-bg);
-    font-family: -apple-system, 'Inter', 'Segoe UI', Roboto, sans-serif;
-    color: var(--prof-slate);
-    line-height: 1.55;
-    -webkit-text-size-adjust: 100%;
-}
-
-/* ============================================
-   FLASH MESSAGES
-   ============================================ */
-.prof-alert {
-    padding: 16px 20px; margin-bottom: 16px;
-    border-radius: var(--radius-md);
-    border-left: 4px solid;
-    display: flex; align-items: flex-start;
-    gap: 12px; font-size: 14px; line-height: 1.5;
-    background: #fff;
-    animation: slideInDown 0.4s ease-out;
-}
-@keyframes slideInDown {
-    from { opacity: 0; transform: translateY(-10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-.prof-alert.success { background: #ECFDF5; border-color: var(--prof-green); color: #065F46; }
-.prof-alert.error { background: #FEF2F2; border-color: var(--prof-red); color: #991B1B; }
-.prof-alert.warning { background: #FFFBEB; border-color: #F59E0B; color: #92400E; }
-.prof-alert.info { background: #EFF6FF; border-color: #3B82F6; color: #1E40AF; }
-.prof-alert i { flex-shrink: 0; margin-top: 2px; font-size: 16px; }
-
-/* ============================================
-   PROFILE HEADER — forced symmetric padding
-   ============================================ */
-.prof-header {
-    background: #fff;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--prof-border);
-    box-shadow: var(--shadow-card);
-    padding: 24px 20px;
-    margin: 0 auto 24px auto !important;
-    position: relative;
-    width: 100% !important;
-    max-width: 100%;
-    left: auto;
-    right: auto;
-}
-@media (min-width: 640px) {
-    .prof-header { padding: 32px; }
-}
-
-.prof-info-row {
-    display: flex; flex-direction: column;
-    align-items: center; text-align: center;
-    justify-content: center;
-    gap: 18px; margin: 0 auto 24px auto;
-    width: 100%;
-}
-@media (min-width: 640px) {
-    .prof-info-row {
-        flex-direction: row;
-        align-items: flex-start;
-        text-align: left;
-        justify-content: flex-start;
-        gap: 20px;
+    /* ============================================
+       FLASH MESSAGES
+       ============================================ */
+    .prof-alert {
+        padding: 15px 18px;
+        margin-bottom: 18px;
+        border-radius: var(--d-radius-md);
+        border: 1px solid var(--d-border);
+        border-left: 4px solid;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+        line-height: 1.5;
+        font-weight: 500;
+        background: #fff;
+        box-shadow: var(--d-shadow-sm);
+        animation: slideInDown 0.35s ease-out;
     }
-}
+    @keyframes slideInDown {
+        from { opacity: 0; transform: translateY(-8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .prof-alert.success { background: #ECFDF5; border-color: #A7F3D0; border-left-color: var(--d-green); color: #065F46; }
+    .prof-alert.error { background: #FEF2F2; border-color: #FECACA; border-left-color: var(--d-primary); color: #991B1B; }
+    .prof-alert.warning { background: #FFFBEB; border-color: #FDE68A; border-left-color: var(--d-amber); color: #92400E; }
+    .prof-alert.info { background: #EFF6FF; border-color: #BFDBFE; border-left-color: var(--d-blue); color: #1E40AF; }
+    .prof-alert i { flex-shrink: 0; font-size: 16px; }
 
-/* Avatar */
-.prof-avatar-wrap {
-    position: relative; flex-shrink: 0;
-    display: flex; justify-content: center;
-}
-.prof-avatar {
-    width: 96px; height: 96px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, #FDE68A 0%, #D4A017 100%);
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 2.4rem;
-    box-shadow: 0 8px 24px -8px rgba(212, 160, 23, 0.5);
-    overflow: hidden;
-    border: 3px solid #fff;
-}
-@media (min-width: 640px) {
-    .prof-avatar { width: 100px; height: 100px; font-size: 2.5rem; }
-}
-.prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.prof-avatar-edit {
-    position: absolute; bottom: 0; right: 0;
-    width: 32px; height: 32px;
-    background: var(--prof-navy); color: #fff;
-    border-radius: 50%; border: 2px solid #fff;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; font-size: 12px;
-    transition: all 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-}
-.prof-avatar-edit:hover { background: var(--prof-red); transform: scale(1.05); }
+    /* ============================================
+       HERO HEADER
+       ============================================ */
+    .prof-header {
+        position: relative;
+        border-radius: var(--d-radius-xl);
+        padding: 32px;
+        margin: 0 auto 24px auto;
+        width: 100%;
+        overflow: hidden;
+        background: linear-gradient(135deg, #0B1120 0%, #111C33 55%, #1A2742 100%);
+        box-shadow: var(--d-shadow-lg);
+        color: #fff;
+        isolation: isolate;
+    }
+    .prof-header::before {
+        content: "";
+        position: absolute;
+        top: -120px; left: -80px;
+        width: 340px; height: 340px;
+        background: radial-gradient(circle, rgba(211, 47, 47, 0.45) 0%, transparent 65%);
+        filter: blur(40px);
+        z-index: -1;
+        pointer-events: none;
+    }
+    .prof-header::after {
+        content: "";
+        position: absolute;
+        bottom: -160px; right: -60px;
+        width: 380px; height: 380px;
+        background: radial-gradient(circle, rgba(59, 130, 246, 0.35) 0%, transparent 65%);
+        filter: blur(50px);
+        z-index: -1;
+        pointer-events: none;
+    }
+    @media (min-width: 768px) { .prof-header { padding: 38px 40px; } }
 
-/* Text Info */
-.prof-details {
-    flex: 1 1 auto;
-    min-width: 0;
-    width: 100%;
-    text-align: center;
-}
-@media (min-width: 640px) {
-    .prof-details { text-align: left; }
-}
-.prof-name {
-    font-size: clamp(1.4rem, 4vw, 2rem);
-    font-weight: 800; color: var(--prof-navy);
-    letter-spacing: -0.02em; margin: 0 0 8px; line-height: 1.2;
-    word-wrap: break-word;
-    text-align: center;
-}
-@media (min-width: 640px) {
-    .prof-name { text-align: left; }
-}
-.prof-badge {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 6px 12px; border-radius: 100px;
-    font-size: 11px; font-weight: 700; text-transform: uppercase;
-    letter-spacing: 0.04em; margin-bottom: 12px;
-}
-.prof-badge.host { background: rgba(212, 160, 23, 0.12); color: #92400E; }
-.prof-meta {
-    display: flex; flex-direction: column; gap: 8px;
-    font-size: 14px; color: var(--prof-slate);
-    align-items: center;
-}
-@media (min-width: 640px) {
-    .prof-meta {
-        flex-direction: row; flex-wrap: wrap;
-        gap: 14px 20px;
+    /* Top-right quick actions inside hero */
+    .prof-hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
         align-items: center;
         justify-content: flex-start;
+        margin-bottom: 24px;
     }
-}
-.prof-meta-item {
-    display: inline-flex; align-items: center; gap: 8px;
-    min-width: 0; overflow-wrap: anywhere;
-    justify-content: center;
-}
-@media (min-width: 640px) {
-    .prof-meta-item { justify-content: flex-start; }
-}
-.prof-meta-item i { color: var(--prof-slate); opacity: 0.6; font-size: 13px; flex-shrink: 0; }
-.prof-meta-item i.fab.fa-whatsapp { color: #25D366; opacity: 1; }
-
-/* Stats */
-.prof-stats {
-    display: grid; grid-template-columns: repeat(2, 1fr);
-    gap: 12px; padding-top: 22px; border-top: 1px solid var(--prof-border);
-    width: 100%;
-}
-@media (min-width: 640px) {
-    .prof-stats { grid-template-columns: repeat(4, 1fr); gap: 16px; }
-}
-.prof-stat {
-    background: var(--prof-bg);
-    padding: 16px 12px; border-radius: var(--radius-md);
-    text-align: center; cursor: pointer;
-    transition: all 0.2s ease;
-    border: 1px solid transparent;
-}
-.prof-stat:hover {
-    background: #fff; border-color: var(--prof-border);
-    box-shadow: var(--shadow-card); transform: translateY(-2px);
-}
-.prof-stat-value {
-    font-size: 1.5rem; font-weight: 800;
-    color: var(--prof-navy); line-height: 1;
-    margin-bottom: 4px;
-}
-.prof-stat-label {
-    font-size: 11.5px; font-weight: 600;
-    color: var(--prof-slate); text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-
-/* ============================================
-   LAYOUT GRID
-   ============================================ */
-.prof-layout {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 24px;
-    width: 100%;
-}
-@media (min-width: 900px) {
-    .prof-layout { grid-template-columns: 260px 1fr; gap: 32px; align-items: start; }
-}
-
-/* ============================================
-   SIDEBAR NAVIGATION
-   ============================================ */
-.prof-sidebar {
-    position: sticky; top: 24px;
-    width: 100%;
-    min-width: 0;
-}
-.prof-nav {
-    background: #fff;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--prof-border);
-    box-shadow: var(--shadow-card);
-    padding: 10px;
-    display: flex; flex-direction: row;
-    overflow-x: auto; scrollbar-width: none;
-    gap: 6px;
-    width: 100%;
-}
-.prof-nav::-webkit-scrollbar { display: none; }
-@media (min-width: 900px) {
-    .prof-nav { flex-direction: column; overflow-x: visible; }
-}
-
-.prof-nav-link {
-    display: flex; align-items: center; gap: 10px;
-    padding: 12px 16px; border-radius: var(--radius-md);
-    color: var(--prof-slate); font-weight: 600; font-size: 14px;
-    text-decoration: none; transition: all 0.2s ease;
-    white-space: nowrap; flex-shrink: 0;
-    border: 1px solid transparent;
-}
-@media (min-width: 900px) {
-    .prof-nav-link { white-space: normal; }
-}
-.prof-nav-link i {
-    font-size: 16px; color: var(--prof-slate);
-    opacity: 0.7; transition: all 0.2s ease;
-    width: 20px; text-align: center;
-}
-.prof-nav-link:hover {
-    background: var(--prof-bg); color: var(--prof-navy);
-}
-.prof-nav-link.active {
-    background: rgba(211, 47, 47, 0.08);
-    color: var(--prof-red); border-color: rgba(211, 47, 47, 0.15);
-}
-.prof-nav-link.active i {
-    color: var(--prof-red); opacity: 1;
-}
-.prof-nav-link.danger { color: var(--prof-red); margin-top: auto; }
-.prof-nav-link.danger i { color: var(--prof-red); opacity: 1; }
-.prof-nav-link.danger:hover { background: #FEF2F2; }
-
-/* ============================================
-   CONTENT AREA
-   ============================================ */
-.prof-content-area { width: 100%; min-width: 0; }
-.prof-content-card {
-    background: #fff;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--prof-border);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
-    animation: fadeIn 0.4s ease-out;
-    display: none;
-    width: 100%;
-}
-.prof-content-card.active { display: block; }
-@keyframes fadeIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.prof-card-header {
-    padding: 20px 18px 16px;
-    border-bottom: 1px solid var(--prof-border);
-}
-@media (min-width: 640px) {
-    .prof-card-header { padding: 24px 24px 20px; }
-}
-.prof-card-title {
-    font-size: 1.35rem; font-weight: 800;
-    color: var(--prof-navy); letter-spacing: -0.02em;
-    margin: 0; display: flex; align-items: center; gap: 12px;
-}
-.prof-card-title i {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 36px; height: 36px; border-radius: 10px;
-    background: linear-gradient(135deg, rgba(211, 47, 47, 0.1), rgba(212, 160, 23, 0.08));
-    color: var(--prof-red); font-size: 15px; flex-shrink: 0;
-}
-.prof-card-body { padding: 20px 18px; }
-@media (min-width: 640px) {
-    .prof-card-body { padding: 24px; }
-}
-
-/* ============================================
-   LISTINGS GRID
-   ============================================ */
-.prof-listings-grid {
-    display: grid; grid-template-columns: 1fr;
-    gap: 20px;
-}
-@media (min-width: 640px) {
-    .prof-listings-grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-.prof-listing-card {
-    background: #F8FAFC;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--prof-border);
-    overflow: hidden; transition: all 0.25s ease;
-    display: flex; flex-direction: column;
-}
-.prof-listing-card:hover {
-    border-color: #CBD5E1; transform: translateY(-2px);
-    box-shadow: var(--shadow-card);
-}
-.prof-listing-img {
-    width: 100%; height: 160px;
-    position: relative; overflow: hidden;
-    background: #E2E8F0;
-}
-.prof-listing-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.prof-listing-img-placeholder {
-    width: 100%; height: 100%; display: flex;
-    align-items: center; justify-content: center;
-    background: linear-gradient(135deg, #4285f4 0%, #34a853 100%);
-    color: #fff; font-size: 2rem;
-}
-.prof-listing-status {
-    position: absolute; top: 10px; right: 10px;
-    padding: 4px 10px; border-radius: 100px;
-    font-size: 10.5px; font-weight: 700;
-    letter-spacing: 0.04em; text-transform: uppercase;
-    background: rgba(255,255,255,0.95);
-    backdrop-filter: blur(8px);
-}
-.prof-listing-status.approved { color: var(--prof-green); }
-.prof-listing-status.pending { color: #B45309; }
-.prof-listing-status.featured {
-    color: #92400E; background: rgba(253, 230, 138, 0.95);
-}
-
-.prof-listing-body {
-    padding: 16px; flex: 1; display: flex; flex-direction: column;
-}
-.prof-listing-title {
-    font-size: 15px; font-weight: 700;
-    color: var(--prof-navy); margin: 0 0 8px;
-    line-height: 1.35; overflow: hidden;
-    text-overflow: ellipsis; display: -webkit-box;
-    -webkit-line-clamp: 2; -webkit-box-orient: vertical;
-}
-.prof-listing-meta {
-    display: flex; flex-wrap: wrap; gap: 12px;
-    font-size: 12.5px; color: var(--prof-slate);
-    margin-bottom: 12px;
-}
-.prof-listing-meta i { color: var(--prof-red); font-size: 11px; margin-right: 4px; }
-.prof-listing-price {
-    font-size: 15px; font-weight: 800;
-    color: var(--prof-green); margin-bottom: 14px;
-}
-.prof-listing-actions {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 8px; margin-top: auto;
-}
-.prof-action-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 6px; padding: 10px 6px; border-radius: var(--radius-sm);
-    background: #fff; border: 1.5px solid var(--prof-border);
-    color: var(--prof-navy); font-size: 11.5px; font-weight: 600;
-    text-decoration: none; cursor: pointer;
-    transition: all 0.2s ease; font-family: inherit;
-    white-space: nowrap;
-}
-.prof-action-btn:hover {
-    background: var(--prof-navy); color: #fff; border-color: var(--prof-navy);
-}
-.prof-action-btn.edit:hover { background: var(--prof-gold); border-color: var(--prof-gold); }
-.prof-action-btn.delete:hover { background: var(--prof-red); border-color: var(--prof-red); }
-.prof-action-btn.copy:hover { background: var(--prof-green); border-color: var(--prof-green); }
-
-/* ============================================
-   EMPTY STATE
-   ============================================ */
-.prof-empty {
-    text-align: center; padding: 48px 20px;
-    color: var(--prof-slate);
-}
-.prof-empty i {
-    font-size: 3rem; color: #CBD5E1;
-    margin-bottom: 16px; display: block;
-}
-.prof-empty h3 {
-    font-size: 1.15rem; font-weight: 700;
-    color: var(--prof-navy); margin: 0 0 8px;
-}
-.prof-empty p { font-size: 14px; margin: 0 0 20px; }
-
-/* ============================================
-   COPY TOAST
-   ============================================ */
-.prof-copy-toast {
-    position: fixed; bottom: 90px; left: 50%;
-    transform: translateX(-50%) translateY(10px);
-    background: var(--prof-navy);
-    color: #fff;
-    padding: 12px 24px; border-radius: 100px;
-    font-size: 14px; font-weight: 600;
-    z-index: 10001;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
-    display: inline-flex; align-items: center; gap: 8px;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    max-width: calc(100vw - 40px);
-}
-.prof-copy-toast.show {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-}
-.prof-copy-toast i { color: var(--prof-green); }
-
-/* ============================================
-   FORMS
-   ============================================ */
-.prof-form-grid {
-    display: grid; grid-template-columns: 1fr; gap: 20px;
-}
-@media (min-width: 640px) {
-    .prof-form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
-}
-.prof-field-group { margin-bottom: 0; }
-.prof-field-group.full-width { grid-column: 1 / -1; }
-.prof-field-label {
-    display: flex; align-items: center; gap: 8px;
-    font-size: 12.5px; font-weight: 600;
-    color: var(--prof-navy); margin-bottom: 8px;
-    text-transform: uppercase; letter-spacing: 0.04em;
-}
-.prof-field-label i {
-    color: var(--prof-slate); font-size: 12px; opacity: 0.75;
-}
-.prof-field-label i.fab.fa-whatsapp { color: #25D366; opacity: 1; }
-
-.prof-input, .prof-textarea, .prof-select {
-    width: 100%; padding: 13px 16px;
-    background: #F8FAFC; border: 1.5px solid var(--prof-border);
-    border-radius: var(--radius-sm); font-size: 15px;
-    color: var(--prof-navy); font-family: inherit;
-    transition: all 0.2s ease; min-height: 46px;
-}
-.prof-input:focus, .prof-textarea:focus, .prof-select:focus {
-    outline: none; background: #fff; border-color: var(--prof-red);
-    box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.08);
-}
-.prof-input.error, .prof-textarea.error { border-color: var(--prof-red); background: #FEF2F2; }
-.prof-textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
-
-.prof-error-msg {
-    display: flex; align-items: flex-start; gap: 6px;
-    margin-top: 6px; font-size: 12.5px;
-    color: #991B1B;
-}
-.prof-error-msg i { flex-shrink: 0; margin-top: 2px; }
-
-/* Custom Checkbox */
-.prof-checkbox-wrap {
-    display: flex; align-items: flex-start; gap: 12px;
-    padding: 16px; background: #F8FAFC;
-    border: 1.5px solid var(--prof-border);
-    border-radius: var(--radius-sm); cursor: pointer;
-    transition: all 0.2s ease;
-}
-.prof-checkbox-wrap:hover { background: #fff; border-color: #CBD5E1; }
-.prof-checkbox-wrap input[type="checkbox"] {
-    width: 20px; height: 20px; flex-shrink: 0;
-    accent-color: var(--prof-green); margin-top: 1px;
-}
-.prof-checkbox-text {
-    font-size: 13.5px; color: var(--prof-navy);
-    line-height: 1.5; font-weight: 500;
-}
-
-/* Form Actions */
-.prof-form-actions {
-    display: flex; flex-wrap: wrap; gap: 12px;
-    padding-top: 24px; margin-top: 24px;
-    border-top: 1px solid var(--prof-border);
-}
-.prof-btn {
-    display: inline-flex; align-items: center; justify-content: center;
-    gap: 8px; padding: 12px 24px;
-    border-radius: 100px; font-weight: 700; font-size: 14px;
-    font-family: inherit; cursor: pointer;
-    transition: all 0.25s ease; min-height: 46px;
-    text-decoration: none; border: 1.5px solid transparent;
-}
-.prof-btn.primary {
-    background: var(--prof-red); color: #fff;
-    box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.5);
-}
-.prof-btn.primary:hover {
-    background: var(--prof-red-dark); transform: translateY(-2px);
-    box-shadow: 0 12px 28px -8px rgba(211, 47, 47, 0.65);
-}
-.prof-btn.secondary {
-    background: #fff; color: var(--prof-navy); border-color: var(--prof-border);
-}
-.prof-btn.secondary:hover { border-color: var(--prof-navy); }
-
-@media (max-width: 640px) {
-    .prof-btn { width: 100%; }
-}
-
-/* ============================================
-   BOOKINGS TABLE
-   ============================================ */
-.prof-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.prof-table {
-    width: 100%; border-collapse: collapse;
-    font-size: 13.5px;
-}
-.prof-table th {
-    text-align: left; padding: 12px 16px;
-    background: var(--prof-bg); color: var(--prof-slate);
-    font-size: 11.5px; font-weight: 700;
-    letter-spacing: 0.06em; text-transform: uppercase;
-    border-bottom: 1.5px solid var(--prof-border);
-    white-space: nowrap;
-}
-.prof-table td {
-    padding: 16px; border-bottom: 1px solid var(--prof-border);
-    color: var(--prof-navy); font-weight: 500;
-}
-.prof-table tr:last-child td { border-bottom: none; }
-.prof-table tr:hover { background: #F8FAFC; }
-
-/* ============================================
-   SETTINGS
-   ============================================ */
-.prof-settings-group {
-    padding: 20px 0;
-    border-bottom: 1px solid var(--prof-border);
-}
-.prof-settings-group:last-child { border-bottom: none; }
-.prof-settings-group h3 {
-    font-size: 15px; font-weight: 700;
-    color: var(--prof-navy); margin: 0 0 16px;
-    display: flex; align-items: center; gap: 8px;
-}
-.prof-settings-group h3 i { color: var(--prof-red); font-size: 14px; }
-
-.prof-toggle-row {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 16px; padding: 10px 0;
-}
-.prof-toggle-label { font-size: 14px; color: var(--prof-navy); font-weight: 500; }
-.prof-toggle-row input[type="checkbox"] {
-    width: 20px; height: 20px; accent-color: var(--prof-green);
-    cursor: pointer; flex-shrink: 0;
-}
-
-/* ============================================
-   MODAL
-   ============================================ */
-.prof-modal {
-    display: none; position: fixed; inset: 0;
-    background: rgba(15, 27, 45, 0.6);
-    backdrop-filter: blur(6px);
-    z-index: 9999; align-items: center;
-    justify-content: center; padding: 20px;
-}
-.prof-modal.active { display: flex; }
-.prof-modal-content {
-    background: #fff; border-radius: var(--radius-lg);
-    padding: 32px 28px; max-width: 440px; width: 100%;
-    box-shadow: 0 40px 80px -20px rgba(15, 27, 45, 0.5);
-    animation: modalIn 0.25s ease-out;
-}
-@keyframes modalIn {
-    from { opacity: 0; transform: scale(0.95); }
-    to { opacity: 1; transform: scale(1); }
-}
-.prof-modal-title {
-    font-size: 1.25rem; font-weight: 800;
-    color: var(--prof-navy); margin: 0 0 12px;
-    display: flex; align-items: center; gap: 10px;
-}
-.prof-modal-title i { color: var(--prof-red); }
-.prof-modal-text {
-    font-size: 14px; color: var(--prof-slate);
-    line-height: 1.6; margin: 0 0 24px;
-}
-.prof-modal-actions {
-    display: flex; gap: 12px;
-}
-@media (max-width: 480px) {
-    .prof-modal-actions { flex-direction: column-reverse; }
-    .prof-modal-actions .prof-btn { width: 100%; }
-}
-.prof-modal-actions .prof-btn { flex: 1; }
-.prof-btn.danger {
-    background: var(--prof-red); color: #fff;
-    box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.5);
-}
-.prof-btn.danger:hover { background: var(--prof-red-dark); transform: translateY(-2px); }
-
-/* Loading Overlay */
-.prof-loading {
-    position: fixed; inset: 0;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(10px);
-    display: none; align-items: center;
-    justify-content: center; z-index: 10000;
-}
-.prof-loading.active { display: flex; }
-.prof-loading-inner { text-align: center; }
-.prof-spinner {
-    width: 48px; height: 48px;
-    border: 3px solid #E2E8F0;
-    border-top-color: var(--prof-red);
-    border-radius: 50%;
-    animation: profSpin 1s linear infinite;
-    margin: 0 auto 16px;
-}
-@keyframes profSpin { to { transform: rotate(360deg); } }
-.prof-loading p { font-size: 14px; font-weight: 600; color: var(--prof-navy); margin: 0; }
-
-/* ============================================
-   MOBILE OVERRIDES — centered header, equal padding
-   ============================================ */
-@media (max-width: 640px) {
-    .profile-container {
-        padding: 16px 14px 60px !important;
+    @media (min-width: 900px) {
+        .prof-hero-actions { justify-content: flex-end; }
     }
-    .prof-header {
-        padding: 22px 18px !important;
-        margin-left: auto !important;
-        margin-right: auto !important;
+    .prof-hero-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 18px;
+        border-radius: 100px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid rgba(255,255,255,0.18);
+        background: rgba(255,255,255,0.08);
+        color: #fff;
+        backdrop-filter: blur(8px);
+        transition: all 0.2s ease;
+        white-space: nowrap;
     }
-    .prof-info-row {
-        align-items: center !important;
-        text-align: center !important;
-        justify-content: center !important;
+    .prof-hero-btn i { font-size: 12px; }
+    .prof-hero-btn:hover {
+        background: rgba(255,255,255,0.16);
+        border-color: rgba(255,255,255,0.32);
+        transform: translateY(-1px);
     }
-    .prof-details { text-align: center !important; }
-    .prof-name { text-align: center !important; }
+    .prof-hero-btn:active {
+        background: rgba(211, 47, 47, 0.28);
+        border-color: rgba(211, 47, 47, 0.55);
+        color: #fff;
+    }
+    .prof-hero-btn:active i { color: #FCA5A5; }
+    .prof-hero-btn.primary {
+        background: var(--d-primary);
+        border-color: var(--d-primary);
+        box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.55);
+    }
+    .prof-hero-btn.primary:hover { background: var(--d-primary-dark); border-color: var(--d-primary-dark); }
+
+    .prof-hero-top {
+        display: flex;
+        flex-direction: column;
+        gap: 26px;
+        margin-bottom: 28px;
+    }
+    @media (min-width: 900px) {
+        .prof-hero-top {
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 32px;
+        }
+    }
+
+    .prof-identity {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 16px;
+        min-width: 0;
+    }
+    @media (min-width: 640px) {
+        .prof-identity {
+            flex-direction: row;
+            align-items: center;
+            text-align: left;
+            gap: 20px;
+        }
+    }
+
+    .prof-avatar-wrap { position: relative; flex-shrink: 0; }
+    .prof-avatar {
+        width: 92px; height: 92px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #FDE68A 0%, #D4A017 100%);
+        display: flex; align-items: center; justify-content: center;
+        color: #fff; font-size: 2.2rem;
+        overflow: hidden;
+        border: 3px solid rgba(255,255,255,0.85);
+        box-shadow: 0 12px 28px -8px rgba(0,0,0,0.45);
+    }
+    @media (min-width: 768px) {
+        .prof-avatar { width: 104px; height: 104px; font-size: 2.5rem; }
+    }
+    .prof-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .prof-avatar-edit {
+        position: absolute; bottom: -2px; right: -2px;
+        width: 32px; height: 32px;
+        background: #fff; color: var(--d-ink);
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; font-size: 12px;
+        transition: all 0.2s ease;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    }
+    .prof-avatar-edit:hover { background: var(--d-primary); color: #fff; transform: scale(1.06); }
+
+    .prof-details { min-width: 0; }
+    .prof-name {
+        font-size: clamp(1.45rem, 3.5vw, 2.1rem);
+        font-weight: 800;
+        color: #fff;
+        letter-spacing: -0.02em;
+        margin: 0 0 6px;
+        line-height: 1.15;
+        word-wrap: break-word;
+    }
     .prof-badge {
-        margin-left: auto !important;
-        margin-right: auto !important;
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 5px 12px; border-radius: 100px;
+        font-size: 10.5px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.06em;
+        margin-bottom: 12px;
     }
+    .prof-badge.host {
+        background: rgba(212, 160, 23, 0.18);
+        color: #FCD34D;
+        border: 1px solid rgba(212, 160, 23, 0.35);
+    }
+
+    /* ============================================
+       META (email / phone / whatsapp) — VISIBLE colors
+       ============================================ */
     .prof-meta {
-        align-items: center !important;
-        justify-content: center !important;
-        text-align: center !important;
+        display: flex; flex-direction: column; gap: 8px;
+        font-size: 13.5px;
+        color: #FFFFFF;
     }
-    .prof-meta-item { justify-content: center !important; }
-
-    .prof-card-header, .prof-card-body { padding: 18px 16px !important; }
-    .prof-card-title { font-size: 1.15rem; }
-    .prof-card-title i { width: 32px; height: 32px; font-size: 13px; }
-    .prof-form-actions { flex-direction: column; }
-    .prof-listing-actions { grid-template-columns: repeat(2, 1fr); }
-    .prof-listing-actions .prof-action-btn { min-height: 44px; }
-    .prof-input, .prof-textarea, .prof-select { font-size: 16px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .prof-content-card, .prof-modal-content, .prof-spinner, .prof-copy-toast {
-        animation: none !important;
-        transition: none !important;
+    @media (min-width: 640px) {
+        .prof-meta { flex-direction: row; flex-wrap: wrap; gap: 8px 18px; }
     }
-}
-</style>
+    .prof-meta-item {
+        display: inline-flex; align-items: center; gap: 7px;
+        min-width: 0; overflow-wrap: anywhere;
+        color: #FFFFFF;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 100px;
+        background: rgba(255,255,255,0.10);
+        border: 1px solid rgba(255,255,255,0.16);
+        line-height: 1.4;
+    }
+    .prof-meta-item i {
+        font-size: 12px;
+        color: #FCD34D;
+        opacity: 1;
+        flex-shrink: 0;
+    }
+    .prof-meta-item i.fa-whatsapp {
+        color: #25D366;
+    }
+    .prof-meta-empty {
+        color: #CBD5E1;
+        font-weight: 500;
+        font-style: italic;
+    }
+
+    /* ============================================
+       CIRCULAR PROGRESS GAUGES
+       ============================================ */
+    .prof-gauges {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        flex-shrink: 0;
+    }
+    @media (min-width: 900px) {
+        .prof-gauges { justify-content: flex-end; gap: 22px; }
+    }
+    .prof-gauge {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 12px 12px;
+        border-radius: var(--d-radius-md);
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        backdrop-filter: blur(8px);
+        width: 108px;
+        transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .prof-gauge:hover {
+        background: rgba(255,255,255,0.1);
+        transform: translateY(-2px);
+    }
+    .prof-gauge-ring {
+        position: relative;
+        width: 68px; height: 68px;
+    }
+    .prof-gauge-ring svg {
+        width: 100%; height: 100%;
+        transform: rotate(-90deg);
+    }
+    .prof-gauge-ring circle {
+        fill: none;
+        stroke-width: 6;
+        stroke-linecap: round;
+    }
+    .prof-gauge-track { stroke: rgba(255,255,255,0.14); }
+    .prof-gauge-fill {
+        stroke: #F87171;
+        transition: stroke-dashoffset 1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .prof-gauge-fill.blue { stroke: var(--d-blue); }
+    .prof-gauge-value {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 15px; font-weight: 800;
+        color: #fff;
+    }
+    .prof-gauge-label {
+        font-size: 10px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.08em;
+        color: rgba(255,255,255,0.65);
+        text-align: center;
+    }
+
+    /* ============================================
+       KPI CARDS
+       ============================================ */
+    .prof-kpis {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    @media (min-width: 640px) {
+        .prof-kpis { grid-template-columns: repeat(5, 1fr); gap: 14px; }
+    }
+    .prof-kpi {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        padding: 16px 16px 14px;
+        border-radius: var(--d-radius-md);
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        backdrop-filter: blur(8px);
+        cursor: pointer;
+        transition: all 0.22s ease;
+        color: #fff;
+        min-width: 0;
+    }
+    .prof-kpi:hover {
+        background: rgba(255,255,255,0.11);
+        transform: translateY(-2px);
+        border-color: rgba(255,255,255,0.2);
+    }
+    .prof-kpi:active {
+        background: rgba(211, 47, 47, 0.22);
+        border-color: rgba(211, 47, 47, 0.45);
+    }
+    .prof-kpi-icon {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 34px; height: 34px;
+        border-radius: 10px;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .prof-kpi-icon.red { background: rgba(211, 47, 47, 0.2); color: #FCA5A5; }
+    .prof-kpi-icon.blue { background: rgba(59, 130, 246, 0.22); color: #93C5FD; }
+    .prof-kpi-icon.green { background: rgba(16, 185, 129, 0.22); color: #6EE7B7; }
+    .prof-kpi-icon.purple { background: rgba(139, 92, 246, 0.22); color: #C4B5FD; }
+    .prof-kpi-icon.amber { background: rgba(245, 158, 11, 0.22); color: #FCD34D; }
+    .prof-kpi-value {
+        font-size: 1.7rem; font-weight: 800;
+        line-height: 1; letter-spacing: -0.02em;
+        color: #fff;
+    }
+    .prof-kpi-label {
+        font-size: 11px; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.06em;
+        color: rgba(255,255,255,0.6);
+    }
+
+    /* ============================================
+       MAIN LAYOUT
+       ============================================ */
+    .prof-layout {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 24px;
+        width: 100%;
+    }
+    @media (min-width: 900px) {
+        .prof-layout { grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
+    }
+
+    /* ============================================
+       SIDEBAR NAV
+       ============================================ */
+    .prof-sidebar { position: sticky; top: 24px; width: 100%; min-width: 0; }
+    .prof-nav {
+        background: var(--d-surface);
+        border-radius: var(--d-radius-lg);
+        border: 1px solid var(--d-border);
+        box-shadow: var(--d-shadow-sm);
+        padding: 8px;
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        scrollbar-width: none;
+        gap: 4px;
+        width: 100%;
+    }
+    .prof-nav::-webkit-scrollbar { display: none; }
+    @media (min-width: 900px) {
+        .prof-nav { flex-direction: column; overflow-x: visible; }
+    }
+
+    .prof-nav-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 14px;
+        border-radius: var(--d-radius-sm);
+        color: var(--d-muted);
+        font-weight: 600;
+        font-size: 13.5px;
+        text-decoration: none;
+        transition: all 0.18s ease;
+        white-space: nowrap;
+        flex-shrink: 0;
+        border: 1px solid transparent;
+        cursor: pointer;
+    }
+    @media (min-width: 900px) { .prof-nav-link { white-space: normal; } }
+    .prof-nav-link i {
+        font-size: 15px;
+        color: var(--d-muted);
+        opacity: 0.85;
+        transition: all 0.18s ease;
+        width: 18px;
+        text-align: center;
+    }
+    .prof-nav-link:hover {
+        background: var(--d-surface-2);
+        color: var(--d-ink);
+    }
+    .prof-nav-link:hover i { color: var(--d-ink); opacity: 1; }
+    .prof-nav-link.active {
+        background: var(--d-primary-soft);
+        color: var(--d-primary);
+        border-color: rgba(211, 47, 47, 0.15);
+        font-weight: 700;
+    }
+    .prof-nav-link.active i { color: var(--d-primary); opacity: 1; }
+    .prof-nav-link.danger { color: var(--d-primary); margin-top: auto; }
+    .prof-nav-link.danger i { color: var(--d-primary); opacity: 1; }
+    .prof-nav-link.danger:hover { background: #FEF2F2; }
+
+    /* ============================================
+       CONTENT CARDS
+       ============================================ */
+    .prof-content-area { width: 100%; min-width: 0; }
+    .prof-content-card {
+        background: var(--d-surface);
+        border-radius: var(--d-radius-lg);
+        border: 1px solid var(--d-border);
+        box-shadow: var(--d-shadow-sm);
+        overflow: hidden;
+        animation: fadeIn 0.35s ease-out;
+        display: none;
+        width: 100%;
+    }
+    .prof-content-card.active { display: block; }
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .prof-card-header {
+        padding: 20px 22px 16px;
+        border-bottom: 1px solid var(--d-border);
+    }
+    .prof-card-title {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--d-ink);
+        letter-spacing: -0.01em;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .prof-card-title i {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: var(--d-primary-soft);
+        color: var(--d-primary);
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+    .prof-card-body { padding: 22px; }
+    @media (min-width: 640px) {
+        .prof-card-header { padding: 22px 26px 18px; }
+        .prof-card-body { padding: 26px; }
+    }
+
+    /* ============================================
+       LISTINGS GRID
+       ============================================ */
+    .prof-listings-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    @media (min-width: 640px) {
+        .prof-listings-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .prof-listing-card {
+        background: var(--d-surface-2);
+        border-radius: var(--d-radius-md);
+        border: 1px solid var(--d-border);
+        overflow: hidden;
+        transition: all 0.22s ease;
+        display: flex;
+        flex-direction: column;
+    }
+    .prof-listing-card:hover {
+        border-color: #CBD5E1;
+        transform: translateY(-3px);
+        box-shadow: var(--d-shadow-md);
+    }
+    .prof-listing-img {
+        width: 100%;
+        height: 168px;
+        position: relative;
+        overflow: hidden;
+        background: #E2E8F0;
+    }
+    .prof-listing-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .prof-listing-img-placeholder {
+        width: 100%; height: 100%;
+        display: flex; align-items: center; justify-content: center;
+        background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+        color: #fff; font-size: 2rem;
+    }
+    .prof-listing-status {
+        position: absolute; top: 10px; right: 10px;
+        padding: 4px 10px; border-radius: 100px;
+        font-size: 10px; font-weight: 700;
+        letter-spacing: 0.05em; text-transform: uppercase;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(8px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .prof-listing-status.approved { color: var(--d-green); }
+    .prof-listing-status.pending { color: #B45309; }
+    .prof-listing-status.featured {
+        color: #92400E;
+        background: rgba(253, 230, 138, 0.95);
+    }
+    .prof-listing-body {
+        padding: 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .prof-listing-title {
+        font-size: 15px; font-weight: 700;
+        color: var(--d-ink);
+        margin: 0 0 8px;
+        line-height: 1.35;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+    .prof-listing-meta {
+        display: flex; flex-wrap: wrap; gap: 10px;
+        font-size: 12.5px; color: var(--d-muted);
+        margin-bottom: 12px;
+    }
+    .prof-listing-meta i { color: var(--d-primary); font-size: 11px; margin-right: 4px; }
+    .prof-listing-price {
+        font-size: 15px; font-weight: 800;
+        color: var(--d-green);
+        margin-bottom: 14px;
+    }
+    .prof-listing-actions {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+        margin-top: auto;
+    }
+    .prof-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 6px;
+        border-radius: var(--d-radius-sm);
+        background: var(--d-surface);
+        border: 1.5px solid var(--d-border);
+        color: var(--d-ink);
+        font-size: 11.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.18s ease;
+        font-family: inherit;
+        white-space: nowrap;
+    }
+    .prof-action-btn:hover {
+        background: var(--d-ink);
+        color: #fff;
+        border-color: var(--d-ink);
+    }
+    .prof-action-btn.edit:hover { background: var(--d-gold); border-color: var(--d-gold); color: #fff; }
+    .prof-action-btn.delete:hover { background: var(--d-primary); border-color: var(--d-primary); color: #fff; }
+    .prof-action-btn.copy:hover { background: var(--d-green); border-color: var(--d-green); color: #fff; }
+
+    /* ============================================
+       EMPTY STATE
+       ============================================ */
+    .prof-empty {
+        text-align: center;
+        padding: 56px 24px;
+        color: var(--d-muted);
+    }
+    .prof-empty i {
+        font-size: 2.8rem;
+        color: #CBD5E1;
+        margin-bottom: 16px;
+        display: block;
+    }
+    .prof-empty h3 {
+        font-size: 1.15rem; font-weight: 700;
+        color: var(--d-ink); margin: 0 0 8px;
+    }
+    .prof-empty p { font-size: 14px; margin: 0 0 20px; }
+
+    /* ============================================
+       COPY TOAST
+       ============================================ */
+    .prof-copy-toast {
+        position: fixed; bottom: 90px; left: 50%;
+        transform: translateX(-50%) translateY(12px);
+        background: var(--d-ink);
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 100px;
+        font-size: 13.5px;
+        font-weight: 600;
+        z-index: 10001;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+        max-width: calc(100vw - 40px);
+    }
+    .prof-copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .prof-copy-toast i { color: var(--d-green); }
+
+    /* ============================================
+       FORMS
+       ============================================ */
+    .prof-form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+    @media (min-width: 640px) {
+        .prof-form-grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    }
+    .prof-field-group { margin-bottom: 0; }
+    .prof-field-group.full-width { grid-column: 1 / -1; }
+    .prof-field-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--d-ink);
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+    .prof-field-label i { color: var(--d-muted); font-size: 12px; }
+    .prof-field-label i.fa-whatsapp { color: #25D366; }
+
+    .prof-input, .prof-textarea, .prof-select {
+        width: 100%;
+        padding: 12px 14px;
+        background: var(--d-surface-2);
+        border: 1.5px solid var(--d-border);
+        border-radius: var(--d-radius-sm);
+        font-size: 14.5px;
+        color: var(--d-ink);
+        font-family: inherit;
+        transition: all 0.18s ease;
+        min-height: 44px;
+    }
+    .prof-input:focus, .prof-textarea:focus, .prof-select:focus {
+        outline: none;
+        background: #fff;
+        border-color: var(--d-primary);
+        box-shadow: 0 0 0 4px rgba(211, 47, 47, 0.08);
+    }
+    .prof-input.error, .prof-textarea.error {
+        border-color: var(--d-primary);
+        background: #FEF2F2;
+    }
+    .prof-textarea { min-height: 108px; resize: vertical; line-height: 1.6; }
+
+    .prof-error-msg {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-top: 6px;
+        font-size: 12.5px;
+        color: #991B1B;
+    }
+    .prof-error-msg i { flex-shrink: 0; margin-top: 2px; }
+
+    .prof-checkbox-wrap {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 14px;
+        background: var(--d-surface-2);
+        border: 1.5px solid var(--d-border);
+        border-radius: var(--d-radius-sm);
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .prof-checkbox-wrap:hover { background: #fff; border-color: #CBD5E1; }
+    .prof-checkbox-wrap input[type="checkbox"] {
+        width: 20px; height: 20px;
+        flex-shrink: 0;
+        accent-color: var(--d-green);
+        margin-top: 1px;
+    }
+    .prof-checkbox-text {
+        font-size: 13.5px;
+        color: var(--d-ink);
+        line-height: 1.5;
+        font-weight: 500;
+    }
+
+    .prof-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding-top: 20px;
+        margin-top: 20px;
+        border-top: 1px solid var(--d-border);
+    }
+    .prof-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 22px;
+        border-radius: 100px;
+        font-weight: 700;
+        font-size: 13.5px;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-height: 44px;
+        text-decoration: none;
+        border: 1.5px solid transparent;
+    }
+    .prof-btn.primary {
+        background: var(--d-primary);
+        color: #fff;
+        box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.5);
+    }
+    .prof-btn.primary:hover {
+        background: var(--d-primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px -8px rgba(211, 47, 47, 0.65);
+    }
+    .prof-btn.secondary {
+        background: #fff;
+        color: var(--d-ink);
+        border-color: var(--d-border);
+    }
+    .prof-btn.secondary:hover { border-color: var(--d-ink); }
+
+    /* ============================================
+       BOOKINGS TABLE
+       ============================================ */
+    .prof-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .prof-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    .prof-table th {
+        text-align: left;
+        padding: 12px 16px;
+        background: var(--d-surface-2);
+        color: var(--d-muted);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        border-bottom: 1.5px solid var(--d-border);
+        white-space: nowrap;
+    }
+    .prof-table td {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--d-border);
+        color: var(--d-ink);
+        font-weight: 500;
+    }
+    .prof-table tr:last-child td { border-bottom: none; }
+    .prof-table tr:hover { background: var(--d-surface-2); }
+
+    /* ============================================
+       SETTINGS
+       ============================================ */
+    .prof-settings-group {
+        padding: 18px 0;
+        border-bottom: 1px solid var(--d-border);
+    }
+    .prof-settings-group:last-child { border-bottom: none; }
+    .prof-settings-group h3 {
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--d-ink);
+        margin: 0 0 14px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .prof-settings-group h3 i { color: var(--d-primary); font-size: 13px; }
+    .prof-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+    }
+    .prof-toggle-label { font-size: 14px; color: var(--d-ink); font-weight: 500; }
+    .prof-toggle-row input[type="checkbox"] {
+        width: 20px; height: 20px;
+        accent-color: var(--d-green);
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    /* ============================================
+       MODAL
+       ============================================ */
+    .prof-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.65);
+        backdrop-filter: blur(8px);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+    .prof-modal.active { display: flex; }
+    .prof-modal-content {
+        background: #fff;
+        border-radius: var(--d-radius-lg);
+        padding: 30px 26px;
+        max-width: 440px;
+        width: 100%;
+        box-shadow: 0 40px 80px -20px rgba(15, 23, 42, 0.5);
+        animation: modalIn 0.22s ease-out;
+    }
+    @keyframes modalIn {
+        from { opacity: 0; transform: scale(0.95); }
+        to { opacity: 1; transform: scale(1); }
+    }
+    .prof-modal-title {
+        font-size: 1.2rem;
+        font-weight: 800;
+        color: var(--d-ink);
+        margin: 0 0 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .prof-modal-title i { color: var(--d-primary); }
+    .prof-modal-text {
+        font-size: 14px;
+        color: var(--d-muted);
+        line-height: 1.6;
+        margin: 0 0 22px;
+    }
+    .prof-modal-actions { display: flex; gap: 10px; }
+    @media (max-width: 480px) {
+        .prof-modal-actions { flex-direction: column-reverse; }
+        .prof-modal-actions .prof-btn { width: 100%; }
+    }
+    .prof-modal-actions .prof-btn { flex: 1; }
+    .prof-btn.danger {
+        background: var(--d-primary);
+        color: #fff;
+        box-shadow: 0 8px 20px -8px rgba(211, 47, 47, 0.5);
+    }
+    .prof-btn.danger:hover {
+        background: var(--d-primary-dark);
+        transform: translateY(-2px);
+    }
+
+    /* ============================================
+       LOADING
+       ============================================ */
+    .prof-loading {
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+    }
+    .prof-loading.active { display: flex; }
+    .prof-loading-inner { text-align: center; }
+    .prof-spinner {
+        width: 46px; height: 46px;
+        border: 3px solid #E2E8F0;
+        border-top-color: var(--d-primary);
+        border-radius: 50%;
+        animation: profSpin 0.9s linear infinite;
+        margin: 0 auto 14px;
+    }
+    @keyframes profSpin { to { transform: rotate(360deg); } }
+    .prof-loading p {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--d-ink);
+        margin: 0;
+    }
+
+    /* ============================================
+       MOBILE
+       ============================================ */
+    @media (max-width: 640px) {
+        .prof-header { padding: 24px 18px !important; border-radius: var(--d-radius-lg); }
+        .prof-card-header, .prof-card-body { padding: 18px 16px !important; }
+        .prof-card-title { font-size: 1.05rem; }
+        .prof-card-title i { width: 30px; height: 30px; font-size: 13px; }
+        .prof-form-actions { flex-direction: column; }
+        .prof-btn { width: 100%; }
+        .prof-listing-actions { grid-template-columns: repeat(2, 1fr); }
+        .prof-listing-actions .prof-action-btn { min-height: 42px; }
+        .prof-input, .prof-textarea, .prof-select { font-size: 16px; }
+        .prof-kpi { padding: 14px 12px 12px; }
+        .prof-kpi-value { font-size: 1.4rem; }
+        .prof-gauge { width: 100px; padding: 12px 10px 10px; }
+        .prof-gauge-ring { width: 58px; height: 58px; }
+        .prof-gauge-value { font-size: 13px; }
+        .prof-hero-actions { justify-content: flex-start; }
+        .prof-hero-btn { font-size: 12px; padding: 8px 14px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .prof-content-card, .prof-modal-content, .prof-spinner, .prof-copy-toast,
+        .prof-gauge-fill {
+            animation: none !important;
+            transition: none !important;
+        }
+    }
+  </style>
+</head>
+<body>
 
 <div class="profile-container">
 
@@ -732,72 +1033,143 @@ body {
     {% if messages %}
         {% for message in messages %}
             <div class="prof-alert {{ message.tags }}">
-                <i class="fa fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %}"></i>
+                <i class="fa-solid fa-{% if message.tags == 'success' %}circle-check{% elif message.tags == 'error' %}circle-exclamation{% elif message.tags == 'warning' %}triangle-exclamation{% else %}circle-info{% endif %}"></i>
                 <span>{{ message }}</span>
             </div>
         {% endfor %}
     {% endif %}
 
-    <!-- Header -->
+    <!-- ============================================
+         HERO HEADER
+         ============================================ -->
     <div class="prof-header">
-        <div class="prof-info-row">
-            <div class="prof-avatar-wrap">
-                <div class="prof-avatar">
-                    {% if user.profile.profile_picture %}
-                        <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}">
-                    {% else %}
-                        <i class="fa fa-user"></i>
+
+        <!-- Top-right action buttons (Go Home is now among these) -->
+        <div class="prof-hero-actions">
+            <a href="{% url 'home' %}" class="prof-hero-btn" aria-label="Back to home">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                <span>Go Home</span>
+            </a>
+            <a href="{% url 'advertise_bnb' %}" class="prof-hero-btn primary" aria-label="Create new listing">
+                <i class="fa-solid fa-circle-plus" aria-hidden="true"></i>
+                <span>New Listing</span>
+            </a>
+            <a href="{% url 'logout' %}" class="prof-hero-btn" aria-label="Log out">
+                <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
+                <span>Log Out</span>
+            </a>
+        </div>
+
+        <div class="prof-hero-top">
+
+            <div class="prof-identity">
+                <div class="prof-avatar-wrap">
+                    <div class="prof-avatar">
+                        {% if user.profile.profile_picture %}
+                            <img src="{{ user.profile.profile_picture.url }}" alt="{{ user.username }}">
+                        {% else %}
+                            <i class="fa-solid fa-user"></i>
+                        {% endif %}
+                    </div>
+                    <div class="prof-avatar-edit" onclick="document.getElementById('profilePicture').click()" title="Change photo">
+                        <i class="fa-solid fa-camera"></i>
+                    </div>
+                    <form id="pictureForm" method="post" enctype="multipart/form-data" style="display: none;">
+                        {% csrf_token %}
+                        <input type="hidden" name="form_type" value="profile_picture">
+                        <input type="file" id="profilePicture" name="profile_picture" accept="image/*" onchange="handleProfilePictureUpload()">
+                    </form>
+                </div>
+
+                <div class="prof-details">
+                    <h1 class="prof-name">{{ user.get_full_name|default:user.username }}</h1>
+                    {% if user.profile.is_host %}
+                        <span class="prof-badge host"><i class="fa-solid fa-crown"></i> Verified Host</span>
                     {% endif %}
+                    <div class="prof-meta">
+                        <span class="prof-meta-item">
+                            <i class="fa-solid fa-envelope"></i>
+                            {% if user.email %}{{ user.email }}{% else %}<span class="prof-meta-empty">No email</span>{% endif %}
+                        </span>
+                        <span class="prof-meta-item">
+                            <i class="fa-solid fa-phone"></i>
+                            {% if user.profile.phone %}{{ user.profile.phone }}{% else %}<span class="prof-meta-empty">Add phone</span>{% endif %}
+                        </span>
+                        {% if user.profile.whatsapp %}
+                        <span class="prof-meta-item">
+                            <i class="fa-brands fa-whatsapp"></i> {{ user.profile.whatsapp }}
+                        </span>
+                        {% endif %}
+                    </div>
                 </div>
-                <div class="prof-avatar-edit" onclick="document.getElementById('profilePicture').click()">
-                    <i class="fa fa-camera"></i>
-                </div>
-                <form id="pictureForm" method="post" enctype="multipart/form-data" style="display: none;">
-                    {% csrf_token %}
-                    <input type="hidden" name="form_type" value="profile_picture">
-                    <input type="file" id="profilePicture" name="profile_picture" accept="image/*" onchange="handleProfilePictureUpload()">
-                </form>
             </div>
 
-            <div class="prof-details">
-                <h1 class="prof-name">{{ user.get_full_name|default:user.username }}</h1>
-
-                {% if user.profile.is_host %}
-                    <span class="prof-badge host"><i class="fa fa-crown"></i> Verified Host</span>
-                {% endif %}
-
-                <div class="prof-meta">
-                    <span class="prof-meta-item">
-                        <i class="fa fa-envelope"></i> {{ user.email }}
-                    </span>
-                    <span class="prof-meta-item">
-                        <i class="fa fa-phone"></i> {{ user.profile.phone|default:"Add phone" }}
-                    </span>
-                    {% if user.profile.whatsapp %}
-                    <span class="prof-meta-item">
-                        <i class="fab fa-whatsapp"></i> {{ user.profile.whatsapp }}
-                    </span>
+            <!-- Circular gauges -->
+            <div class="prof-gauges">
+                {% with total=listings_count|default:0 approved=approved_listings_count|default:0 %}
+                    {% if total > 0 %}
+                        {% widthratio approved total 100 as approval_pct %}
+                    {% else %}
+                        {% widthratio 0 1 100 as approval_pct %}
                     {% endif %}
+                {% endwith %}
+
+                <!-- Approval Rate Gauge -->
+                <div class="prof-gauge" title="Approval rate">
+                    <div class="prof-gauge-ring">
+                        <svg viewBox="0 0 68 68">
+                            <circle class="prof-gauge-track" cx="34" cy="34" r="28"/>
+                            <circle class="prof-gauge-fill" cx="34" cy="34" r="28"
+                                    stroke-dasharray="175.93"
+                                    style="stroke-dashoffset: calc(175.93 - (175.93 * {{ approval_pct|default:0 }}) / 100);"/>
+                        </svg>
+                        <div class="prof-gauge-value">{{ approval_pct|default:0 }}%</div>
+                    </div>
+                    <div class="prof-gauge-label">Approval Rate</div>
+                </div>
+
+                <!-- Total Views Gauge -->
+                <div class="prof-gauge" title="Total page views">
+                    <div class="prof-gauge-ring">
+                        <svg viewBox="0 0 68 68">
+                            <circle class="prof-gauge-track" cx="34" cy="34" r="28"/>
+                            <circle class="prof-gauge-fill blue" cx="34" cy="34" r="28"
+                                    stroke-dasharray="175.93"
+                                    style="stroke-dashoffset: calc(175.93 - (175.93 * {% if total_views > 1000 %}100{% else %}{{ total_views|default:0 }}{% endif %}) / 1000);"/>
+                        </svg>
+                        <div class="prof-gauge-value">{{ total_views|default:0 }}</div>
+                    </div>
+                    <div class="prof-gauge-label">Views</div>
                 </div>
             </div>
         </div>
 
-        <div class="prof-stats">
-            <div class="prof-stat" onclick="switchTab('listings')">
-                <div class="prof-stat-value">{{ user.user_listings.count }}</div>
-                <div class="prof-stat-label">Listings</div>
+        <!-- KPI cards -->
+        <div class="prof-kpis">
+            <div class="prof-kpi" onclick="switchTab('listings')">
+                <span class="prof-kpi-icon red"><i class="fa-solid fa-house"></i></span>
+                <div class="prof-kpi-value">{{ listings_count|default:0 }}</div>
+                <div class="prof-kpi-label">Listings</div>
             </div>
-            <div class="prof-stat" onclick="switchTab('bookings')">
-                <div class="prof-stat-value">{{ user.user_bookings.count }}</div>
-                <div class="prof-stat-label">Inquiries</div>
+            <div class="prof-kpi" onclick="switchTab('bookings')">
+                <span class="prof-kpi-icon blue"><i class="fa-solid fa-calendar-check"></i></span>
+                <div class="prof-kpi-value">{{ user.user_bookings.count|default:0 }}</div>
+                <div class="prof-kpi-label">Inquiries</div>
             </div>
-            <div class="prof-stat">
-                <div class="prof-stat-value">{{ approved_listings_count }}</div>
-                <div class="prof-stat-label">Approved</div>
+            <div class="prof-kpi">
+                <span class="prof-kpi-icon green"><i class="fa-solid fa-circle-check"></i></span>
+                <div class="prof-kpi-value">{{ approved_listings_count|default:0 }}</div>
+                <div class="prof-kpi-label">Approved</div>
             </div>
-            <div class="prof-stat">
-                <div class="prof-stat-value">{{ user.date_joined|date:"M Y" }}</div>
-                <div class="prof-stat-label">Member since</div>
+            <div class="prof-kpi">
+                <span class="prof-kpi-icon purple"><i class="fa-solid fa-eye"></i></span>
+                <div class="prof-kpi-value">{{ total_views|default:0 }}</div>
+                <div class="prof-kpi-label">Total Views</div>
+            </div>
+            <div class="prof-kpi">
+                <span class="prof-kpi-icon amber"><i class="fa-solid fa-crown"></i></span>
+                <div class="prof-kpi-value">{{ featured_listings_count|default:0 }}</div>
+                <div class="prof-kpi-label">Featured</div>
             </div>
         </div>
     </div>
@@ -809,22 +1181,22 @@ body {
         <aside class="prof-sidebar">
             <nav class="prof-nav">
                 <a href="#listings" class="prof-nav-link active" data-tab="listings">
-                    <i class="fa fa-home"></i> My Listings
+                    <i class="fa-solid fa-house"></i> My Listings
                 </a>
                 <a href="#bookings" class="prof-nav-link" data-tab="bookings">
-                    <i class="fa fa-calendar-check"></i> Bookings
+                    <i class="fa-solid fa-calendar-check"></i> Bookings
                 </a>
                 <a href="#profile" class="prof-nav-link" data-tab="profile">
-                    <i class="fa fa-user-edit"></i> Edit Profile
+                    <i class="fa-solid fa-user-pen"></i> Edit Profile
                 </a>
                 <a href="#settings" class="prof-nav-link" data-tab="settings">
-                    <i class="fa fa-cog"></i> Settings
+                    <i class="fa-solid fa-gear"></i> Settings
                 </a>
                 <a href="{% url 'advertise_bnb' %}" class="prof-nav-link">
-                    <i class="fa fa-plus-circle"></i> New Listing
+                    <i class="fa-solid fa-circle-plus"></i> New Listing
                 </a>
                 <a href="{% url 'logout' %}" class="prof-nav-link danger">
-                    <i class="fa fa-sign-out-alt"></i> Log Out
+                    <i class="fa-solid fa-right-from-bracket"></i> Log Out
                 </a>
             </nav>
         </aside>
@@ -832,15 +1204,12 @@ body {
         <!-- Content -->
         <div class="prof-content-area">
 
-            <!-- ============================================
-                 TAB 1: LISTINGS
-                 ============================================ -->
+            <!-- TAB 1: LISTINGS -->
             <div class="prof-content-card active" id="listings-tab">
                 <div class="prof-card-header">
-                    <h2 class="prof-card-title"><i class="fa fa-home"></i> My Listings</h2>
+                    <h2 class="prof-card-title"><i class="fa-solid fa-house"></i> My Listings</h2>
                 </div>
                 <div class="prof-card-body">
-
                     {% if user.user_listings.all %}
                         <div class="prof-listings-grid">
                             {% for listing in user.user_listings.all %}
@@ -849,18 +1218,18 @@ body {
                                         {% if listing.main_image %}
                                             <img src="{{ listing.main_image.url }}" alt="{{ listing.title }}" loading="lazy">
                                         {% else %}
-                                            <div class="prof-listing-img-placeholder"><i class="fa fa-home"></i></div>
+                                            <div class="prof-listing-img-placeholder"><i class="fa-solid fa-house"></i></div>
                                         {% endif %}
                                         <span class="prof-listing-status {% if listing.is_approved %}approved{% else %}pending{% endif %} {% if listing.listing_type == 'featured' %}featured{% endif %}">
-                                            {% if listing.listing_type == 'featured' %}<i class="fa fa-crown" style="margin-right:4px;"></i>{% endif %}
+                                            {% if listing.listing_type == 'featured' %}<i class="fa-solid fa-crown" style="margin-right:4px;"></i>{% endif %}
                                             {{ listing.is_approved|yesno:"Approved,Pending" }}
                                         </span>
                                     </div>
                                     <div class="prof-listing-body">
                                         <h3 class="prof-listing-title">{{ listing.title }}</h3>
                                         <div class="prof-listing-meta">
-                                            <span><i class="fa fa-map-marker-alt"></i>{{ listing.get_location_display }}</span>
-                                            <span><i class="fa fa-users"></i>{{ listing.guests }} guests</span>
+                                            <span><i class="fa-solid fa-location-dot"></i>{{ listing.get_location_display }}</span>
+                                            <span><i class="fa-solid fa-users"></i>{{ listing.guests }} guests</span>
                                         </div>
                                         <div class="prof-listing-price">
                                             {% if listing.transaction_type == 'shortlet' and listing.price_per_night %}
@@ -875,20 +1244,20 @@ body {
                                         </div>
                                         <div class="prof-listing-actions">
                                             <a href="{{ listing.get_absolute_url }}" class="prof-action-btn view">
-                                                <i class="fa fa-eye"></i> View
+                                                <i class="fa-solid fa-eye"></i> View
                                             </a>
                                             <a href="{% url 'edit_bnb_listing' listing.id %}" class="prof-action-btn edit">
-                                                <i class="fa fa-edit"></i> Edit
+                                                <i class="fa-solid fa-pen"></i> Edit
                                             </a>
                                             <button type="button" class="prof-action-btn copy"
                                                     data-copy-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}"
                                                     onclick="copyListingLink(this.dataset.copyUrl)"
                                                     title="Copy link to listing"
                                                     aria-label="Copy link to listing">
-                                                <i class="fa fa-link"></i> Copy Link
+                                                <i class="fa-solid fa-link"></i> Copy
                                             </button>
                                             <button type="button" class="prof-action-btn delete" onclick="confirmDelete({{ listing.id }})">
-                                                <i class="fa fa-trash"></i> Delete
+                                                <i class="fa-solid fa-trash"></i> Delete
                                             </button>
                                         </div>
                                     </div>
@@ -897,24 +1266,21 @@ body {
                         </div>
                     {% else %}
                         <div class="prof-empty">
-                            <i class="fa fa-home"></i>
+                            <i class="fa-solid fa-house"></i>
                             <h3>No Listings Yet</h3>
                             <p>You haven't created any BnB listings yet. Start earning today.</p>
                             <a href="{% url 'advertise_bnb' %}" class="prof-btn primary">
-                                <i class="fa fa-plus"></i> Create Your First Listing
+                                <i class="fa-solid fa-plus"></i> Create Your First Listing
                             </a>
                         </div>
                     {% endif %}
-
                 </div>
             </div>
 
-            <!-- ============================================
-                 TAB 2: BOOKINGS
-                 ============================================ -->
+            <!-- TAB 2: BOOKINGS -->
             <div class="prof-content-card" id="bookings-tab">
                 <div class="prof-card-header">
-                    <h2 class="prof-card-title"><i class="fa fa-calendar-check"></i> My Bookings</h2>
+                    <h2 class="prof-card-title"><i class="fa-solid fa-calendar-check"></i> My Bookings</h2>
                 </div>
                 <div class="prof-card-body">
                     {% if user.user_bookings.all %}
@@ -958,23 +1324,21 @@ body {
                         </div>
                     {% else %}
                         <div class="prof-empty">
-                            <i class="fa fa-calendar-times"></i>
+                            <i class="fa-solid fa-calendar-xmark"></i>
                             <h3>No Bookings Yet</h3>
                             <p>You haven't made any booking inquiries yet.</p>
                             <a href="{% url 'home' %}" class="prof-btn primary">
-                                <i class="fa fa-search"></i> Browse Properties
+                                <i class="fa-solid fa-magnifying-glass"></i> Browse Properties
                             </a>
                         </div>
                     {% endif %}
                 </div>
             </div>
 
-            <!-- ============================================
-                 TAB 3: EDIT PROFILE
-                 ============================================ -->
+            <!-- TAB 3: EDIT PROFILE -->
             <div class="prof-content-card" id="profile-tab">
                 <div class="prof-card-header">
-                    <h2 class="prof-card-title"><i class="fa fa-user-edit"></i> Edit Profile</h2>
+                    <h2 class="prof-card-title"><i class="fa-solid fa-user-pen"></i> Edit Profile</h2>
                 </div>
                 <div class="prof-card-body">
                     <form method="post" enctype="multipart/form-data" id="profileForm">
@@ -983,68 +1347,56 @@ body {
 
                         <div class="prof-form-grid cols-2">
                             <div class="prof-field-group">
-                                <label class="prof-field-label">
-                                    <i class="fa fa-user"></i> First Name
-                                </label>
+                                <label class="prof-field-label"><i class="fa-solid fa-user"></i> First Name</label>
                                 <input type="text" name="first_name" class="prof-input {% if u_form.first_name.errors %}error{% endif %}"
                                        value="{{ u_form.first_name.value|default:user.first_name }}">
                                 {% if u_form.first_name.errors %}
-                                    <div class="prof-error-msg"><i class="fa fa-exclamation-circle"></i>{{ u_form.first_name.errors.0 }}</div>
+                                    <div class="prof-error-msg"><i class="fa-solid fa-circle-exclamation"></i>{{ u_form.first_name.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
                             <div class="prof-field-group">
-                                <label class="prof-field-label">
-                                    <i class="fa fa-user"></i> Last Name
-                                </label>
+                                <label class="prof-field-label"><i class="fa-solid fa-user"></i> Last Name</label>
                                 <input type="text" name="last_name" class="prof-input {% if u_form.last_name.errors %}error{% endif %}"
                                        value="{{ u_form.last_name.value|default:user.last_name }}">
                                 {% if u_form.last_name.errors %}
-                                    <div class="prof-error-msg"><i class="fa fa-exclamation-circle"></i>{{ u_form.last_name.errors.0 }}</div>
+                                    <div class="prof-error-msg"><i class="fa-solid fa-circle-exclamation"></i>{{ u_form.last_name.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
                             <div class="prof-field-group">
-                                <label class="prof-field-label">
-                                    <i class="fa fa-envelope"></i> Email
-                                </label>
+                                <label class="prof-field-label"><i class="fa-solid fa-envelope"></i> Email</label>
                                 <input type="email" name="email" class="prof-input {% if u_form.email.errors %}error{% endif %}"
                                        value="{{ u_form.email.value|default:user.email }}" required>
                                 {% if u_form.email.errors %}
-                                    <div class="prof-error-msg"><i class="fa fa-exclamation-circle"></i>{{ u_form.email.errors.0 }}</div>
+                                    <div class="prof-error-msg"><i class="fa-solid fa-circle-exclamation"></i>{{ u_form.email.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
                             <div class="prof-field-group">
-                                <label class="prof-field-label">
-                                    <i class="fa fa-phone"></i> Phone Number
-                                </label>
+                                <label class="prof-field-label"><i class="fa-solid fa-phone"></i> Phone Number</label>
                                 <input type="tel" name="phone" class="prof-input {% if p_form.phone.errors %}error{% endif %}"
                                        value="{{ p_form.phone.value|default:user.profile.phone }}">
                                 {% if p_form.phone.errors %}
-                                    <div class="prof-error-msg"><i class="fa fa-exclamation-circle"></i>{{ p_form.phone.errors.0 }}</div>
+                                    <div class="prof-error-msg"><i class="fa-solid fa-circle-exclamation"></i>{{ p_form.phone.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
                             <div class="prof-field-group">
-                                <label class="prof-field-label">
-                                    <i class="fab fa-whatsapp"></i> WhatsApp Number
-                                </label>
+                                <label class="prof-field-label"><i class="fa-brands fa-whatsapp"></i> WhatsApp Number</label>
                                 <input type="tel" name="whatsapp" class="prof-input {% if p_form.whatsapp.errors %}error{% endif %}"
                                        value="{{ p_form.whatsapp.value|default:user.profile.whatsapp }}">
                                 {% if p_form.whatsapp.errors %}
-                                    <div class="prof-error-msg"><i class="fa fa-exclamation-circle"></i>{{ p_form.whatsapp.errors.0 }}</div>
+                                    <div class="prof-error-msg"><i class="fa-solid fa-circle-exclamation"></i>{{ p_form.whatsapp.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
                             <div class="prof-field-group full-width">
-                                <label class="prof-field-label">
-                                    <i class="fa fa-comment"></i> Short Bio
-                                </label>
+                                <label class="prof-field-label"><i class="fa-solid fa-comment"></i> Short Bio</label>
                                 <textarea name="bio" class="prof-input prof-textarea {% if p_form.bio.errors %}error{% endif %}"
                                           placeholder="Tell guests a bit about yourself...">{{ p_form.bio.value|default:user.profile.bio }}</textarea>
                                 {% if p_form.bio.errors %}
-                                    <div class="prof-error-msg"><i class="fa fa-exclamation-circle"></i>{{ p_form.bio.errors.0 }}</div>
+                                    <div class="prof-error-msg"><i class="fa-solid fa-circle-exclamation"></i>{{ p_form.bio.errors.0 }}</div>
                                 {% endif %}
                             </div>
 
@@ -1058,7 +1410,7 @@ body {
 
                         <div class="prof-form-actions">
                             <button type="submit" class="prof-btn primary" id="saveProfileBtn">
-                                <i class="fa fa-save"></i> Save Changes
+                                <i class="fa-solid fa-floppy-disk"></i> Save Changes
                             </button>
                             <button type="button" class="prof-btn secondary" onclick="switchTab('listings')">
                                 Cancel
@@ -1068,17 +1420,15 @@ body {
                 </div>
             </div>
 
-            <!-- ============================================
-                 TAB 4: SETTINGS
-                 ============================================ -->
+            <!-- TAB 4: SETTINGS -->
             <div class="prof-content-card" id="settings-tab">
                 <div class="prof-card-header">
-                    <h2 class="prof-card-title"><i class="fa fa-cog"></i> Account Settings</h2>
+                    <h2 class="prof-card-title"><i class="fa-solid fa-gear"></i> Account Settings</h2>
                 </div>
                 <div class="prof-card-body">
 
                     <div class="prof-settings-group">
-                        <h3><i class="fa fa-bell"></i> Notifications</h3>
+                        <h3><i class="fa-solid fa-bell"></i> Notifications</h3>
                         <div class="prof-toggle-row">
                             <span class="prof-toggle-label">Booking inquiries</span>
                             <input type="checkbox" id="notify_bookings" checked>
@@ -1094,19 +1444,19 @@ body {
                     </div>
 
                     <div class="prof-settings-group">
-                        <h3><i class="fa fa-shield-alt"></i> Security</h3>
-                        <p style="font-size: 13.5px; color: var(--prof-slate); margin: 0 0 16px; line-height: 1.6;">
+                        <h3><i class="fa-solid fa-shield-halved"></i> Security</h3>
+                        <p style="font-size: 13.5px; color: var(--d-muted); margin: 0 0 16px; line-height: 1.6;">
                             Need to change your password or review active sessions? These are managed from your account security panel.
                         </p>
                     </div>
 
                     <div class="prof-settings-group">
-                        <h3><i class="fa fa-exclamation-triangle" style="color: var(--prof-red);"></i> Danger Zone</h3>
-                        <p style="font-size: 13.5px; color: var(--prof-slate); margin: 0 0 16px; line-height: 1.6;">
+                        <h3><i class="fa-solid fa-triangle-exclamation" style="color: var(--d-primary);"></i> Danger Zone</h3>
+                        <p style="font-size: 13.5px; color: var(--d-muted); margin: 0 0 16px; line-height: 1.6;">
                             Permanently delete your account and all associated listings. This action cannot be undone.
                         </p>
                         <button type="button" class="prof-btn danger" onclick="showDeleteModal()">
-                            <i class="fa fa-trash-alt"></i> Delete Account
+                            <i class="fa-solid fa-trash-can"></i> Delete Account
                         </button>
                     </div>
 
@@ -1117,23 +1467,23 @@ body {
     </div>
 </div>
 
-<!-- Copy Toast (single shared element) -->
+<!-- Copy Toast -->
 <div class="prof-copy-toast" id="profCopyToast" role="status" aria-live="polite">
-    <i class="fa fa-check-circle"></i>
+    <i class="fa-solid fa-circle-check"></i>
     <span id="profCopyToastText">Link copied!</span>
 </div>
 
 <!-- Delete Account Modal -->
 <div class="prof-modal" id="deleteModal">
     <div class="prof-modal-content">
-        <h3 class="prof-modal-title"><i class="fa fa-exclamation-triangle"></i> Delete Account</h3>
+        <h3 class="prof-modal-title"><i class="fa-solid fa-triangle-exclamation"></i> Delete Account</h3>
         <p class="prof-modal-text">
             Are you absolutely sure you want to delete your account? This will permanently remove your profile, listings, and booking history. <strong>This action cannot be undone.</strong>
         </p>
         <div class="prof-modal-actions">
             <button type="button" class="prof-btn secondary" onclick="hideDeleteModal()">Cancel</button>
             <button type="button" class="prof-btn danger" onclick="deleteAccount()">
-                <i class="fa fa-trash"></i> Delete Account
+                <i class="fa-solid fa-trash"></i> Delete Account
             </button>
         </div>
     </div>
@@ -1143,38 +1493,29 @@ body {
 (function () {
     'use strict';
 
-    // ============================================
     // TAB SWITCHING
-    // ============================================
     function switchTab(tabName) {
-        // Hide all tabs
         document.querySelectorAll('.prof-content-card').forEach(function (el) {
             el.classList.remove('active');
         });
-
-        // Show selected tab
         var selected = document.getElementById(tabName + '-tab');
         if (selected) selected.classList.add('active');
 
-        // Update nav active state
         document.querySelectorAll('.prof-nav-link[data-tab]').forEach(function (link) {
             link.classList.toggle('active', link.dataset.tab === tabName);
         });
 
-        // Update URL hash
         if (history.replaceState) {
             history.replaceState(null, '', '#' + tabName);
         } else {
             window.location.hash = tabName;
         }
 
-        // Scroll content card into view on mobile
         if (window.innerWidth < 900) {
             var card = document.getElementById(tabName + '-tab');
             if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
     }
-
     window.switchTab = switchTab;
 
     document.querySelectorAll('.prof-nav-link[data-tab]').forEach(function (link) {
@@ -1190,22 +1531,17 @@ body {
         switchTab(valid.includes(hash) ? hash : 'listings');
     }
 
-    // ============================================
-    // COPY LINK (added from My Listings page)
-    // ============================================
+    // COPY LINK
     window.copyListingLink = function (url) {
         if (!url) return;
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(url).then(function () {
                 showCopyToast('Link copied to clipboard!');
-            }).catch(function () {
-                fallbackCopy(url);
-            });
+            }).catch(function () { fallbackCopy(url); });
         } else {
             fallbackCopy(url);
         }
     };
-
     function fallbackCopy(text) {
         var textarea = document.createElement('textarea');
         textarea.value = text;
@@ -1221,7 +1557,6 @@ body {
         }
         document.body.removeChild(textarea);
     }
-
     var copyToastTimer = null;
     function showCopyToast(message) {
         var toast = document.getElementById('profCopyToast');
@@ -1230,34 +1565,25 @@ body {
         if (toastText) toastText.textContent = message || 'Link copied!';
         toast.classList.add('show');
         if (copyToastTimer) clearTimeout(copyToastTimer);
-        copyToastTimer = setTimeout(function () {
-            toast.classList.remove('show');
-        }, 2200);
+        copyToastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
     }
 
-    // ============================================
-    // LOADING OVERLAY
-    // ============================================
+    // LOADING
     function showLoading(text) {
         var overlay = document.getElementById('loadingOverlay');
         var loadingText = document.getElementById('loadingText');
         if (loadingText) loadingText.textContent = text || 'Loading...';
         if (overlay) overlay.classList.add('active');
     }
-
     function hideLoading() {
         var overlay = document.getElementById('loadingOverlay');
         if (overlay) overlay.classList.remove('active');
     }
 
-    // ============================================
     // DELETE LISTING
-    // ============================================
     window.confirmDelete = function (listingId) {
         if (!confirm('Delete this listing? This action cannot be undone.')) return;
-
         showLoading('Deleting listing...');
-
         fetch('/listings/delete/' + listingId + '/', {
             method: 'POST',
             headers: {
@@ -1267,43 +1593,29 @@ body {
             body: 'csrfmiddlewaretoken={{ csrf_token }}'
         })
         .then(function (res) {
-            if (res.ok || res.redirected) {
-                window.location.reload();
-            } else {
-                hideLoading();
-                alert('Failed to delete. Please try again.');
-            }
+            if (res.ok || res.redirected) window.location.reload();
+            else { hideLoading(); alert('Failed to delete. Please try again.'); }
         })
-        .catch(function () {
-            hideLoading();
-            alert('Network error. Please try again.');
-        });
+        .catch(function () { hideLoading(); alert('Network error. Please try again.'); });
     };
 
-    // ============================================
-    // PROFILE PICTURE UPLOAD
-    // ============================================
+    // PROFILE PIC UPLOAD
     window.handleProfilePictureUpload = function () {
         var fileInput = document.getElementById('profilePicture');
         var form = document.getElementById('pictureForm');
-
         if (fileInput.files.length > 0) {
             showLoading('Uploading photo...');
             form.submit();
         }
     };
 
-    // ============================================
-    // DELETE ACCOUNT MODAL
-    // ============================================
+    // DELETE ACCOUNT
     window.showDeleteModal = function () {
         document.getElementById('deleteModal').classList.add('active');
     };
-
     window.hideDeleteModal = function () {
         document.getElementById('deleteModal').classList.remove('active');
     };
-
     window.deleteAccount = function () {
         if (!confirm('Final confirmation: this will permanently delete your account. Proceed?')) return;
         showLoading('Deleting account...');
@@ -1313,24 +1625,20 @@ body {
             hideDeleteModal();
         }, 1500);
     };
-
     document.getElementById('deleteModal').addEventListener('click', function (e) {
         if (e.target === this) hideDeleteModal();
     });
 
-    // ============================================
-    // PROFILE FORM SUBMIT
-    // ============================================
+    // PROFILE FORM
     var profileForm = document.getElementById('profileForm');
     if (profileForm) {
         profileForm.addEventListener('submit', function () {
             var btn = document.getElementById('saveProfileBtn');
-            btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
             btn.disabled = true;
             showLoading('Saving profile...');
         });
     }
-
     document.querySelectorAll('.prof-input.error, .prof-textarea.error').forEach(function (input) {
         input.addEventListener('input', function () {
             this.classList.remove('error');
@@ -1339,12 +1647,9 @@ body {
         });
     });
 
-    // ============================================
     // INIT
-    // ============================================
     document.addEventListener('DOMContentLoaded', initTab);
     window.addEventListener('hashchange', initTab);
-
     setTimeout(function () {
         document.querySelectorAll('.prof-alert').forEach(function (el) {
             el.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
@@ -1353,8 +1658,8 @@ body {
             setTimeout(function () { el.remove(); }, 300);
         });
     }, 6000);
-
 })();
 </script>
 
-{% endblock %}
+</body>
+</html>

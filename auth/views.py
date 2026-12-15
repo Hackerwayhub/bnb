@@ -13,8 +13,11 @@ from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from django.contrib.auth.tokens import default_token_generator
 from django.utils import timezone
+from django.db.models import Sum, Count
 import logging
+
 logger = logging.getLogger(__name__)
+
 from .forms import (
     UserRegisterForm, UserLoginForm, UserUpdateForm,
     ProfileUpdateForm, PasswordResetForm, PasswordResetConfirmForm
@@ -22,12 +25,12 @@ from .forms import (
 from .models import UserProfile
 from listings.models import Listing, Booking
 
+
 def register(request):
     """
     User registration view with welcome email.
     Handles form validation, user creation, auto-login, and welcome email dispatch.
     """
-    # Redirect authenticated users
     if request.user.is_authenticated:
         return redirect('profile')
 
@@ -35,29 +38,18 @@ def register(request):
         form = UserRegisterForm(request.POST)
 
         if form.is_valid():
-            # ============================================================
-            # 1. Create the user
-            # ============================================================
             user = form.save()
             username = form.cleaned_data.get('username')
             email = form.cleaned_data.get('email')
 
-            # ============================================================
-            # 2. Log the user in
-            # ============================================================
             login(request, user)
 
-            # Success message
             messages.success(
                 request,
                 f'🎉 Account created successfully! Welcome {username}.'
             )
 
-            # ============================================================
-            # 3. Send welcome email (HTML + plain text)
-            # ============================================================
             try:
-                # Build context for the email template
                 welcome_context = {
                     'user': user,
                     'username': username,
@@ -68,13 +60,11 @@ def register(request):
                     'support_phone': '+254798246467',
                 }
 
-                # HTML version (rich)
                 html_message = render_to_string(
                     'auth/welcome_email.html',
                     welcome_context,
                 )
 
-                # Plain-text fallback (for clients without HTML support)
                 plain_message = (
                     f"Welcome to bnb.co.ke, {username}!\n\n"
                     f"Thanks for joining. You can now:\n"
@@ -89,11 +79,9 @@ def register(request):
 
                 subject = f'Welcome to bnb.co.ke, {username}! 🎉'
 
-                # Send to user + optional admin BCC list
                 admin_recipients = getattr(settings, 'WELCOME_BCC_EMAILS', [])
                 recipients = [email] + list(admin_recipients)
 
-                # Deduplicate while preserving order
                 seen = set()
                 recipients = [
                     e for e in recipients
@@ -106,7 +94,7 @@ def register(request):
                     from_email=settings.DEFAULT_FROM_EMAIL,
                     recipient_list=recipients,
                     html_message=html_message,
-                    fail_silently=False,   # fail loudly so logs show errors
+                    fail_silently=False,
                 )
 
                 logger.info(
@@ -115,38 +103,31 @@ def register(request):
                 )
 
             except Exception as e:
-                # Log with full traceback for debugging
                 import traceback
                 traceback.print_exc()
                 logger.error(
                     f"Welcome email failed for user {user.id} ({email}): {e}",
                     exc_info=True,
                 )
-                # Don't block registration — user is already created
                 messages.warning(
                     request,
                     'Your account was created, but we could not send the welcome email. '
                     'You can still use your account normally.'
                 )
 
-            # ============================================================
-            # 4. Redirect to next parameter or profile
-            # ============================================================
             next_url = request.GET.get('next', 'profile')
             return redirect(next_url)
 
     else:
         form = UserRegisterForm()
 
-    # ============================================================
-    # GET request or invalid form — re-render registration page
-    # ============================================================
     context = {
         'form': form,
         'title': 'Sign up / Login',
         'page_title': 'Sign up / Login',
     }
     return render(request, 'auth/register.html', context)
+
 
 def login_view(request):
     """User login view"""
@@ -159,14 +140,12 @@ def login_view(request):
             user = form.get_user()
             login(request, user)
 
-            # Handle remember me
             remember_me = request.POST.get('remember_me')
             if not remember_me:
-                request.session.set_expiry(0)  # Session expires when browser closes
+                request.session.set_expiry(0)
 
             messages.success(request, f'Welcome back, {user.username}!')
 
-            # Redirect to next parameter or profile
             next_url = request.GET.get('next', 'profile')
             return redirect(next_url)
         else:
@@ -192,7 +171,15 @@ def logout_view(request):
 
 @login_required
 def profile(request):
-    """User profile view"""
+    """
+    User profile view.
+
+    Provides header stats:
+        listings_count, approved_listings_count, featured_listings_count,
+        total_views (Sum of Listing.views_count),
+        total_bookings (count of Booking rows on this user's listings),
+        bookings_count (count of Booking rows this user made as a guest).
+    """
     user = request.user
 
     if request.method == 'POST':
@@ -208,7 +195,6 @@ def profile(request):
                 messages.success(request, 'Profile picture updated!')
                 return redirect('profile')
 
-        # Handle form type detection
         form_type = request.POST.get('form_type')
 
         if form_type == 'profile_update':
@@ -225,7 +211,6 @@ def profile(request):
                 messages.success(request, 'Your profile has been updated!')
                 return redirect('profile')
         else:
-            # Handle profile picture upload from hidden form
             p_form = ProfileUpdateForm(
                 request.POST,
                 request.FILES,
@@ -239,12 +224,22 @@ def profile(request):
         u_form = UserUpdateForm(instance=user)
         p_form = ProfileUpdateForm(instance=user.profile)
 
-    # Get user's listings with statistics
+    # ---- Listings ----
     user_listings = Listing.objects.filter(user=user).order_by('-created_at')
+
+    listings_count          = user_listings.count()
     approved_listings_count = user_listings.filter(is_approved=True).count()
     featured_listings_count = user_listings.filter(listing_type='featured').count()
 
-    # Get booking statistics
+    # ---- Views: views_count is a real field on Listing ----
+    total_views = user_listings.aggregate(total=Sum('views_count'))['total'] or 0
+
+    # ---- Bookings received on this user's listings ----
+    # NOTE: Listing has NO `bookings_count` field. Count via the reverse FK
+    # `bookings` (Booking.listing → Listing, related_name='bookings').
+    total_bookings = Booking.objects.filter(listing__user=user).count()
+
+    # ---- Bookings this user made as a guest (existing behaviour) ----
     bookings_count = Booking.objects.filter(user=user).count()
 
     context = {
@@ -252,10 +247,13 @@ def profile(request):
         'p_form': p_form,
         'user': user,
         'user_listings': user_listings,
+        'listings_count': listings_count,
         'bookings_count': bookings_count,
         'approved_listings_count': approved_listings_count,
         'featured_listings_count': featured_listings_count,
-        'title': 'profile - BnB.co.ke',
+        'total_views': total_views,
+        'total_bookings': total_bookings,
+        'title': 'profile | bnb.co.ke',
         'page_title': 'My Profile'
     }
     return render(request, 'auth/profile.html', context)
@@ -268,7 +266,6 @@ def delete_account(request):
         user = request.user
         email = user.email
 
-        # Send confirmation email before deletion
         try:
             subject = 'Account Deletion Request - BnB Ke'
             message = f"""Hello {user.get_full_name() or user.username},
@@ -291,11 +288,8 @@ The  BnB.co.ke Team"""
         except Exception:
             pass
 
-        # Log the user out
         logout(request)
 
-        # Schedule account deletion (in production, use Celery or similar)
-        # For now, just show a message
         messages.info(request,
                       'Your account deletion request has been received. You will receive a confirmation email.')
         return redirect('home')
@@ -303,24 +297,28 @@ The  BnB.co.ke Team"""
     return redirect('profile')
 
 
-
 def my_listings(request):
-    """Display user's listings (moved from auth app for better organization)"""
+    """Display user's listings"""
     if not request.user.is_authenticated:
         return redirect('login')
 
     listings = Listing.objects.filter(user=request.user).order_by('-created_at')
 
-    # Statistics
-    active_listings = listings.filter(is_approved=True)
+    active_listings   = listings.filter(is_approved=True)
     featured_listings = listings.filter(listing_type='featured')
+
+    total_views    = listings.aggregate(total=Sum('views_count'))['total'] or 0
+    total_bookings = Booking.objects.filter(listing__user=request.user).count()
 
     context = {
         'listings': listings,
         'active_listings': active_listings,
         'featured_listings': featured_listings,
-        'pending_bookings': 0,  # You can add this later
-        'title': 'mylistings - BnB.co.ke',
+        'pending_bookings': 0,
+        'listings_count': listings.count(),
+        'total_views': total_views,
+        'total_bookings': total_bookings,
+        'title': 'mylistings | bnb.co.ke',
         'page_title': 'My Listings'
     }
     return render(request, 'auth/profile.html', context)

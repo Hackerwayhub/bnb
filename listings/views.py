@@ -54,7 +54,7 @@ CATEGORY_MAP = {
 
     'safari': {
         'transaction_types': ['safari_stay'],
-        'name': 'Safari Lodges, Camps & Experiences',
+        'name': 'Safari Lodges & stays',
         'tagline': 'Lodges, tented camps & safari stays',
         'icon': 'fa-binoculars',  # was fa-tent
         'accent': '#8B5A2B',
@@ -340,9 +340,9 @@ def listing_list(request, location_slug=None):
                 f'Browse verified listings with photos, amenities, and booking details.'
             )
         else:
-            title = 'BnB, staycations & holiday homes in Kenya!'
+            title = 'BnB, Holiday homes, Safari Lodges & stays in Kenya!'
             meta = (
-                'BnB, staycations & holiday homes in Kenya. '
+                'BnB, holiday homes, safari lodges & stays in Kenya. '
                 'Browse verified listings with photos, amenities, and booking details.'
             )
 

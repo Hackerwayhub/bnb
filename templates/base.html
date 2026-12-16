@@ -249,122 +249,200 @@
       transform: translateY(-1.5px) rotate(-45deg);
     }
 
-    /* -------------------------------------------
-       OVERLAY MENU (Responsive)
-       ------------------------------------------- */
-    #myNav {
-      position: fixed;
-      inset: 0;
-      background: #000000;
-      backdrop-filter: blur(20px);
-      z-index: 1000;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.3s ease, visibility 0.3s ease;
-      overflow-y: auto;
-      padding: 80px 20px 40px; /* Mobile default padding */
-    }
+/* -------------------------------------------
+   OVERLAY MENU — HALF-WIDTH SLIDE-IN DRAWER
+   Opens from the right like the dashboard sidebar
+   ------------------------------------------- */
+#myNav {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 88vw);           /* half-screen on desktop, near-full on mobile */
+  height: 100vh;
+  height: 100dvh;
+  background: #000000;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateX(100%);
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+              opacity 0.3s ease,
+              visibility 0.35s ease;
+  overflow-y: auto;
+  padding: 88px 20px 32px;
+  box-shadow: -24px 0 64px -16px rgba(0, 0, 0, 0.6);
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
 
-    #myNav.menu_width {
-      opacity: 1;
-      visibility: visible;
-    }
+#myNav.menu_width {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(0);
+}
 
-    .overlay-content {
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
+/* Dim the page behind the drawer */
+#myNav::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  right: min(420px, 88vw);
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: -1;
+}
+#myNav.menu_width::before {
+  opacity: 1;
+  pointer-events: auto;
+}
 
-    .nav-link {
-      display: flex;
-      align-items: center;
-      color: #FFFFFF;
-      text-decoration: none;
-      font-weight: 600;
-      padding: 16px;
-      font-size: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 16px;
-      transition: all 0.2s ease;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
-      opacity: 0;
-      transform: translateY(10px);
-    }
+/* Click the dimmed area to close */
+#myNav::before { cursor: pointer; }
 
-    #myNav.menu_width .nav-link {
-      animation: menuSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-    }
+.overlay-content {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-    /* Staggered entrance animation */
-    #myNav.menu_width .nav-link:nth-child(1) { animation-delay: 0.05s; }
-    #myNav.menu_width .nav-link:nth-child(2) { animation-delay: 0.10s; }
-    #myNav.menu_width .nav-link:nth-child(3) { animation-delay: 0.15s; }
-    #myNav.menu_width .nav-link:nth-child(4) { animation-delay: 0.20s; }
-    #myNav.menu_width .nav-link:nth-child(5) { animation-delay: 0.25s; }
-    #myNav.menu_width .nav-link:nth-child(6) { animation-delay: 0.30s; }
+.nav-link {
+  display: flex;
+  align-items: center;
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 600;
+  padding: 14px 14px;
+  font-size: 15px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 14px;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateX(16px);
+  min-height: 44px;
+}
 
-    @keyframes menuSlideIn {
-      to { opacity: 1; transform: translateY(0); }
-    }
+#myNav.menu_width .nav-link {
+  animation: menuSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
 
-    .nav-link:hover {
-      background: rgba(255, 255, 255, 0.1);
-      transform: translateX(4px) !important;
-    }
+/* Staggered entrance */
+#myNav.menu_width .nav-link:nth-child(1) { animation-delay: 0.06s; }
+#myNav.menu_width .nav-link:nth-child(2) { animation-delay: 0.11s; }
+#myNav.menu_width .nav-link:nth-child(3) { animation-delay: 0.16s; }
+#myNav.menu_width .nav-link:nth-child(4) { animation-delay: 0.21s; }
+#myNav.menu_width .nav-link:nth-child(5) { animation-delay: 0.26s; }
+#myNav.menu_width .nav-link:nth-child(6) { animation-delay: 0.31s; }
 
-    .nav-link .link-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      margin-right: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+@keyframes menuSlideIn {
+  to { opacity: 1; transform: translateX(0); }
+}
 
-    .nav-link .link-content { flex: 1; }
-    .nav-link .link-content div { font-size: 16px; margin-bottom: 2px; }
-    .nav-link .link-content small { font-size: 12px; color: rgba(255,255,255,0.5); display: block; }
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: translateX(-3px) !important;
+}
 
-    .menu-footer {
-      margin-top: 24px;
-      padding: 24px 20px 0;
-      border-top: 1px solid rgba(255,255,255,0.1);
-      display: flex;
-      justify-content: center;
-      gap: 20px;
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 13px;
-    }
+.nav-link .link-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  margin-right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
 
-       /* Desktop overrides for the menu */
-    @media (min-width: 768px) {
-      #myNav {
-        align-items: flex-start;      /* ← start at top, not center */
-        justify-content: center;
-        padding: 32px 40px;
-      }
+.nav-link .link-content { flex: 1; min-width: 0; }
+.nav-link .link-content div {
+  font-size: 14.5px;
+  font-weight: 600;
+  margin-bottom: 2px;
+  line-height: 1.3;
+}
+.nav-link .link-content small {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.5);
+  display: block;
+  line-height: 1.35;
+}
 
-      .overlay-content {
-        gap: 12px;
-        margin-top: auto;             /* ← center only when there's room */
-        margin-bottom: auto;
-      }
+.menu-footer {
+  margin-top: 20px;
+  padding: 20px 8px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  justify-content: flex-start;
+  gap: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
 
-      .nav-link { padding: 20px; font-size: 17px; border-radius: 20px; }
-      .nav-link .link-icon { width: 48px; height: 48px; margin-right: 20px; border-radius: 14px; }
-      .nav-link .link-content div { font-size: 18px; }
-      .nav-link .link-content small { font-size: 13px; }
-    }
+/* Desktop refinements */
+@media (min-width: 768px) {
+  #myNav {
+    width: 420px;
+    padding: 96px 24px 32px;
+  }
+
+  .overlay-content { gap: 10px; }
+
+  .nav-link { padding: 16px; font-size: 16px; border-radius: 16px; }
+  .nav-link .link-icon { width: 44px; height: 44px; margin-right: 14px; border-radius: 13px; }
+  .nav-link .link-content div { font-size: 16px; }
+  .nav-link .link-content small { font-size: 12.5px; }
+}
+
+/* Hamburger button — sits above the drawer */
+.custom_menu-btn {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 1001;
+  margin-left: auto;
+}
+
+/* Keep the X visible on the dark drawer — no extra change needed,
+   but we ensure it stays on top of the drawer surface */
+#myNav.menu_width ~ .custom_menu-btn,
+.custom_menu-btn:has(#hamburgerBtn.menu_btn-style) {
+  z-index: 1002;
+}
+
+/* Small screens: still a drawer, just wider */
+@media (max-width: 480px) {
+  #myNav {
+    width: 88vw;
+    padding: 84px 16px 28px;
+  }
+  .nav-link { padding: 13px 12px; }
+  .nav-link .link-icon { width: 36px; height: 36px; margin-right: 10px; }
+  .nav-link .link-content div { font-size: 14px; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  #myNav,
+  #myNav::before,
+  .nav-link {
+    transition: none !important;
+    animation: none !important;
+  }
+}
     /* -------------------------------------------
        MODERN FAB (Assistant)
        ------------------------------------------- */
@@ -536,7 +614,7 @@
           <i class="fa fa-home" style="font-size: 18px; color: #FF5A5F;"></i>
         </div>
         <div class="link-content">
-          <div>BnB, Holiday Homes, Safari Lodges & stays</div>
+          <div>BnB, Holiday Homes, Safari Lodges & Stays</div>
           <small>Book verified properties across Kenya</small>
         </div>
         <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>
@@ -548,7 +626,7 @@
           <i class="fa fa-user-cog" style="font-size: 18px; color: #8B5CF6;"></i>
         </div>
         <div class="link-content">
-          <div>Start & Manage Hosting</div>
+          <div>Dashboard</div>
           <small>access account </small>
         </div>
         <i class="fa fa-chevron-right" style="color: rgba(255,255,255,0.4); font-size: 12px;"></i>

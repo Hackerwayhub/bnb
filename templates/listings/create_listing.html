@@ -1355,8 +1355,9 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
                         <div class="card-features">
                             <ul>
                                 <li>Basic listing on the site</li>
-                                <li>10% commission per booking</li>
+                                <li>No direct bookings</li>
                                 <li>Standard visibility</li>
+                                <li>10% commission per booking</li>
                             </ul>
                         </div>
                         {% for radio in form.listing_type %}
@@ -1368,12 +1369,15 @@ input[name="listing_type"][type="radio"] { position: absolute; opacity: 0; }
                     <div class="listing-card-option" id="featured-listing-card">
                         <div class="featured-badge">Popular</div>
                         <div class="card-icon"><i class="fa fa-crown"></i></div>
-                        <h4 class="card-title">Featured listing</h4>
-                        <div class="card-price">KES 1,000</div>
+                        <h4 class="card-title">Featured listing/ paid ad</h4>
+                        <div class="card-price"> </div>
                         <div class="card-features">
                             <ul>
-                                <li>Top of search results</li>
                                 <li>10× more visibility</li>
+                                <li>Direct bookings </li>
+                                <li>Top of search results</li>
+
+
                                 <li>Social media promotion</li>
                             </ul>
                         </div>

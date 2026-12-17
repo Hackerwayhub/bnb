@@ -287,7 +287,7 @@ def listing_list(request, location_slug=None):
                 f'Browse verified listings with photos, amenities, and booking details.'
             )
         else:
-            title = 'BnB, Holiday homes, Safari Lodges & stays in Kenya!'
+            title = 'BnB, Holiday homes, Safari lodges & Stays in Kenya!'
             meta = (
                 'BnB, holiday homes, safari lodges & stays in Kenya. '
                 'Browse verified listings with photos, amenities, and booking details.'
@@ -471,7 +471,7 @@ def submit_listing(request):
 
             context = {
                 'form': form,
-                'title': 'Submit New Listing ~ BnB.co.ke',
+                'title': 'Submit New Listing | bnb.co.ke',
                 'featured_price': 1000.00,
             }
             return render(request, 'listings/create_listing.html', context)
@@ -532,8 +532,8 @@ def submit_listing(request):
 
     context = {
         'form': form,
-        'title': 'Submit Listing | βnb.co.ke',
-        'page_title': 'Submit Listing | βnb.co.ke',
+        'title': 'Submit Listing | bnb.co.ke',
+        'page_title': 'Submit Listing | bnb.co.ke',
         'featured_price': 3000.00,
     }
     return render(request, 'listings/create_listing.html', context)

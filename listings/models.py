@@ -47,12 +47,20 @@ class Listing(models.Model):
 
         ('kileleshwa', 'Kileleshwa'),
 
+        ('diani', 'Diani'),
+
+        ('nanyuki', 'Nanyuki'),
+
+        ('naivasha', 'Naivasha'),
 
         ('mombasa', 'Mombasa'),
-        ('malindi', 'Malindi'),
-        ('watamu', 'Watamu'),
-        ('diani', 'Diani'),
-        ('kilifi_town', 'Kilifi Town'),
+
+        ('eldoret', 'Eldoret'),
+
+        ('nakuru', 'Nakuru'),
+
+
+
 
         ('waiyaki_way', 'Waiyaki way'),
         ('riverside', 'Riverside'),
@@ -93,7 +101,8 @@ class Listing(models.Model):
         ('kitengela', 'Kitengela'),
         ('kikuyu_road', 'Kikuyu road'),
 
-
+        ('malindi', 'Malindi'),
+        ('watamu', 'Watamu'),
 
         ('embakasi', 'Embakasi'),
         ('fedha', 'Fedha'),
@@ -125,10 +134,7 @@ class Listing(models.Model):
             ('tsavo_heights_nairobi', 'Tsavo Heights (Nairobi)'),
             ('tsavo_pioneer_eldoret', 'Tsavo Pioneer (Eldoret)'),
 
-
-        ('eldoret', 'Eldoret'),
-        ('nakuru', 'Nakuru'),
-        ('naivasha', 'Naivasha'),
+        ('ngong_road', 'Ngong road'),
         ('homeland', 'Homeland'),
         ('hurlingham', 'Hurlingham'),
         ('kabete', 'Kabete'),
@@ -148,9 +154,10 @@ class Listing(models.Model):
         ('kisumu', 'Kisumu'),
         ('machakos', 'Machakos'),
         ('meru_town', 'Meru Town'),
-        ('nanyuki', 'Nanyuki'),
+
         ('nyeri_town', 'Nyeri Town'),
         ('limuru', 'Limuru'),
+        ('kilifi_town', 'Kilifi Town'),
         ('Kenya', 'Kenya'),
     ]
 

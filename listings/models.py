@@ -629,7 +629,6 @@ class Listing(models.Model):
         verbose_name = "Property Listing"
         verbose_name_plural = "Property Listings"
 
-
 class Booking(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
@@ -638,74 +637,39 @@ class Booking(models.Model):
         ('completed', 'Completed'),
     ]
 
-    INQUIRY_TYPE_CHOICES = [
-
-        ('booking', 'Booking Request'),
-        ('viewing', 'Schedule Viewing'),
-        
-    ]
-
-    listing = models.ForeignKey(Listing, on_delete=models.CASCADE, related_name='bookings')
+    listing = models.ForeignKey(
+        Listing, on_delete=models.CASCADE, related_name='bookings'
+    )
     guest_name = models.CharField(max_length=100)
     guest_email = models.EmailField()
     guest_phone = models.CharField(max_length=20)
 
-    # ============================================================
-    # NEW: Check-in and Check-out dates
-    # ============================================================
-    check_in = models.DateField(
-        null=True,
-        blank=True,
-        help_text="Guest's check-in date"
-    )
-    check_out = models.DateField(
-        null=True,
-        blank=True,
-        help_text="Guest's check-out date"
-    )
+    check_in = models.DateField(null=True, blank=True, help_text="Guest's check-in date")
+    check_out = models.DateField(null=True, blank=True, help_text="Guest's check-out date")
 
-    # NEW: Guest count (useful for bookings)
     number_of_guests = models.PositiveIntegerField(
-        default=1,
-        null=True,
-        blank=True,
-        help_text="Number of guests"
+        default=1, null=True, blank=True, help_text="Number of guests"
     )
-
-    # NEW: Store calculated total price at time of inquiry
     total_price = models.DecimalField(
-        max_digits=12,
-        decimal_places=2,
-        null=True,
-        blank=True,
+        max_digits=12, decimal_places=2, null=True, blank=True,
         help_text="Total price for the stay"
     )
-
-    # NEW: Number of nights (calculated)
     number_of_nights = models.PositiveIntegerField(
-        null=True,
-        blank=True,
-        help_text="Number of nights for the stay"
+        null=True, blank=True, help_text="Number of nights for the stay"
     )
 
     message = models.TextField(blank=True, help_text="Guest's message or inquiry")
-    inquiry_type = models.CharField(max_length=20, choices=INQUIRY_TYPE_CHOICES, default='general')
-
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # Optional: Store the property price at time of inquiry for reference
-    price_at_inquiry = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+    price_at_inquiry = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True
+    )
 
-    # User relationship for booking history
     user = models.ForeignKey(
-        User,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name='user_bookings',
-        verbose_name='Guest Account'
+        User, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='user_bookings', verbose_name='Guest Account'
     )
 
     class Meta:
@@ -717,55 +681,25 @@ class Booking(models.Model):
         return f"Inquiry #{self.id} - {self.guest_name} - {self.listing.title}"
 
     def save(self, *args, **kwargs):
-        self.is_featured = (self.listing_type == 'featured')
-
-        if self.user and not self.host_email:
-            self.host_email = self.user.email
-        if self.user and not self.host_name:
-            full_name = f"{self.user.first_name} {self.user.last_name}".strip()
-            self.host_name = full_name if full_name else self.user.username
-
-        # All three categories price per night
-        if self.price and not self.price_per_night:
-            self.price_per_night = self.price
-
-        if not self.slug:
-            from django.utils.text import slugify
-            import uuid
-            self.slug = slugify(f"{self.title}-{uuid.uuid4().hex[:8]}")
-
+        # Booking has no Listing-only fields — just persist.
         super().save(*args, **kwargs)
 
     @property
     def inquiry_ref(self):
-        """Generate inquiry reference number"""
         return f"INQ{self.id:06d}"
 
-    # ============================================================
-    # NEW: Helper properties for display
-    # ============================================================
     @property
     def formatted_check_in(self):
-        """Format check-in date for display"""
-        if self.check_in:
-            return self.check_in.strftime('%B %d, %Y')
-        return 'Not specified'
+        return self.check_in.strftime('%B %d, %Y') if self.check_in else 'Not specified'
 
     @property
     def formatted_check_out(self):
-        """Format check-out date for display"""
-        if self.check_out:
-            return self.check_out.strftime('%B %d, %Y')
-        return 'Not specified'
+        return self.check_out.strftime('%B %d, %Y') if self.check_out else 'Not specified'
 
     @property
     def formatted_total_price(self):
-        """Format total price for display"""
-        if self.total_price:
-            return f"KES {self.total_price:,.2f}"
-        return 'N/A'
+        return f"KES {self.total_price:,.2f}" if self.total_price else 'N/A'
 
     @property
     def has_dates(self):
-        """Check if booking has check-in and check-out dates"""
         return bool(self.check_in and self.check_out)

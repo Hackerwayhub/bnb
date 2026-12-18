@@ -547,115 +547,109 @@
             {% endif %}
         </div>
 
-        <div class="form-content">
-            <form method="post" id="bookingForm">
-                {% csrf_token %}
-                <input type="hidden" name="listing_id" value="{{ listing.id }}">
-<!-- Replace the form fields section with this: -->
-<!-- Replace the form fields section with this: -->
+       <div class="form-content">
+    <form method="post" id="bookingForm" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="listing_id" value="{{ listing.id }}">
 
-<!-- Date Selection Section -->
-<div class="date-inputs">
-    <div class="form-group">
-        <label class="form-label" for="check_in">
-            <i class="fa fa-calendar-check-o info-icon"></i>Check-in Date
-        </label>
-        {{ form.check_in }}
-        {% if form.check_in.errors %}
-            <div class="error-message">{{ form.check_in.errors }}</div>
-        {% endif %}
-    </div>
-
-    <div class="form-group">
-        <label class="form-label" for="check_out">
-            <i class="fa fa-calendar-check-o info-icon"></i>Check-out Date
-        </label>
-        {{ form.check_out }}
-        {% if form.check_out.errors %}
-            <div class="error-message">{{ form.check_out.errors }}</div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Price Summary (shows when dates are selected) -->
-<div class="booking-summary" id="priceSummary" style="display: none;">
-    <h3>💰 Price Summary</h3>
-    <div class="summary-item">
-        <span>Price per night:</span>
-        <span>KES <span id="pricePerNight">{{ default_price|floatformat:2 }}</span></span>
-    </div>
-    <div class="summary-item">
-        <span>Number of nights:</span>
-        <span id="nightsCount">0</span>
-    </div>
-    <div class="summary-item">
-        <span>Total:</span>
-        <span class="total-price">KES <span id="totalPrice">0.00</span></span>
-    </div>
-</div>
-
-<div class="booking-form-grid">
-    <!-- Inquiry Type Field -->
-    <div class="form-group" style="grid-column: 1 / -1;">
-        <label class="form-label" for="inquiry_type">Inquiry Type</label>
-        {{ form.inquiry_type }}
-        {% if form.inquiry_type.errors %}
-            <div class="error-message">{{ form.inquiry_type.errors }}</div>
-        {% endif %}
-    </div>
-
-    <div class="form-group">
-        <label class="form-label" for="guest_name">Full Name</label>
-        {{ form.guest_name }}
-        {% if form.guest_name.errors %}
-            <div class="error-message">{{ form.guest_name.errors }}</div>
-        {% endif %}
-    </div>
-
-    <div class="form-group">
-        <label class="form-label" for="guest_email">Email Address</label>
-        {{ form.guest_email }}
-        {% if form.guest_email.errors %}
-            <div class="error-message">{{ form.guest_email.errors }}</div>
-        {% endif %}
-    </div>
-
-    <div class="form-group">
-        <label class="form-label" for="guest_phone">Phone Number</label>
-        {{ form.guest_phone }}
-        {% if form.guest_phone.errors %}
-            <div class="error-message">{{ form.guest_phone.errors }}</div>
-        {% endif %}
-    </div>
-</div>
-
-<!-- Message Field -->
-<div class="form-group">
-    <label class="form-label" for="message">Message (Optional)</label>
-    {{ form.message }}
-    {% if form.message.errors %}
-        <div class="error-message">{{ form.message.errors }}</div>
-    {% endif %}
-</div>
-
-
-
-                {% if form.non_field_errors %}
-                    <div class="error-message" style="margin-bottom: 1.5rem; padding: 1rem;">
-                        {% for error in form.non_field_errors %}
-                            <p>{{ error }}</p>
-                        {% endfor %}
-                    </div>
+        <!-- Date Selection -->
+        <div class="date-inputs">
+            <div class="form-group">
+                <label class="form-label" for="check_in">
+                    <i class="fa fa-calendar-check-o info-icon"></i>Check-in Date <span style="color:#e53e3e;">*</span>
+                </label>
+                {{ form.check_in }}
+                {% if form.check_in.errors %}
+                    <div class="error-message">{{ form.check_in.errors }}</div>
                 {% endif %}
+            </div>
 
-
-                <button type="submit" class="btn">
-                    <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
-                    Book
-                </button>
-            </form>
+            <div class="form-group">
+                <label class="form-label" for="check_out">
+                    <i class="fa fa-calendar-check-o info-icon"></i>Check-out Date <span style="color:#e53e3e;">*</span>
+                </label>
+                {{ form.check_out }}
+                {% if form.check_out.errors %}
+                    <div class="error-message">{{ form.check_out.errors }}</div>
+                {% endif %}
+            </div>
         </div>
+
+        <!-- Price Summary -->
+        <div class="booking-summary" id="priceSummary" style="display: none;">
+            <h3>💰 Price Summary</h3>
+            <div class="summary-item">
+                <span>Price per night:</span>
+                <span>KES <span id="pricePerNight">{{ default_price|floatformat:2 }}</span></span>
+            </div>
+            <div class="summary-item">
+                <span>Number of nights:</span>
+                <span id="nightsCount">0</span>
+            </div>
+            <div class="summary-item">
+                <span>Total:</span>
+                <span class="total-price">KES <span id="totalPrice">0.00</span></span>
+            </div>
+        </div>
+
+        <div class="booking-form-grid">
+            <div class="form-group">
+                <label class="form-label" for="guest_name">Full Name <span style="color:#e53e3e;">*</span></label>
+                {{ form.guest_name }}
+                {% if form.guest_name.errors %}
+                    <div class="error-message">{{ form.guest_name.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="guest_email">Email Address <span style="color:#e53e3e;">*</span></label>
+                {{ form.guest_email }}
+                {% if form.guest_email.errors %}
+                    <div class="error-message">{{ form.guest_email.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="guest_phone">Phone Number <span style="color:#e53e3e;">*</span></label>
+                {{ form.guest_phone }}
+                {% if form.guest_phone.errors %}
+                    <div class="error-message">{{ form.guest_phone.errors }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label" for="number_of_guests">
+                    Number of Guests <span style="color:#e53e3e;">*</span>
+                </label>
+                {{ form.number_of_guests }}
+                {% if form.number_of_guests.errors %}
+                    <div class="error-message">{{ form.number_of_guests.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label" for="message">Message (Optional)</label>
+            {{ form.message }}
+            {% if form.message.errors %}
+                <div class="error-message">{{ form.message.errors }}</div>
+            {% endif %}
+        </div>
+
+        {% if form.non_field_errors %}
+            <div class="error-message" style="margin-bottom: 1.5rem; padding: 1rem;">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+        {% endif %}
+
+        <button type="submit" class="btn">
+            <i class="fa fa-calendar-check-o" aria-hidden="true"></i>
+            Confirm Booking
+        </button>
+    </form>
+</div>
     </div>
+
 <script>
     // ============================================================
     // BOOKING FORM - PRICE CALCULATOR & UX ENHANCEMENTS
@@ -767,30 +761,6 @@
 
             // Initialize
             calculateTotal();
-        }
-
-        // ---------- Inquiry type → toggle date requirement ----------
-        function setupInquiryTypeToggle() {
-            const inquiryTypeSelect = document.getElementById('inquiry_type');
-            if (!inquiryTypeSelect) return;
-
-            function updateDateRequirement() {
-                const isBooking = inquiryTypeSelect.value === 'booking';
-                // For booking inquiries → dates are required
-                if (checkInInput)  checkInInput.required  = isBooking;
-                if (checkOutInput) checkOutInput.required = isBooking;
-
-                // Visual cue
-                const dateLabels = document.querySelectorAll('.date-inputs .form-label');
-                dateLabels.forEach(lbl => {
-                    if (isBooking) {
-                        lbl.innerHTML = lbl.innerHTML.replace(' (optional)', '') + ' <span style="color:#e53e3e;">*</span>';
-                    }
-                });
-            }
-
-            inquiryTypeSelect.addEventListener('change', updateDateRequirement);
-            updateDateRequirement(); // initial state
         }
 
         // ---------- Auto-hide success messages ----------
@@ -910,7 +880,6 @@
         // ============================================================
         document.addEventListener('DOMContentLoaded', function() {
             setupDateInputs();
-            setupInquiryTypeToggle();
             setupMessageAutoHide();
             scrollToTopIfMessages();
             setupFocusAnimations();
@@ -920,5 +889,6 @@
         });
     })();
 </script>
+
 </body>
 {% endblock %}

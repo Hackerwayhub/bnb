@@ -336,21 +336,19 @@ class ListingSubmissionForm(forms.ModelForm):
             raise forms.ValidationError("Number of bathrooms cannot be negative")
         return bathrooms
 
-
 class BookingForm(forms.ModelForm):
     listing_id = forms.IntegerField(widget=forms.HiddenInput())
 
-    # Add date fields explicitly for better control
     check_in = forms.DateField(
         widget=forms.DateInput(attrs={
             'class': 'form-control',
             'type': 'date',
             'id': 'check_in',
-            'min': date.today().isoformat(),  # Prevent past dates
+            'min': date.today().isoformat(),
         }),
         label='Check-in Date',
         required=True,
-        help_text='Select your arrival date'
+        help_text='Select your arrival date',
     )
 
     check_out = forms.DateField(
@@ -361,45 +359,50 @@ class BookingForm(forms.ModelForm):
         }),
         label='Check-out Date',
         required=True,
-        help_text='Select your departure date'
+        help_text='Select your departure date',
+    )
+
+    number_of_guests = forms.IntegerField(
+        widget=forms.NumberInput(attrs={
+            'class': 'form-control',
+            'min': 1,
+            'id': 'number_of_guests',
+        }),
+        label='Number of Guests',
+        required=True,
+        initial=1,
     )
 
     class Meta:
         model = Booking
         fields = [
+            'listing_id',
             'guest_name', 'guest_email', 'guest_phone',
-            'check_in', 'check_out',  # ADD THESE
-            'message', 'inquiry_type'
+            'check_in', 'check_out', 'number_of_guests',
+            'message',
         ]
         widgets = {
             'guest_name': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'Your full name',
-                'id': 'guest_name'
+                'placeholder': 'e.g., John Doe',
+                'id': 'guest_name',
             }),
             'guest_email': forms.EmailInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'your@email.com',
-                'id': 'guest_email'
+                'placeholder': 'you@example.com',
+                'id': 'guest_email',
             }),
             'guest_phone': forms.TextInput(attrs={
                 'class': 'form-control',
-                'placeholder': '+254',
-                'id': 'guest_phone'
+                'placeholder': '+254712345678',
+                'id': 'guest_phone',
             }),
             'message': forms.Textarea(attrs={
                 'class': 'form-control',
                 'rows': 4,
-                'placeholder': 'Tell us anything more you would like to know about your stay booking, questions, or special requests',
-                'id': 'message'
+                'placeholder': 'Any special requests or questions? (optional)',
+                'id': 'message',
             }),
-            'inquiry_type': forms.Select(attrs={
-                'class': 'form-control',
-                'id': 'inquiry_type'
-            }),
-        }
-        help_texts = {
-            'guest_phone': 'Please include country code (e.g., +2547XXXXXXXX)',
         }
 
     def __init__(self, *args, **kwargs):
@@ -407,102 +410,48 @@ class BookingForm(forms.ModelForm):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
-        # Pre-fill guest info from user profile if authenticated
+        # Prefill guest info for logged-in users
         if self.user and self.user.is_authenticated:
-            self.fields['guest_name'].initial = f"{self.user.first_name} {self.user.last_name}".strip()
-            self.fields['guest_email'].initial = self.user.email
+            if not self.initial.get('guest_email'):
+                self.fields['guest_email'].initial = self.user.email
+            if not self.initial.get('guest_name'):
+                full_name = f"{self.user.first_name} {self.user.last_name}".strip()
+                self.fields['guest_name'].initial = full_name or self.user.username
 
-            if hasattr(self.user, 'profile') and self.user.profile.phone:
-                self.fields['guest_phone'].initial = self.user.profile.phone
-
-        # Set listing_id initial value
-        if self.listing:
-            self.fields['listing_id'].initial = self.listing.id
-
-            # If listing has minimum_stay, use it for validation
-            if hasattr(self.listing, 'minimum_stay') and self.listing.minimum_stay:
-                self.fields['check_out'].widget.attrs['data-min-stay'] = self.listing.minimum_stay
-
-        # Make fields required
-        self.fields['guest_name'].required = True
-        self.fields['guest_email'].required = True
-        self.fields['guest_phone'].required = True
-        self.fields['check_in'].required = True
-        self.fields['check_out'].required = True
-
-        # Add CSS classes to all fields
-        for field_name, field in self.fields.items():
-            if field_name != 'listing_id':
-                if 'class' not in field.widget.attrs:
-                    field.widget.attrs['class'] = 'form-control'
-
-    def clean_check_in(self):
-        check_in = self.cleaned_data.get('check_in')
-        if check_in:
-            if check_in < date.today():
-                raise forms.ValidationError("Check-in date cannot be in the past.")
-        return check_in
-
-    def clean_check_out(self):
-        check_out = self.cleaned_data.get('check_out')
-        if check_out:
-            if check_out < date.today():
-                raise forms.ValidationError("Check-out date cannot be in the past.")
-        return check_out
+        # Cap guests at listing's capacity if known
+        if self.listing and getattr(self.listing, 'guests', None):
+            self.fields['number_of_guests'].widget.attrs['max'] = self.listing.guests
 
     def clean(self):
-        cleaned_data = super().clean()
-        check_in = cleaned_data.get('check_in')
-        check_out = cleaned_data.get('check_out')
+        cleaned = super().clean()
+        check_in = cleaned.get('check_in')
+        check_out = cleaned.get('check_out')
+        guests = cleaned.get('number_of_guests')
 
         if check_in and check_out:
             if check_out <= check_in:
-                raise forms.ValidationError("Check-out date must be after check-in date.")
-
-            # Check minimum stay if listing has it
-            if self.listing and hasattr(self.listing, 'minimum_stay') and self.listing.minimum_stay:
+                self.add_error('check_out', 'Check-out must be after check-in.')
+            else:
                 nights = (check_out - check_in).days
-                if nights < self.listing.minimum_stay:
-                    raise forms.ValidationError(
-                        f"Minimum stay is {self.listing.minimum_stay} night(s). "
-                        f"You selected {nights} night(s)."
-                    )
+                if self.listing:
+                    min_stay = getattr(self.listing, 'minimum_stay', None) or 1
+                    max_stay = getattr(self.listing, 'maximum_stay', None)
+                    if nights < min_stay:
+                        self.add_error(
+                            'check_out',
+                            f'Minimum stay is {min_stay} night(s).'
+                        )
+                    if max_stay and nights > max_stay:
+                        self.add_error(
+                            'check_out',
+                            f'Maximum stay is {max_stay} night(s).'
+                        )
 
-            # Check maximum stay if listing has it
-            if self.listing and hasattr(self.listing, 'maximum_stay') and self.listing.maximum_stay:
-                nights = (check_out - check_in).days
-                if nights > self.listing.maximum_stay:
-                    raise forms.ValidationError(
-                        f"Maximum stay is {self.listing.maximum_stay} night(s). "
-                        f"You selected {nights} night(s)."
-                    )
+        if guests and self.listing and getattr(self.listing, 'guests', None):
+            if guests > self.listing.guests:
+                self.add_error(
+                    'number_of_guests',
+                    f'This property accommodates up to {self.listing.guests} guest(s).'
+                )
 
-        # Ensure we have at least a message or inquiry_type
-        message = cleaned_data.get('message')
-        inquiry_type = cleaned_data.get('inquiry_type')
-        # Both can be empty - that's fine
-
-        return cleaned_data
-
-    def save(self, commit=True):
-        instance = super().save(commit=False)
-
-        # Set listing
-        if self.listing:
-            instance.listing = self.listing
-
-        # Set user if authenticated
-        if self.user and self.user.is_authenticated:
-            instance.user = self.user
-
-        # Calculate total price if listing has price_per_night
-        if self.listing and hasattr(self.listing, 'price_per_night') and self.listing.price_per_night:
-            check_in = self.cleaned_data.get('check_in')
-            check_out = self.cleaned_data.get('check_out')
-            if check_in and check_out:
-                nights = (check_out - check_in).days
-                instance.total_price = nights * self.listing.price_per_night
-
-        if commit:
-            instance.save()
-        return instance
+        return cleaned

@@ -266,30 +266,45 @@ class ListingAdmin(admin.ModelAdmin):
         """Optimize queryset with select_related"""
         return super().get_queryset(request).select_related('user')
 
-
-
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
-    list_display = ('id', 'inquiry_ref', 'guest_name', 'user', 'listing_link',
-                    'inquiry_type_display', 'status_badge', 'created_at', 'contact_info')
-    list_filter = ('status', 'inquiry_type', 'listing', 'created_at', 'user')
-    search_fields = ('guest_name', 'guest_email', 'guest_phone', 'message',
-                     'listing__title', 'user__username')
+    list_display = (
+        'id', 'inquiry_ref', 'guest_name', 'user', 'listing_link',
+        'stay_dates', 'number_of_guests', 'status_badge',
+        'total_price_display', 'created_at', 'contact_info',
+    )
+    list_filter = ('status', 'listing', 'created_at', 'user')
+    search_fields = (
+        'guest_name', 'guest_email', 'guest_phone', 'message',
+        'listing__title', 'user__username',
+    )
     list_per_page = 25
     date_hierarchy = 'created_at'
-    readonly_fields = ('created_at', 'updated_at', 'inquiry_ref', 'price_at_inquiry_display')
+    readonly_fields = (
+        'created_at', 'updated_at', 'inquiry_ref',
+        'price_at_inquiry_display', 'stay_summary',
+    )
     ordering = ('-created_at',)
     raw_id_fields = ('listing', 'user')
 
     fieldsets = (
-        ('Inquiry Information', {
-            'fields': ('inquiry_ref', 'listing', 'user', 'status', 'inquiry_type')
+        ('Booking Information', {
+            'fields': ('inquiry_ref', 'listing', 'user', 'status')
         }),
         ('Guest Information', {
             'fields': ('guest_name', 'guest_email', 'guest_phone')
         }),
-        ('Inquiry Details', {
-            'fields': ('message', 'price_at_inquiry_display')
+        ('Stay Details', {
+            'fields': (
+                'check_in', 'check_out', 'number_of_guests',
+                'number_of_nights', 'stay_summary',
+            )
+        }),
+        ('Pricing', {
+            'fields': ('price_at_inquiry_display', 'total_price')
+        }),
+        ('Message', {
+            'fields': ('message',)
         }),
         ('Timestamps', {
             'fields': ('created_at', 'updated_at'),
@@ -297,8 +312,12 @@ class BookingAdmin(admin.ModelAdmin):
         }),
     )
 
-    # Add custom actions
-    actions = ['mark_as_confirmed', 'mark_as_pending', 'mark_as_cancelled', 'mark_as_completed']
+    actions = [
+        'mark_as_confirmed', 'mark_as_pending',
+        'mark_as_cancelled', 'mark_as_completed',
+    ]
+
+    # ---------- Display helpers ----------
 
     def inquiry_ref(self, obj):
         """Display inquiry reference"""
@@ -306,27 +325,50 @@ class BookingAdmin(admin.ModelAdmin):
     inquiry_ref.short_description = 'Reference'
     inquiry_ref.admin_order_field = 'id'
 
-    def inquiry_type_display(self, obj):
-        """Display inquiry type with icon"""
-        icons = {
-            'general': '📝',
-            'booking': '📅',
-            'viewing': '👁️',
-            'price': '💰',
-            'other': '❓',
-        }
-        icon = icons.get(obj.inquiry_type, '📝')
-        return format_html('{} {}', icon, obj.get_inquiry_type_display())
-    inquiry_type_display.short_description = 'Inquiry Type'
-    inquiry_type_display.admin_order_field = 'inquiry_type'
-
     def listing_link(self, obj):
         """Link to the listing in admin"""
         url = f"/admin/listings/listing/{obj.listing.id}/change/"
-        return format_html('<a href="{}" style="font-weight: 500;">{}</a>', url,
-                           obj.listing.title[:30] + '...' if len(obj.listing.title) > 30 else obj.listing.title)
+        title = obj.listing.title
+        if len(title) > 30:
+            title = title[:30] + '...'
+        return format_html(
+            '<a href="{}" style="font-weight: 500;">{}</a>', url, title
+        )
     listing_link.short_description = 'Property'
     listing_link.admin_order_field = 'listing__title'
+
+    def stay_dates(self, obj):
+        """Display check-in → check-out with night count"""
+        if obj.check_in and obj.check_out:
+            nights = (obj.check_out - obj.check_in).days
+            return format_html(
+                '{} → {} <span style="color:#6c757d;font-size:11px;">({}n)</span>',
+                obj.check_in.strftime('%d %b %Y'),
+                obj.check_out.strftime('%d %b %Y'),
+                nights,
+            )
+        return format_html('<span style="color:#6c757d;">—</span>')
+    stay_dates.short_description = 'Stay'
+    stay_dates.admin_order_field = 'check_in'
+
+    def stay_summary(self, obj):
+        """Read-only summary block inside the change form"""
+        if not (obj.check_in and obj.check_out):
+            return format_html(
+                '<span style="color:#6c757d;">No dates set.</span>'
+            )
+        nights = (obj.check_out - obj.check_in).days
+        total = obj.total_price or 0
+        return format_html(
+            '<div style="padding:8px 12px;background:#f8f9fa;border-radius:6px;">'
+            '<strong>{} night(s)</strong> · '
+            '{} guest(s) · '
+            'Total: <strong>KES {}</strong>'
+            '</div>',
+            nights, obj.number_of_guests or 1,
+            f'{total:,.2f}',
+        )
+    stay_summary.short_description = 'Summary'
 
     def status_badge(self, obj):
         """Display status as colored badge"""
@@ -338,56 +380,74 @@ class BookingAdmin(admin.ModelAdmin):
         }
         color = colors.get(obj.status, '#6c757d')
         return format_html(
-            '<span style="background-color: {}; color: white; padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 500;">{}</span>',
-            color, obj.get_status_display().upper()
+            '<span style="background-color:{};color:white;padding:3px 8px;'
+            'border-radius:12px;font-size:12px;font-weight:500;">{}</span>',
+            color, obj.get_status_display().upper(),
         )
     status_badge.short_description = 'Status'
     status_badge.admin_order_field = 'status'
 
+    def total_price_display(self, obj):
+        """Display total stay price"""
+        if obj.total_price:
+            return format_html(
+                '<strong style="color:#28a745;">KES {}</strong>',
+                f'{obj.total_price:,.2f}',
+            )
+        return format_html('<span style="color:#6c757d;">—</span>')
+    total_price_display.short_description = 'Total'
+    total_price_display.admin_order_field = 'total_price'
+
     def contact_info(self, obj):
         """Display guest contact information"""
         return format_html(
-            '<span style="font-size: 12px;">📧 {}<br>📱 {}</span>',
+            '<span style="font-size:12px;">📧 {}<br>📱 {}</span>',
             obj.guest_email,
-            obj.guest_phone
+            obj.guest_phone,
         )
     contact_info.short_description = 'Contact'
 
     def price_at_inquiry_display(self, obj):
         """Display price at time of inquiry"""
         if obj.price_at_inquiry:
-            return format_html('<strong style="color: #28a745;">KES {}</strong>', obj.price_at_inquiry)
+            return format_html(
+                '<strong style="color:#28a745;">KES {}</strong>',
+                f'{obj.price_at_inquiry:,.2f}',
+            )
         return '-'
     price_at_inquiry_display.short_description = 'Price at Inquiry'
 
-    # Custom action methods
-    def mark_as_confirmed(self, request, queryset):
-        """Action to mark inquiries as confirmed"""
-        updated = queryset.update(status='confirmed')
-        self.message_user(request, f'✅ {updated} inquiry/inquiries marked as confirmed.')
+    # ---------- Actions ----------
 
+    def mark_as_confirmed(self, request, queryset):
+        updated = queryset.update(status='confirmed')
+        self.message_user(
+            request, f'✅ {updated} booking(s) marked as confirmed.'
+        )
     mark_as_confirmed.short_description = "✅ Mark selected as confirmed"
 
     def mark_as_pending(self, request, queryset):
-        """Action to mark inquiries as pending"""
         updated = queryset.update(status='pending')
-        self.message_user(request, f'⏳ {updated} inquiry/inquiries marked as pending.')
-
+        self.message_user(
+            request, f'⏳ {updated} booking(s) marked as pending.'
+        )
     mark_as_pending.short_description = "⏳ Mark selected as pending"
 
     def mark_as_cancelled(self, request, queryset):
-        """Action to mark inquiries as cancelled"""
         updated = queryset.update(status='cancelled')
-        self.message_user(request, f'❌ {updated} inquiry/inquiries marked as cancelled.')
-
+        self.message_user(
+            request, f'❌ {updated} booking(s) marked as cancelled.'
+        )
     mark_as_cancelled.short_description = "❌ Mark selected as cancelled"
 
     def mark_as_completed(self, request, queryset):
-        """Action to mark inquiries as completed"""
         updated = queryset.update(status='completed')
-        self.message_user(request, f'✅ {updated} inquiry/inquiries marked as completed.')
-
+        self.message_user(
+            request, f'✅ {updated} booking(s) marked as completed.'
+        )
     mark_as_completed.short_description = "✅ Mark selected as completed"
+
+    # ---------- Queryset / form hooks ----------
 
     def get_queryset(self, request):
         """Optimize queryset with select_related"""
@@ -397,13 +457,17 @@ class BookingAdmin(admin.ModelAdmin):
         """Customize form fields"""
         form = super().get_form(request, obj, **kwargs)
 
-        # Add help text
         if 'status' in form.base_fields:
-            form.base_fields['status'].help_text = "Change inquiry status here"
+            form.base_fields['status'].help_text = "Change booking status here"
 
         if 'message' in form.base_fields:
             form.base_fields['message'].widget.attrs['rows'] = 4
             form.base_fields['message'].help_text = "Guest's message or inquiry"
+
+        if 'number_of_guests' in form.base_fields:
+            form.base_fields['number_of_guests'].help_text = (
+                "How many guests are staying"
+            )
 
         return form
 
@@ -411,7 +475,6 @@ class BookingAdmin(admin.ModelAdmin):
         """Override save to handle any notifications"""
         super().save_model(request, obj, form, change)
 
-        # You can add email notification logic here
         if change and 'status' in form.changed_data:
-            # Status was changed
+            # Hook for status-change notifications (email/SMS)
             pass

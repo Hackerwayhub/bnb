@@ -551,7 +551,6 @@ def book_via_whatsapp(request):
     }
     return render(request, 'listings/book_via_whatsapp.html', context)
 
-
 def booking_view(request, listing_id):
     listing = get_object_or_404(Listing, id=listing_id)
 
@@ -559,25 +558,25 @@ def booking_view(request, listing_id):
         form = BookingForm(
             request.POST,
             listing=listing,
-            user=request.user if request.user.is_authenticated else None
+            user=request.user if request.user.is_authenticated else None,
         )
         if form.is_valid():
             booking = form.save(commit=False)
             booking.listing = listing
+            if request.user.is_authenticated:
+                booking.user = request.user
+
+            # ---- Compute + persist stay totals ----
+            nights = (booking.check_out - booking.check_in).days
+            price_per_night = listing.price_per_night or listing.price or 0
+
+            booking.number_of_nights = nights
+            booking.price_at_inquiry = price_per_night
+            booking.total_price = nights * price_per_night
             booking.save()
-            # NOTE: Listing has no `bookings_count` field — bookings are counted
-            # via the reverse FK `Booking.objects.filter(listing=listing).count()`.
 
-            # --- Send booking confirmation emails ---
+            # ---- Emails ----
             try:
-                if booking.check_in and booking.check_out:
-                    number_of_nights = (booking.check_out - booking.check_in).days
-                else:
-                    number_of_nights = 0
-
-                price_per_night = listing.price_per_night or listing.price or 0
-                total_price = number_of_nights * price_per_night
-
                 base_context = {
                     'booking': booking,
                     'listing': listing,
@@ -585,19 +584,21 @@ def booking_view(request, listing_id):
                     'guest_name': booking.guest_name,
                     'guest_email': booking.guest_email,
                     'guest_phone': booking.guest_phone,
-                    'inquiry_type': booking.get_inquiry_type_display(),
                     'message': booking.message,
                     'check_in': booking.check_in,
                     'check_out': booking.check_out,
-                    'number_of_nights': number_of_nights,
+                    'number_of_nights': booking.number_of_nights,
+                    'number_of_guests': booking.number_of_guests,
                     'price_per_night': f"{price_per_night:,.2f}",
-                    'total_price': f"{total_price:,.2f}",
+                    'total_price': f"{booking.total_price:,.2f}",
                     'site_url': getattr(settings, 'SITE_URL', 'https://bnb.co.ke'),
                 }
 
                 subject = f'Booking Confirmation - {booking.inquiry_ref}'
 
-                guest_html = render_to_string('emails/booking_confirmation.html', base_context)
+                guest_html = render_to_string(
+                    'emails/booking_confirmation.html', base_context
+                )
                 guest_plain = strip_tags(guest_html)
 
                 guest_recipients = [booking.guest_email, 'booking.bnb.co.ke@gmail.com']
@@ -615,12 +616,16 @@ def booking_view(request, listing_id):
                     html_message=guest_html,
                     fail_silently=False,
                 )
-                logger.info(f"Guest confirmation sent to {guest_recipients} for booking {booking.id}")
+                logger.info(
+                    f"Guest confirmation sent to {guest_recipients} "
+                    f"for booking {booking.id}"
+                )
 
                 if listing.host_email and listing.host_email not in guest_recipients:
-                    host_html = render_to_string('emails/booking_host_notification.html', base_context)
+                    host_html = render_to_string(
+                        'emails/booking_host_notification.html', base_context
+                    )
                     host_plain = strip_tags(host_html)
-
                     send_mail(
                         subject=f'New Booking Request - {booking.inquiry_ref}',
                         message=host_plain,
@@ -629,33 +634,38 @@ def booking_view(request, listing_id):
                         html_message=host_html,
                         fail_silently=False,
                     )
-                    logger.info(f"Host notification sent to {listing.host_email} for booking {booking.id}")
+                    logger.info(
+                        f"Host notification sent to {listing.host_email} "
+                        f"for booking {booking.id}"
+                    )
 
             except Exception as e:
                 import traceback
                 traceback.print_exc()
                 logger.error(
-                    f"Failed to send booking emails for booking {booking.id}: {str(e)}",
-                    exc_info=True
+                    f"Failed to send booking emails for booking {booking.id}: {e}",
+                    exc_info=True,
                 )
                 messages.warning(
                     request,
-                    'Your booking was saved, but we could not send the confirmation email. '
-                    'Please contact support if you do not receive it.'
+                    'Your booking was saved, but we could not send the '
+                    'confirmation email. Please contact support if you do not '
+                    'receive it.',
                 )
 
             messages.success(
                 request,
-                f"🎉 Your inquiry has been sent successfully! "
-                f"Your inquiry reference is {booking.inquiry_ref}. "
-                f"The host will contact you shortly on {booking.guest_phone} or {booking.guest_email}."
+                f"🎉 Your booking has been confirmed! "
+                f"Reference: {booking.inquiry_ref}. "
+                f"The host will contact you on {booking.guest_phone} "
+                f"or {booking.guest_email}."
             )
             return redirect('listing_detail', slug=listing.slug)
     else:
         form = BookingForm(
             initial={'listing_id': listing.id},
             listing=listing,
-            user=request.user if request.user.is_authenticated else None
+            user=request.user if request.user.is_authenticated else None,
         )
 
     default_price = listing.price_per_night or listing.price or 0
@@ -668,7 +678,6 @@ def booking_view(request, listing_id):
         'page_title': f'Book {listing.title}',
     }
     return render(request, 'listings/booking_form.html', context)
-
 
 def booking_confirmation(request, booking_id):
     booking = get_object_or_404(Booking, id=booking_id)

@@ -253,7 +253,7 @@ def profile(request):
         'featured_listings_count': featured_listings_count,
         'total_views': total_views,
         'total_bookings': total_bookings,
-        'title': 'profile | bnb.co.ke',
+        'title': 'Host Dashboard | bnb.co.ke',
         'page_title': 'My Profile'
     }
     return render(request, 'auth/profile.html', context)

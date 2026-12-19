@@ -69,14 +69,39 @@
             </div>
             {% endif %}
 
-           <div class="section">
-    <h3>👤 Guest Information</h3>
-    <div class="detail-row">
-        <div class="detail-label">Guest Name:</div>
-        <div class="detail-value">{{ booking.guest_name }}</div>
-    </div>
+            <!-- GUEST INFORMATION — contacts shown only for FEATURED listings -->
+            <div class="section">
+                <h3>👤 Guest Information</h3>
+                <div class="detail-row">
+                    <div class="detail-label">Guest Name:</div>
+                    <div class="detail-value">{{ booking.guest_name }}</div>
+                </div>
 
-</div>
+                {% if listing.listing_type == 'featured' %}
+                <div class="detail-row">
+                    <div class="detail-label">Email:</div>
+                    <div class="detail-value">
+                        <a href="mailto:{{ booking.guest_email }}">{{ booking.guest_email }}</a>
+                    </div>
+                </div>
+                <div class="detail-row">
+                    <div class="detail-label">Phone:</div>
+                    <div class="detail-value">
+                        <a href="tel:{{ booking.guest_phone }}">{{ booking.guest_phone }}</a>
+                    </div>
+                </div>
+                {% else %}
+                <div class="detail-row">
+                    <div class="detail-label">Contact:</div>
+                    <div class="detail-value">
+                        <em style="color:#856404;">
+                            Guest contact details are hidden for free listings.
+                            Upgrade to Featured to see guest email &amp; phone.
+                        </em>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
 
             {% if booking.message %}
             <div class="section">

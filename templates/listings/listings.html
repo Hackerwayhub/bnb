@@ -22,13 +22,12 @@
 <!-- ============================================
      CATEGORY CHIP BAR + START HOSTING
      ============================================ -->
-
 <style>
 /* ============================================================
    TABLE OF CONTENTS
    00. DESIGN TOKENS
    01. BASE / RESET
-   02. CATEGORY CHIP BAR  (transparent — hairline separator only)
+   02. CATEGORY CHIP BAR — flat rail, elevated chips
    03. LISTINGS GRID SKELETON
    04. LISTING CARDS + IMAGES
    05. AMENITIES ROW + VIEW BUTTON
@@ -157,38 +156,32 @@
 }
 
 /* ============================================================
-   02. CATEGORY CHIP BAR — premium floating glass rail
+   02. CATEGORY CHIP BAR — flat rail, elevated chips
    ============================================================ */
 
-/* ---- Shell: floating frosted rail with gradient hairline ---- */
+/* ---- Shell: completely flat, transparent, no card ---- */
 .category-bar-shell {
   position: sticky;
   top: var(--space-2);
   z-index: 50;
-  margin: 0 var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-2);
-  border-radius: var(--radius-2xl);
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: saturate(180%) blur(14px);
-  backdrop-filter: saturate(180%) blur(14px);
-  border: 1px solid rgba(228, 225, 218, 0.9);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 1px 2px rgba(45, 42, 38, 0.04),
-    0 10px 30px -18px rgba(45, 42, 38, 0.28);
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color     var(--duration-base) var(--ease-out),
-    box-shadow       var(--duration-base) var(--ease-out);
+  margin: 0;
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: border-color var(--duration-base) var(--ease-out);
 }
 
-/* Gradient hairline that fades at both ends — no hard 1px line */
+/* Gradient hairline that fades in at both ends once pinned */
 .category-bar-shell::after {
   content: "";
   position: absolute;
-  left: var(--space-5);
-  right: var(--space-5);
-  bottom: -1px;
+  left: var(--space-4);
+  right: var(--space-4);
+  bottom: 0;
   height: 1px;
   background: linear-gradient(
     to right,
@@ -202,15 +195,6 @@
   pointer-events: none;
 }
 
-body.is-scrolled .category-bar-shell {
-  background: rgba(255, 255, 255, 0.86);
-  border-color: rgba(207, 200, 187, 0.95);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 2px 6px rgba(45, 42, 38, 0.06),
-    0 18px 44px -20px rgba(45, 42, 38, 0.38);
-}
-
 body.is-scrolled .category-bar-shell::after {
   opacity: 1;
 }
@@ -219,7 +203,7 @@ body.is-scrolled .category-bar-shell::after {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   width: 100%;
 }
 
@@ -228,10 +212,11 @@ body.is-scrolled .category-bar-shell::after {
   align-items: center;
   gap: var(--space-2);
   background: transparent;
-  padding: var(--space-1) 0;
+  padding: var(--space-2) 0;
   width: 100%;
 }
 
+/* Mobile logo: nudge in from the shell padding so it doesn't feel glued */
 .logo-section {
   padding-left: var(--space-1);
 }
@@ -239,15 +224,16 @@ body.is-scrolled .category-bar-shell::after {
 /* ---- Desktop layout: logo | centered chips | start hosting ---- */
 @media (min-width: 992px) {
   .category-bar-shell {
-    top: var(--space-3);
-    margin: 0 var(--space-4);
-    padding: var(--space-3) var(--space-4);
-    border-radius: var(--radius-2xl);
+    top: 0;
+    margin: 0;
+    padding: var(--space-3) var(--space-4) var(--space-3);
+    border-radius: 0;
+    background: transparent;
   }
 
   .category-bar-shell::after {
-    left: var(--space-6);
-    right: var(--space-6);
+    left: var(--space-5);
+    right: var(--space-5);
   }
 
   .filters-container {
@@ -255,7 +241,7 @@ body.is-scrolled .category-bar-shell::after {
     align-items: center !important;
     justify-content: space-between !important;
     gap: var(--space-5) !important;
-    padding: var(--space-1) var(--space-1);
+    padding: var(--space-2) var(--space-1);
   }
 
   .logo-section {
@@ -336,7 +322,7 @@ body.is-scrolled .category-bar-shell::after {
      18px 0 18px -18px rgba(20, 18, 15, 0.35) inset;
 }
 
-/* ---- Chips: elevated pills with animated accent underline ---- */
+/* ---- Chips: elevated floating pills (the star of the rail) ---- */
 .category-chip {
   position: relative;
   display: inline-flex;
@@ -368,8 +354,9 @@ body.is-scrolled .category-bar-shell::after {
     transform        var(--duration-fast) var(--ease-out);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 1px 2px rgba(45, 42, 38, 0.05),
-    0 6px 14px -10px rgba(45, 42, 38, 0.22);
+    0 1px 2px rgba(45, 42, 38, 0.06),
+    0 8px 18px -8px rgba(45, 42, 38, 0.28),
+    0 2px 4px rgba(45, 42, 38, 0.04);
 }
 
 /* Animated warm underline that grows on hover/active */
@@ -401,16 +388,18 @@ body.is-scrolled .category-bar-shell::after {
   transition: color var(--duration-base) var(--ease-out);
 }
 
+/* Hover: lifts higher, brighter surface, deeper shadow */
 .category-chip:hover,
 .category-chip:focus-visible {
   background: linear-gradient(180deg, #ffffff 0%, #ffffff 100%);
   border-color: var(--color-border-strong);
   color: var(--color-text-strong);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.95) inset,
-    0 2px 6px rgba(45, 42, 38, 0.06),
-    0 14px 28px -14px rgba(45, 42, 38, 0.34);
+    0 1px 0 rgba(255, 255, 255, 0.98) inset,
+    0 2px 6px rgba(45, 42, 38, 0.08),
+    0 16px 30px -12px rgba(45, 42, 38, 0.38),
+    0 4px 8px rgba(45, 42, 38, 0.06);
 }
 
 .category-chip:hover::after,
@@ -424,12 +413,22 @@ body.is-scrolled .category-bar-shell::after {
   color: var(--color-text-strong);
 }
 
-/* ---- Active chip: dark pill + warm corner glow ---- */
+/* Press: settles back down with a tactile thud */
+.category-chip:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.9) inset,
+    0 1px 2px rgba(45, 42, 38, 0.10),
+    0 4px 10px -6px rgba(45, 42, 38, 0.28);
+  transition-duration: 80ms;
+}
+
+/* ---- Active chip: dark elevated pill + warm corner glow ---- */
 .category-chip.is-active {
   background:
     radial-gradient(
       120% 120% at 100% 0%,
-      rgba(212, 169, 95, 0.35) 0%,
+      rgba(212, 169, 95, 0.38) 0%,
       rgba(212, 169, 95, 0) 55%
     ),
     linear-gradient(180deg, #2f2c28 0%, var(--color-accent) 100%);
@@ -438,8 +437,9 @@ body.is-scrolled .category-bar-shell::after {
   font-weight: 600;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.15) inset,
-    0 2px 6px rgba(20, 18, 15, 0.22),
-    0 16px 32px -16px rgba(20, 18, 15, 0.55);
+    0 2px 6px rgba(20, 18, 15, 0.24),
+    0 18px 34px -14px rgba(20, 18, 15, 0.60),
+    0 4px 8px rgba(20, 18, 15, 0.12);
 }
 
 .category-chip.is-active i {
@@ -456,12 +456,27 @@ body.is-scrolled .category-bar-shell::after {
   background:
     radial-gradient(
       120% 120% at 100% 0%,
-      rgba(212, 169, 95, 0.45) 0%,
+      rgba(212, 169, 95, 0.48) 0%,
       rgba(212, 169, 95, 0) 55%
     ),
     linear-gradient(180deg, #2a2724 0%, var(--color-accent-hover) 100%);
   border-color: var(--color-accent-hover);
   color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 3px 8px rgba(20, 18, 15, 0.28),
+    0 22px 40px -14px rgba(20, 18, 15, 0.68),
+    0 6px 10px rgba(20, 18, 15, 0.16);
+}
+
+.category-chip.is-active:active {
+  transform: translateY(0) scale(0.98);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 1px 3px rgba(20, 18, 15, 0.28),
+    0 8px 16px -8px rgba(20, 18, 15, 0.45);
+  transition-duration: 80ms;
 }
 
 .category-chip:disabled,
@@ -469,13 +484,11 @@ body.is-scrolled .category-bar-shell::after {
   opacity: 0.55;
   pointer-events: none;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
 @media (max-width: 640px) {
-  .category-bar-shell {
-    margin: 0 var(--space-2);
-    padding: var(--space-2) var(--space-2) var(--space-1);
-  }
   .category-chip {
     padding: var(--space-2) var(--space-3);
     font-size: var(--text-sm);
@@ -483,20 +496,20 @@ body.is-scrolled .category-bar-shell::after {
   }
 }
 
-/* ---- Listings shell: breathing room below the floating rail ---- */
+/* ---- Listings shell: breathing room below the flat rail ---- */
 .listings-section {
-  margin-top: var(--space-5);
+  margin-top: var(--space-4);
 }
 
 @media (min-width: 992px) {
   .listings-section {
-    margin-top: var(--space-5);
+    margin-top: var(--space-4);
   }
 }
 
 @media (max-width: 991px) {
   .listings-section {
-    margin-top: var(--space-4);
+    margin-top: var(--space-3);
   }
 }
 
@@ -505,6 +518,7 @@ body.is-scrolled .category-bar-shell::after {
   overflow: hidden;
   margin-top: 0;
 }
+
 /* ============================================================
    03. LISTINGS GRID SKELETON
    ============================================================ */
@@ -1040,14 +1054,17 @@ body.is-scrolled .category-bar-shell::after {
   margin: 0;
 }
 
+/* ---- "View all" pill — premium hover/press with sliding arrow ---- */
 .section-view-all {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   min-height: var(--touch-min);
   border-radius: var(--radius-full);
-  background: transparent;
+  background:
+    linear-gradient(180deg, #ffffff 0%, var(--color-surface-alt) 100%);
   border: 1px solid var(--color-border);
   color: var(--color-accent);
   text-decoration: none;
@@ -1057,31 +1074,75 @@ body.is-scrolled .category-bar-shell::after {
   letter-spacing: var(--tracking-normal);
   white-space: nowrap;
   flex-shrink: 0;
+  overflow: hidden;
+  isolation: isolate;
   transition:
     background-color var(--duration-base) var(--ease-out),
-    border-color    var(--duration-base) var(--ease-out),
-    color           var(--duration-base) var(--ease-out),
-    transform       var(--duration-fast) var(--ease-out),
-    box-shadow      var(--duration-base) var(--ease-out);
+    border-color     var(--duration-base) var(--ease-out),
+    color            var(--duration-base) var(--ease-out),
+    transform        var(--duration-fast) var(--ease-out),
+    box-shadow       var(--duration-base) var(--ease-out);
   -webkit-tap-highlight-color: transparent;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.95) inset,
+    0 1px 2px rgba(45, 42, 38, 0.05);
+}
+
+/* Warm fill that sweeps in from the left on hover */
+.section-view-all::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    100deg,
+    var(--color-accent) 0%,
+    var(--color-accent-hover) 100%
+  );
+  transform: translateX(-101%);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.section-view-all:hover::before,
+.section-view-all:focus-visible::before {
+  transform: translateX(0);
 }
 
 .section-view-all:hover,
 .section-view-all:focus-visible {
-  background: var(--color-accent);
   border-color: var(--color-accent);
   color: var(--color-accent-on);
   transform: translateY(-1px);
-  box-shadow: var(--shadow-lg);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.12) inset,
+    0 2px 6px rgba(20, 18, 15, 0.20),
+    0 14px 28px -12px rgba(20, 18, 15, 0.55);
 }
 
+.section-view-all:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.10) inset,
+    0 1px 3px rgba(20, 18, 15, 0.25),
+    0 6px 12px -6px rgba(20, 18, 15, 0.40);
+  transition-duration: 80ms;
+}
+
+/* Arrow: slides right + gains warm glow on hover */
 .section-view-all i {
   font-size: var(--text-xs);
-  transition: transform var(--duration-base) var(--ease-out);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    color     var(--duration-base) var(--ease-out);
 }
 
 .section-view-all:hover i,
 .section-view-all:focus-visible i {
+  transform: translateX(4px);
+  color: var(--color-accent-warm);
+}
+
+.section-view-all:active i {
   transform: translateX(2px);
 }
 
@@ -1320,6 +1381,97 @@ body.is-scrolled .logo-section {
 }
 
 /* ============================================================
+   09. START HOSTING BUTTON
+   ============================================================ */
+
+.start-hosting-btn { display: none; }
+
+@media (min-width: 992px) {
+  body.is-scrolled .start-hosting-btn {
+    opacity: 0;
+    max-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transform: translateX(8px);
+  }
+
+  .start-hosting-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-4) var(--space-1) var(--space-1);
+    min-height: var(--touch-min);
+    background:
+      linear-gradient(180deg, #ffffff 0%, var(--color-bg-subtle) 100%);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    font-family: 'Poppins', var(--font-body);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: var(--tracking-normal);
+    white-space: nowrap;
+    color: var(--color-accent);
+    transition:
+      background-color var(--duration-base) var(--ease-out),
+      border-color     var(--duration-base) var(--ease-out),
+      transform        var(--duration-base) var(--ease-out),
+      box-shadow       var(--duration-base) var(--ease-out);
+    -webkit-tap-highlight-color: transparent;
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 1px 2px rgba(45, 42, 38, 0.05);
+  }
+
+  .start-hosting-btn:hover,
+  .start-hosting-btn:focus-visible {
+    background: #ffffff;
+    border-color: var(--color-border-strong);
+    color: var(--color-text-strong);
+    transform: translateY(-1px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.95) inset,
+      0 8px 20px -10px rgba(45, 42, 38, 0.28);
+  }
+
+  .start-hosting-btn:active {
+    transform: translateY(0) scale(0.97);
+    transition-duration: 80ms;
+  }
+
+  .start-hosting-btn .sh-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--space-5);
+    height: var(--space-5);
+    border-radius: var(--radius-full);
+    background:
+      radial-gradient(circle at 30% 25%, #3b3833 0%, var(--color-accent) 70%);
+    color: #ffffff;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    font-family: var(--font-body);
+    line-height: 1;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(20, 18, 15, 0.25);
+  }
+
+  .start-hosting-btn .sh-icon i {
+    font-size: var(--text-xs);
+    color: #ffffff;
+  }
+
+  .start-hosting-btn .sh-label {
+    color: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+}
+
+/* ============================================================
    10. SPACING / GRID GAPS
    ============================================================ */
 
@@ -1344,8 +1496,11 @@ body.is-scrolled .logo-section {
   .listings-grid-loading,
   .listings-skeleton.hidden,
   .category-chip,
+  .category-chip::after,
   .listing-card,
   .section-view-all,
+  .section-view-all::before,
+  .section-view-all i,
   .start-hosting-btn,
   .gallery-thumbnail,
   .card-view-btn-icon,
@@ -1358,7 +1513,9 @@ body.is-scrolled .logo-section {
   .category-chip:active,
   .listing-card:hover,
   .section-view-all:hover,
-  .start-hosting-btn:hover {
+  .section-view-all:active,
+  .start-hosting-btn:hover,
+  .start-hosting-btn:active {
     transform: none !important;
   }
 

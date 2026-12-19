@@ -42,7 +42,7 @@ CATEGORY_MAP = {
     'holiday': {
         'transaction_types': ['holiday_home'],
         'name': 'Holiday Homes',
-        'tagline': 'Villas, beach houses & private homes',
+        'tagline': 'Villas & beach houses',
         'icon': 'fa-umbrella-beach',
         'accent': '#2E7D32',
         'seo_heading': 'Holiday Homes in Kenya',
@@ -50,11 +50,11 @@ CATEGORY_MAP = {
     },
     'safari': {
         'transaction_types': ['safari_stay'],
-        'name': 'Safari Lodges & stays',
-        'tagline': 'Lodges, tented camps & safari stays',
+        'name': 'Staycations',
+        'tagline': 'Staycations, Lodges, & safari stays',
         'icon': 'fa-binoculars',
         'accent': '#8B5A2B',
-        'seo_heading': 'Safari Lodges & Camps in Kenya',
+        'seo_heading': 'Staycations, Lodges, & safari stays',
         'url_name': 'safari_list',
     },
 }
@@ -281,15 +281,15 @@ def listing_list(request, location_slug=None):
             )
     else:
         if selected_location != 'all':
-            title = f'BnB, staycations & holiday homes in {display_location_name}'
+            title = f'BnB, holiday homes & staycations  in {display_location_name}'
             meta = (
                 f'BnB, staycations & holiday homes in {display_location_name}. '
                 f'Browse verified listings with photos, amenities, and booking details.'
             )
         else:
-            title = 'BnB, Holiday homes, Safari lodges & Stays in Kenya!'
+            title = 'BnB, Holiday homes & staycations Kenya!'
             meta = (
-                'BnB, holiday homes, safari lodges & stays in Kenya. '
+                'BnB, Holiday homes & staycations Kenya! '
                 'Browse verified listings with photos, amenities, and booking details.'
             )
 
@@ -441,7 +441,7 @@ def bnb_list(request):
 
 
 def safari_list(request):
-    return _category_page(request, 'safari', template='listings/safari.html')
+    return _category_page(request, 'safari', template='listings/staycations.html')
 
 
 def holiday_homes_list(request):
@@ -1015,7 +1015,7 @@ def safari_landing(request):
 
 def bnb_faq(request):
     return render(request, 'faq/bnb_faq.html', {
-        'title': 'FAQ — bnb.co.ke | BnB Stays, Staycations & Holiday Homes in Kenya',
+        'title': 'FAQ — BnB, Holiday Homes & Staycations in Kenya',
         'meta_description': (
             'Frequently asked questions about booking BnB stays, staycations, '
             'and holiday homes on bnb.co.ke. Answers for guests and hosts in Kenya.'

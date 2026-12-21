@@ -792,6 +792,80 @@ body {
         transition: none !important;
     }
 }
+
+    /* 🟢 Featured price list (matches create page) */
+.featured-price-main {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--el-navy);
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+    line-height: 1.1;
+}
+.edit-type-card.selected .featured-price-main { color: var(--el-green); }
+
+.featured-price-per {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--el-slate);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 12px;
+}
+
+.featured-price-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+.featured-price-list li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--el-slate);
+    background: #F1F5F9;
+    transition: all 0.2s ease;
+}
+.featured-price-list li .fp-type {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+}
+.featured-price-list li .fp-amount {
+    font-weight: 700;
+    color: var(--el-navy);
+    white-space: nowrap;
+}
+.featured-price-list li:not(.is-current) .fp-amount {
+    text-decoration: line-through;
+    text-decoration-color: rgba(71, 85,105,0.5);
+    color: var(--el-slate);
+    opacity: 0.75;
+}
+.featured-price-list li:not(.is-current) .fp-type {
+    opacity: 0.75;
+}
+.featured-price-list li.is-current {
+    background: rgba(5, 150, 105, 0.08);
+    border: 1px solid rgba(5, 150, 105, 0.35);
+}
+.featured-price-list li.is-current .fp-amount {
+    color: var(--el-green);
+    font-weight: 800;
+}
+.featured-price-list li.is-current .fp-type {
+    font-weight: 700;
+    color: var(--el-navy);
+}
 </style>
 
 <div class="edit-container">
@@ -1420,9 +1494,38 @@ body {
                             <div class="edit-type-icon"><i class="fa fa-crown"></i></div>
                             <div class="edit-type-check"></div>
                         </div>
-                        <h4 class="edit-type-name">Featured listing</h4>
+
+                                                <h4 class="edit-type-name">Featured listing</h4>
                         <p class="edit-type-desc">Top placement, 5× more visibility, priority support, featured badge.</p>
-                        <div class="edit-type-price">KES 1,000</div>
+
+                        <!-- Dominant price for the currently-selected property type -->
+                        <div class="featured-price-main" id="featuredPriceDisplay">KES 1,500</div>
+                        <div class="featured-price-per">per month</div>
+
+                        <!-- All prices — current type highlighted, others dimmed + struck -->
+                        <ul class="featured-price-list" id="featuredPriceList">
+                            <li data-type="studio_staycation">
+                                <span class="fp-type"><i class="fa fa-door-open"></i> Studio</span>
+                                <span class="fp-amount">KES 1,500</span>
+                            </li>
+                            <li data-type="one_bedroom_staycation">
+                                <span class="fp-type"><i class="fa fa-door-closed"></i> One Bedroom</span>
+                                <span class="fp-amount">KES 2,500</span>
+                            </li>
+                            <li data-type="two_bedroom_staycation">
+                                <span class="fp-type"><i class="fa fa-bed"></i> Two Bedroom</span>
+                                <span class="fp-amount">KES 3,500</span>
+                            </li>
+                            <li data-type="three_bedroom_staycation">
+                                <span class="fp-type"><i class="fa fa-bed"></i> Three Bedroom</span>
+                                <span class="fp-amount">KES 4,500</span>
+                            </li>
+                            <li data-type="__other__">
+                                <span class="fp-type"><i class="fa fa-home"></i> Villa, Beach House, Lodges, Camps &amp; the rest</span>
+                                <span class="fp-amount">KES 5,000</span>
+                            </li>
+                        </ul>
+
                     </div>
                 </div>
 
@@ -1605,7 +1708,6 @@ body {
                 if (field.offsetParent === null) return;
 
                 // ---- SPECIAL CASE: Main Image ----
-                // If the field is the main image, we only check if it has a file OR if the tile has an existing image
                 if (field.id === 'id_main_image') {
                     const hasNewFile = field.files && field.files.length > 0;
                     const tile = field.closest('[data-photo-tile]');
@@ -1618,7 +1720,7 @@ body {
                     } else {
                         field.classList.remove('field-error');
                     }
-                    return; // Skip the generic text validation for this file input
+                    return;
                 }
 
                 // ---- STANDARD VALIDATION ----
@@ -1691,6 +1793,76 @@ body {
         if (freeRadio) freeRadio.addEventListener('change', syncTypeCards);
         if (featuredRadio) featuredRadio.addEventListener('change', syncTypeCards);
         syncTypeCards();
+
+        // ============================================
+        // 🟢 NEW — FEATURED PRICE BY PROPERTY TYPE
+        // ============================================
+        // Per-month featured-ad pricing, keyed by property_type value.
+        // Anything not in the map falls through to DEFAULT_FEATURED_PRICE.
+        const FEATURED_PRICE_BY_TYPE = {
+            // BnB / Staycation
+            'studio_staycation':        1500,
+            'one_bedroom_staycation':   2500,
+            'two_bedroom_staycation':   3500,
+            'three_bedroom_staycation': 4500,
+            'Own_compound_staycation':  5000,
+            'hidden_gems':              5000,
+
+            // Safari Lodge / Camp / Stay
+            'lodge':                    5000,
+            'lodge_suite':              5000,
+            'tented_camp':              5000,
+            'safari_camp':              5000,
+            'eco_lodge':                5000,
+            'boutique_lodge':           5000,
+            'banda':                    5000,
+
+            // Holiday Home
+            'beach_house_staycation':   5000,
+            'villa':                    5000,
+            'bungalow':                 5000,
+            'cottage':                  5000,
+            'mansion':                  5000,
+            'private_home':             5000,
+        };
+        const DEFAULT_FEATURED_PRICE = 5000;
+
+        const propertyTypeField = document.getElementById('id_property_type');
+        const featuredPriceEl   = document.getElementById('featuredPriceDisplay');
+        const featuredPriceList = document.getElementById('featuredPriceList');
+
+        function formatKes(n) {
+            return 'KES ' + Number(n).toLocaleString('en-KE');
+        }
+
+        function updateFeaturedPrice() {
+            if (!featuredPriceEl) return;
+            const type = propertyTypeField ? propertyTypeField.value : '';
+            const amount = FEATURED_PRICE_BY_TYPE[type] ?? DEFAULT_FEATURED_PRICE;
+            featuredPriceEl.textContent = formatKes(amount);
+
+            // Highlight the matching row in the list; dim the rest.
+            if (featuredPriceList) {
+                const rows = featuredPriceList.querySelectorAll('li');
+                const isKnownType = Object.prototype.hasOwnProperty.call(FEATURED_PRICE_BY_TYPE, type);
+                rows.forEach(function (li) {
+                    const rowType = li.getAttribute('data-type');
+                    let match = false;
+                    if (rowType === type) {
+                        match = true;
+                    } else if (rowType === '__other__' && type && !isKnownType) {
+                        // "Everything else" row lights up for any unknown type
+                        match = true;
+                    }
+                    li.classList.toggle('is-current', match);
+                });
+            }
+        }
+
+        if (propertyTypeField) {
+            propertyTypeField.addEventListener('change', updateFeaturedPrice);
+        }
+        updateFeaturedPrice(); // set initial value on load
 
         // ============================================
         // PHOTO PREVIEWS & DELETION
@@ -1818,5 +1990,6 @@ body {
     });
 })();
 </script>
+
 
 {% endblock %}

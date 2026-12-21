@@ -709,6 +709,9 @@ img, iframe, video {
 }
 .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
+/* ============================================================
+   SHEET — hidden on ALL viewports until .open is added
+   ============================================================ */
 .booking-sheet {
   position: fixed; z-index: 9999;
   left: 50%;
@@ -727,10 +730,33 @@ img, iframe, video {
   display: flex;
   flex-direction: column;
   min-height: 0;
-  transition: transform .45s cubic-bezier(.4,0,.2,1);
+
+  /* Fully hidden by default (mobile AND desktop) */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  transition: transform .45s cubic-bezier(.4,0,.2,1),
+              opacity .25s ease,
+              visibility 0s linear .45s;
   overflow: hidden;
 }
-.booking-sheet.open { transform: translate(-50%, 0); }
+.booking-sheet.open {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: transform .45s cubic-bezier(.4,0,.2,1),
+              opacity .25s ease,
+              visibility 0s;
+}
+
+/* Belt + suspenders: only interactive when .open */
+.booking-sheet:not(.open) {
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+}
 
 @media (min-width: 900px) {
   .booking-sheet {
@@ -850,8 +876,8 @@ img, iframe, video {
   box-shadow: 0 -4px 12px rgba(15,23,42,0.04);
 }
 
-/* Buttons in footer — base styling. Visibility is controlled ONLY by JS
-   (inline style.display), so no !important on display anywhere. */
+/* Footer buttons — base styling. Visibility controlled ONLY by JS
+   (inline style.display). No !important on display anywhere. */
 .sheet-footer .btn {
   margin: 0;
   padding: .95rem 1rem;
@@ -1051,6 +1077,7 @@ body.sheet-open { overflow: hidden; }
   flex-shrink: 0;
 }
 </style>
+
 <!-- ============================================
      FLOATING BACK BUTTON (same level as hamburger)
      ============================================ -->

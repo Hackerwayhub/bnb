@@ -1643,35 +1643,6 @@ body.is-scrolled .logo-section {
         </div>
         {% endif %}
 
-       {# ---------- Safari ---------- #}
-        {% if safari_section %}
-        <div class="section-block">
-          <div class="section-header">
-            <div class="section-title-wrap">
-              <span class="section-title-icon">
-                <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
-              </span>
-              <div class="section-title-text">
-
-                <p class="section-subtitle"> Safari Lodges, Camps &amp; Experiences</p>
-              </div>
-            </div>
-            <a href="{% url 'safari_list' %}" class="section-view-all">
-              View all Safari
-              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            </a>
-          </div>
-
-          <div class="section-scroll-row">
-            {% for listing in safari_section %}
-              <div class="section-card">
-               {% include "listings/partial_card.html" with listing=listing %}
-              </div>
-            {% endfor %}
-          </div>
-        </div>
-        {% endif %}
-
 
         {# ---------- Holiday Homes ---------- #}
         {% if holiday_section %}
@@ -1701,7 +1672,34 @@ body.is-scrolled .logo-section {
         </div>
         {% endif %}
 
+           {# ---------- Safari ---------- #}
+        {% if safari_section %}
+        <div class="section-block">
+          <div class="section-header">
+            <div class="section-title-wrap">
+              <span class="section-title-icon">
+                <i class="fa-solid fa-binoculars" aria-hidden="true"></i>
+              </span>
+              <div class="section-title-text">
 
+                <p class="section-subtitle"> Safari Lodges, Camps &amp; Experiences</p>
+              </div>
+            </div>
+            <a href="{% url 'safari_list' %}" class="section-view-all">
+              View all Safari
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="section-scroll-row">
+            {% for listing in safari_section %}
+              <div class="section-card">
+               {% include "listings/partial_card.html" with listing=listing %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
 
       </div>
       {% else %}

@@ -770,58 +770,160 @@
   </script>
 
   <script>
-  // PWA Install Manager (Android/Chrome Only - iOS removed)
-  class PWAInstallManager {
-      constructor() {
-          this.deferredPrompt = null;
-          this.isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-          this.init();
-      }
+// PWA Install Manager (Android/Chrome only — iOS removed)
+class PWAInstallManager {
+    constructor() {
+        this.deferredPrompt = null;
+        this.isStandalone =
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.navigator.standalone === true;
 
-      init() {
-          if ('serviceWorker' in navigator) {
-              window.addEventListener('load', () => {
-                  navigator.serviceWorker.register('{% static "sw.js" %}').catch(err => console.log(err));
-              });
-          }
+        // Config
+        this.STORAGE_KEY        = 'pwa_prompt_dismissed_at';
+        this.SESSION_KEY        = 'pwa_prompt_shown';
+        this.DISMISS_DAYS       = 7;    // don't re-show for 7 days after dismiss
+        this.SHOW_DELAY_MS      = 5000; // initial delay before showing
+        this.promptEl           = null;
+        this.showTimer          = null;
 
-          window.addEventListener('beforeinstallprompt', (e) => {
-              e.preventDefault();
-              this.deferredPrompt = e;
-          });
+        this.init();
+    }
 
-          window.addEventListener('appinstalled', () => {
-              this.hidePrompt();
-          });
+    // ---------- Helpers ----------
+    _storageGet(key) {
+        try { return localStorage.getItem(key); } catch { return null; }
+    }
+    _storageSet(key, val) {
+        try { localStorage.setItem(key, val); } catch { /* quota / disabled */ }
+    }
 
-          document.getElementById('pwaInstallBtn')?.addEventListener('click', () => this.installPWA());
-          document.getElementById('pwaLaterBtn')?.addEventListener('click', () => this.hidePrompt());
-          document.getElementById('pwaCloseBtn')?.addEventListener('click', () => this.hidePrompt());
+    _wasDismissedRecently() {
+        const ts = parseInt(this._storageGet(this.STORAGE_KEY) || '0', 10);
+        if (!ts) return false;
+        const days = (Date.now() - ts) / 86400000;
+        return days < this.DISMISS_DAYS;
+    }
 
-          setTimeout(() => {
-              if (this.deferredPrompt && !this.isStandalone) {
-                  document.getElementById('pwaInstallPrompt').style.display = 'block';
-              }
-          }, 5000);
-      }
+    _wasShownThisSession() {
+        try { return sessionStorage.getItem(this.SESSION_KEY) === '1'; }
+        catch { return false; }
+    }
+    _markShownThisSession() {
+        try { sessionStorage.setItem(this.SESSION_KEY, '1'); } catch { /* ignore */ }
+    }
 
-      installPWA() {
-          if (this.deferredPrompt) {
-              this.deferredPrompt.prompt();
-              this.deferredPrompt.userChoice.then((choice) => {
-                  if (choice.outcome === 'accepted') this.hidePrompt();
-                  this.deferredPrompt = null;
-              });
-          }
-      }
+    // ---------- Init ----------
+    init() {
+        // Register service worker (once per page load)
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker
+                    .register('{% static "sw.js" %}')
+                    .catch(err => console.log(err));
+            });
+        }
 
-      hidePrompt() {
-          document.getElementById('pwaInstallPrompt').style.display = 'none';
-      }
-  }
+        // Capture the install prompt event whenever Chrome fires it
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            this.deferredPrompt = e;
+        });
 
-  document.addEventListener('DOMContentLoaded', () => new PWAInstallManager());
-  </script>
+        // Clear deferred prompt after install
+        window.addEventListener('appinstalled', () => {
+            this.deferredPrompt = null;
+            this.hidePrompt();
+            // Also mark as "shown" so it doesn't pop again this session
+            this._markShownThisSession();
+        });
+
+        // Wait for DOM before wiring buttons
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => this._wireUp());
+        } else {
+            this._wireUp();
+        }
+    }
+
+    _wireUp() {
+        this.promptEl = document.getElementById('pwaInstallPrompt');
+
+        // If the prompt markup isn't on this page, do nothing further
+        if (!this.promptEl) return;
+
+        // Wire the buttons (if present)
+        document.getElementById('pwaInstallBtn')
+            ?.addEventListener('click', () => this.installPWA());
+        document.getElementById('pwaLaterBtn')
+            ?.addEventListener('click', () => this.dismissPrompt());
+        document.getElementById('pwaCloseBtn')
+            ?.addEventListener('click', () => this.dismissPrompt());
+
+        // Decide whether to show it
+        this._schedulePrompt();
+    }
+
+    _schedulePrompt() {
+        // Don't schedule if:
+        // - already running standalone (installed)
+        // - dismissed recently
+        // - already shown this session
+        // - the prompt DOM isn't there
+        if (this.isStandalone) return;
+        if (this._wasDismissedRecently()) return;
+        if (this._wasShownThisSession()) return;
+        if (!this.promptEl) return;
+
+        // Wait for the browser to fire beforeinstallprompt; if it never
+        // does (e.g. user already installed, or browser doesn't support it),
+        // we simply never show the prompt.
+        this.showTimer = setTimeout(() => {
+            if (this.deferredPrompt && !this.isStandalone) {
+                this._showPrompt();
+            }
+        }, this.SHOW_DELAY_MS);
+    }
+
+    _showPrompt() {
+        if (!this.promptEl) return;
+        this.promptEl.style.display = 'block';
+        this._markShownThisSession();
+    }
+
+    // ---------- Actions ----------
+    installPWA() {
+        if (!this.deferredPrompt) {
+            // No prompt available — hide it so the user isn't stuck
+            this.dismissPrompt();
+            return;
+        }
+        this.deferredPrompt.prompt();
+        this.deferredPrompt.userChoice.then((choice) => {
+            if (choice.outcome === 'accepted') {
+                this.hidePrompt();
+                this._markShownThisSession();
+            } else {
+                // User declined the native dialog — treat as dismiss for 7 days
+                this.dismissPrompt();
+            }
+            this.deferredPrompt = null;
+        });
+    }
+
+    // User clicked "Later" or X — hide for DISMISS_DAYS
+    dismissPrompt() {
+        this._storageSet(this.STORAGE_KEY, String(Date.now()));
+        this.hidePrompt();
+    }
+
+    // Hide without recording dismissal (used after successful install)
+    hidePrompt() {
+        if (this.promptEl) this.promptEl.style.display = 'none';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => new PWAInstallManager());
+</script>
 
   <script defer src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
   <script defer src="{% static 'js/bootstrap.js' %}"></script>

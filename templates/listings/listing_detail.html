@@ -24,6 +24,7 @@
 {% endblock %}
 
 {% block content %}
+
 <style>
 /* ============================================
    RESET & BASE
@@ -155,18 +156,14 @@ img, iframe, video {
   margin: 0;
   word-wrap: break-word;
   overflow-wrap: break-word;
-  /* NOTE: block-level so the text + inline badge flow naturally across
-     lines, and the tick always hugs the last word. */
   display: block;
 }
 
 .property-header h1 .title-text {
-  /* Text is the inline flow content — no min-width tricks needed now */
   word-wrap: break-word;
   overflow-wrap: break-word;
 }
 
-/* Verification tick is INLINE (not a flex item) so it follows the last word. */
 .verified-badge {
   color: #34a853;
   font-size: 0.85em;
@@ -687,8 +684,373 @@ img, iframe, video {
 @media (max-width: 1023px) {
   #bnbkeFab, #bnbkeOptions { display: none !important; }
 }
-</style>
 
+/* ============================================================
+   PROGRESSIVE BOOKING SHEET — fully responsive
+   ============================================================ */
+:root {
+  --sheet-glass: rgba(255,255,255,0.97);
+  --sheet-border: rgba(15,23,42,0.08);
+  --sheet-text: #0F172A;
+  --sheet-muted: #64748B;
+  --sheet-accent: #D32F2F;
+  --sheet-accent-hover: #b71c1c;
+  --sheet-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.sheet-backdrop {
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.5);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 9998;
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s ease;
+}
+.sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+
+.booking-sheet {
+  position: fixed; z-index: 9999;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 100%);
+  width: min(720px, 100%);
+  max-height: 92vh;
+  max-height: 92dvh;
+  background: var(--sheet-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -20px 60px rgba(0,0,0,0.3);
+  border: 1px solid var(--sheet-border);
+  border-bottom: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  transition: transform .45s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+.booking-sheet.open { transform: translate(-50%, 0); }
+
+@media (min-width: 900px) {
+  .booking-sheet {
+    top: 50%; bottom: auto;
+    transform: translate(-50%, -50%) scale(.96);
+    border-radius: 24px;
+    border-bottom: 1px solid var(--sheet-border);
+    max-height: 88vh;
+    max-height: 88dvh;
+  }
+  .booking-sheet.open { transform: translate(-50%, -50%) scale(1); }
+}
+
+.sheet-handle {
+  width: 44px; height: 5px; border-radius: 99px;
+  background: rgba(15,23,42,0.25);
+  margin: 10px auto 0;
+  flex-shrink: 0;
+}
+@media (min-width: 900px) { .sheet-handle { display: none; } }
+
+.sheet-header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  padding: 1rem 1.4rem .6rem;
+  flex-shrink: 0;
+}
+.sheet-title {
+  font-size: 1.1rem; font-weight: 700; margin: 0;
+  color: var(--sheet-text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  min-width: 0;
+}
+.sheet-close {
+  background: rgba(15,23,42,0.06); border: 1px solid var(--sheet-border);
+  width: 34px; height: 34px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--sheet-muted); font-size: 20px;
+  transition: all .25s ease; padding: 0; flex-shrink: 0;
+}
+.sheet-close:hover {
+  background: rgba(15,23,42,0.12); color: var(--sheet-text);
+  transform: rotate(90deg);
+}
+
+/* Progress */
+.step-progress {
+  padding: .6rem 1.4rem .4rem;
+  flex-shrink: 0;
+}
+.step-bar {
+  height: 6px; border-radius: 99px;
+  background: rgba(15,23,42,0.08); overflow: hidden;
+}
+.step-bar-fill {
+  height: 100%; width: 33.33%; border-radius: 99px;
+  background: linear-gradient(135deg, #2d3748, #4a5568);
+  transition: width .45s cubic-bezier(.4,0,.2,1);
+}
+.step-dots {
+  display: flex; justify-content: space-between;
+  margin-top: 8px;
+  font-size: .78rem;
+}
+.step-dot {
+  display: flex; align-items: center; gap: 6px;
+  color: var(--sheet-muted); font-weight: 600;
+  transition: color .3s ease;
+  white-space: nowrap;
+}
+.step-dot .num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(15,23,42,0.06); border: 1px solid var(--sheet-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: .7rem; color: var(--sheet-muted);
+  transition: all .3s ease;
+  flex-shrink: 0;
+}
+.step-dot.active { color: var(--sheet-text); }
+.step-dot.active .num {
+  background: var(--sheet-text); color: #fff; border-color: transparent;
+}
+.step-dot.done .num {
+  background: #48bb78; color: #fff; border-color: transparent;
+}
+.step-dot.done { color: #48bb78; }
+
+/* Body */
+.sheet-body {
+  padding: 1rem 1.4rem 1.2rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  min-height: 0;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.step { display: none; animation: stepIn .35s ease-out; }
+.step.active { display: block; }
+@keyframes stepIn {
+  from { opacity: 0; transform: translateX(16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Footer — always pinned */
+.sheet-footer {
+  display: flex;
+  gap: 12px;
+  padding: .9rem 1.4rem;
+  padding-bottom: calc(.9rem + var(--sheet-safe-bottom));
+  border-top: 1px solid var(--sheet-border);
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  flex-shrink: 0;
+  box-shadow: 0 -4px 12px rgba(15,23,42,0.04);
+}
+
+/* Buttons in footer — base styling. Visibility is controlled ONLY by JS
+   (inline style.display), so no !important on display anywhere. */
+.sheet-footer .btn {
+  margin: 0;
+  padding: .95rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  min-height: 52px;
+  border-radius: 14px;
+  flex: 1 1 0;
+}
+
+/* Primary action (Next / Confirm) */
+.sheet-footer .btn-sheet-primary {
+  background-color: #D32F2F;
+  color: #ffffff;
+  border: 2px solid #D32F2F;
+  box-shadow:
+    0 6px 18px rgba(211, 47, 47, 0.35),
+    0 2px 6px rgba(211, 47, 47, 0.25);
+  transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+}
+.sheet-footer .btn-sheet-primary:hover {
+  background-color: #b71c1c;
+  border-color: #b71c1c;
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow:
+    0 8px 22px rgba(211, 47, 47, 0.45),
+    0 3px 8px rgba(211, 47, 47, 0.3);
+}
+.sheet-footer .btn-sheet-primary:active {
+  background-color: #9a1414;
+  transform: translateY(0);
+  box-shadow: 0 3px 10px rgba(211, 47, 47, 0.35);
+}
+.sheet-footer .btn-sheet-primary:focus-visible {
+  outline: 3px solid rgba(211, 47, 47, 0.45);
+  outline-offset: 2px;
+}
+.sheet-footer .btn-sheet-primary:disabled {
+  background-color: #D32F2F;
+  opacity: 0.85;
+  cursor: wait;
+  transform: none;
+}
+.sheet-footer .btn-sheet-primary i {
+  color: #ffffff;
+  font-size: 1rem;
+}
+
+/* Back (ghost) */
+.sheet-footer .btn-ghost {
+  background-color: rgba(15, 23, 42, 0.06);
+  color: #475569;
+  border: 1.5px solid rgba(15, 23, 42, 0.12);
+  font-weight: 600;
+  font-size: 0.95rem;
+  box-shadow: none;
+  flex: 0 1 auto;
+  min-width: 100px;
+}
+.sheet-footer .btn-ghost:hover {
+  background-color: rgba(15, 23, 42, 0.1);
+  color: #0F172A;
+  border-color: rgba(15, 23, 42, 0.18);
+  transform: none;
+  box-shadow: none;
+}
+.sheet-footer .btn-ghost i { color: inherit; }
+
+/* Form pieces inside sheet */
+.booking-sheet .form-group { margin-bottom: 1rem; }
+.booking-sheet .form-label {
+  display: block; margin-bottom: .5rem;
+  font-weight: 600; color: var(--sheet-text); font-size: .92rem;
+}
+.booking-sheet .form-control {
+  width: 100%; padding: .85rem .95rem;
+  background: #fff; border: 1px solid var(--sheet-border);
+  border-radius: 12px; font-size: 1rem; color: var(--sheet-text);
+  transition: all .25s ease; box-sizing: border-box;
+  min-height: 48px;
+}
+.booking-sheet .form-control:focus {
+  outline: none; border-color: rgba(211,47,47,0.4);
+  box-shadow: 0 0 0 3px rgba(211,47,47,0.08);
+}
+.booking-sheet .booking-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+@media (max-width: 520px) {
+  .booking-sheet .booking-form-grid { grid-template-columns: 1fr; gap: .8rem; }
+}
+
+/* Price summary */
+.booking-sheet .booking-summary {
+  background: rgba(15,23,42,0.04);
+  border: 1px solid var(--sheet-border);
+  border-radius: 14px;
+  padding: .9rem 1rem;
+  margin-top: .8rem;
+}
+.booking-sheet .booking-summary h3 {
+  font-size: .95rem; margin: 0 0 .5rem; color: var(--sheet-text);
+}
+.booking-sheet .summary-item {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: .4rem 0; font-size: .9rem; color: var(--sheet-muted);
+  border-bottom: 1px solid var(--sheet-border);
+}
+.booking-sheet .summary-item:last-child { border-bottom: none; }
+.booking-sheet .summary-item strong,
+.booking-sheet .total-price {
+  color: var(--sheet-text); font-weight: 700;
+}
+.booking-sheet .total-price { font-size: 1.15rem; }
+
+/* Review list */
+.review-list { list-style: none; padding: 0; margin: 0; }
+.review-list li {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: .65rem 0; border-bottom: 1px solid var(--sheet-border);
+  font-size: .92rem; color: var(--sheet-muted);
+}
+.review-list li:last-child { border-bottom: none; }
+.review-list .label { color: var(--sheet-muted); flex-shrink: 0; }
+.review-list .value {
+  color: var(--sheet-text); font-weight: 600;
+  text-align: right; word-break: break-word;
+}
+
+/* Errors */
+.booking-sheet .error-message {
+  color: #e53e3e; font-size: .85rem; margin-top: .4rem;
+  padding: .45rem .8rem; background: rgba(229,62,62,0.06);
+  border-radius: 8px; border-left: 3px solid #e53e3e;
+}
+
+body.sheet-open { overflow: hidden; }
+
+/* Mobile refinements */
+@media (max-width: 480px) {
+  .sheet-header { padding: .9rem 1rem .5rem; }
+  .sheet-title { font-size: 1rem; }
+  .step-progress { padding: .5rem 1rem .3rem; }
+  .step-dots { font-size: .72rem; }
+  .step-dot .num { width: 20px; height: 20px; font-size: .65rem; }
+  .sheet-body { padding: .8rem 1rem 1rem; }
+  .sheet-footer {
+    padding: .85rem 1rem;
+    padding-bottom: calc(.85rem + var(--sheet-safe-bottom));
+    gap: 10px;
+  }
+  .sheet-footer .btn {
+    min-height: 50px;
+    font-size: 0.95rem;
+    padding: 0.85rem 0.75rem;
+  }
+  .sheet-footer .btn-sheet-primary { font-size: 0.98rem; }
+  .sheet-footer .btn-ghost { min-width: 88px; }
+  .booking-sheet .booking-summary { padding: .75rem .85rem; }
+  .booking-sheet .total-price { font-size: 1.05rem; }
+}
+
+@media (max-width: 360px) {
+  .sheet-footer .btn {
+    min-height: 46px;
+    font-size: 0.88rem;
+    padding: 0.75rem 0.5rem;
+  }
+  .sheet-footer .btn-ghost { min-width: 78px; }
+}
+
+@media (max-height: 640px) {
+  .booking-sheet { max-height: 96vh; max-height: 96dvh; }
+  .step-progress { padding-top: .4rem; padding-bottom: .2rem; }
+  .sheet-body { padding-top: .6rem; padding-bottom: .6rem; }
+}
+
+/* Sticky footer safety — form wraps body + footer as flex column */
+.booking-sheet form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.booking-sheet .sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.booking-sheet .sheet-footer {
+  flex: 0 0 auto;
+  flex-shrink: 0;
+}
+</style>
 <!-- ============================================
      FLOATING BACK BUTTON (same level as hamburger)
      ============================================ -->
@@ -752,11 +1114,13 @@ img, iframe, video {
          aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
         <i class="fab fa-whatsapp" aria-hidden="true"></i>
       </a>
-      <a href="{% url 'booking_form' listing.id %}"
-         class="mb-book-btn" title="Book this property online">
+
+              <button type="button"
+              class="mb-book-btn js-open-sheet" title="Book this property online">
         <i class="fa fa-calendar" aria-hidden="true"></i>
         <span>Book Now</span>
-      </a>
+      </button>
+
     </div>
   </div>
 
@@ -1058,9 +1422,9 @@ img, iframe, video {
             </button>
           </div>
 
-          <a href="{% url 'booking_form' listing.id %}" class="btn btn-primary">
+                         <button type="button" class="btn btn-primary js-open-sheet">
             <i class="fa fa-calendar" aria-hidden="true"></i> Book Now
-          </a>
+          </button>
 
           <a href="{{ listing.admin_whatsapp_link }}" target="_blank" class="btn btn-whatsapp">
             <i class="fab fa-whatsapp" aria-hidden="true"></i> Chat via WhatsApp
@@ -1112,7 +1476,145 @@ img, iframe, video {
   </div>
   {% endif %}
 
+      {% if listing %}
+  <!-- ============================================================
+       PROGRESSIVE BOOKING SHEET
+       ============================================================ -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+
+  <aside class="booking-sheet" id="bookingSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle"></div>
+
+    <div class="sheet-header">
+      <h2 class="sheet-title" id="sheetTitle">Book {{ listing.title|truncatechars:30 }}</h2>
+      <button type="button" class="sheet-close" id="sheetClose" aria-label="Close">×</button>
+    </div>
+
+    <div class="step-progress">
+      <div class="step-bar"><div class="step-bar-fill" id="stepBarFill"></div></div>
+      <div class="step-dots">
+        <div class="step-dot active" data-step="1"><span class="num">1</span> Dates</div>
+        <div class="step-dot" data-step="2"><span class="num">2</span> Guest</div>
+        <div class="step-dot" data-step="3"><span class="num">3</span> Review</div>
+      </div>
+    </div>
+
+    <form method="post" id="bookingForm" novalidate>
+      {% csrf_token %}
+      <input type="hidden" name="listing_id" value="{{ listing.id }}">
+
+      <div class="sheet-body">
+
+        {% if booking_form.errors %}
+        <div class="error-message" style="margin-bottom:1rem;">
+          Please fix the highlighted fields below.
+        </div>
+        {% endif %}
+
+        <!-- STEP 1: DATES -->
+        <section class="step step-1 active" data-step="1">
+          <div class="form-group">
+            <label class="form-label" for="{{ booking_form.check_in.id_for_label }}">
+              <i class="fa fa-calendar-check-o"></i> Check-in Date <span style="color:#e53e3e;">*</span>
+            </label>
+            {{ booking_form.check_in }}
+            {% if booking_form.check_in.errors %}<div class="error-message">{{ booking_form.check_in.errors }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="{{ booking_form.check_out.id_for_label }}">
+              <i class="fa fa-calendar-check-o"></i> Check-out Date <span style="color:#e53e3e;">*</span>
+            </label>
+            {{ booking_form.check_out }}
+            {% if booking_form.check_out.errors %}<div class="error-message">{{ booking_form.check_out.errors }}</div>{% endif %}
+          </div>
+
+          <div class="booking-summary" id="priceSummary" style="display:none;">
+            <h3>💰 Price Summary</h3>
+            <div class="summary-item">
+              <span>Price per night</span>
+              <span>KES <span id="pricePerNight">{{ listing.price_per_night|default:listing.price|default:0|floatformat:2 }}</span></span>
+            </div>
+            <div class="summary-item">
+              <span>Number of nights</span>
+              <span id="nightsCount">0</span>
+            </div>
+            <div class="summary-item">
+              <span>Total</span>
+              <span class="total-price">KES <span id="totalPrice">0.00</span></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 2: GUEST -->
+        <section class="step step-2" data-step="2">
+          <div class="booking-form-grid">
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.guest_name.id_for_label }}">Full Name <span style="color:#e53e3e;">*</span></label>
+              {{ booking_form.guest_name }}
+              {% if booking_form.guest_name.errors %}<div class="error-message">{{ booking_form.guest_name.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.guest_email.id_for_label }}">Email <span style="color:#e53e3e;">*</span></label>
+              {{ booking_form.guest_email }}
+              {% if booking_form.guest_email.errors %}<div class="error-message">{{ booking_form.guest_email.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.guest_phone.id_for_label }}">Phone <span style="color:#e53e3e;">*</span></label>
+              {{ booking_form.guest_phone }}
+              {% if booking_form.guest_phone.errors %}<div class="error-message">{{ booking_form.guest_phone.errors }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="{{ booking_form.number_of_guests.id_for_label }}">Guests <span style="color:#e53e3e;">*</span></label>
+              {{ booking_form.number_of_guests }}
+              {% if booking_form.number_of_guests.errors %}<div class="error-message">{{ booking_form.number_of_guests.errors }}</div>{% endif %}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ booking_form.message.id_for_label }}">Message (Optional)</label>
+            {{ booking_form.message }}
+          </div>
+          {% if booking_form.non_field_errors %}
+          <div class="error-message">{{ booking_form.non_field_errors }}</div>
+          {% endif %}
+        </section>
+
+        <!-- STEP 3: REVIEW -->
+        <section class="step step-3" data-step="3">
+          <h3 style="margin:0 0 1rem; color:var(--sheet-text); font-size:1.15rem;">Review your booking</h3>
+          <ul class="review-list" id="reviewList"></ul>
+          <div class="booking-summary" style="margin-top:1rem;">
+            <div class="summary-item" style="border:none; padding:0; margin:0;">
+              <span class="total-price">Total: KES <span id="reviewTotal">—</span></span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+        <div class="sheet-footer">
+        <button type="button" class="btn btn-ghost" id="sheetBack" style="display:none;">
+          <i class="fa fa-arrow-left"></i> Back
+        </button>
+        <button type="button" class="btn btn-sheet-primary" id="sheetNext">
+          Next <i class="fa fa-arrow-right"></i>
+        </button>
+        <button type="submit" class="btn btn-sheet-primary" id="sheetConfirm" style="display:none;">
+          <i class="fa fa-calendar-check-o"></i> Confirm Booking
+        </button>
+      </div>
+
+    </form>
+  </aside>
+  {% endif %}
 </div>
+
+{% endblock %}
+
+{% block scripts %}
+  <script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
+  <script src="{% static 'js/bootstrap.js' %}"></script>
+  <script src="{% static 'js/ekko-lightbox.min.js' %}"></script>
+  <script src="{% static 'js/custom.js' %}"></script>
 
 <script>
 // ============================================
@@ -1279,14 +1781,6 @@ img, iframe, video {
 })();
 </script>
 
-{% endblock %}
-
-{% block scripts %}
-  <script src="{% static 'js/jquery-3.4.1.min.js' %}"></script>
-  <script src="{% static 'js/bootstrap.js' %}"></script>
-  <script src="{% static 'js/ekko-lightbox.min.js' %}"></script>
-  <script src="{% static 'js/custom.js' %}"></script>
-
   <script>
   $(document).ready(function() {
     $(document).on('click', '[data-toggle="lightbox"]', function(event) {
@@ -1363,6 +1857,251 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 });
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  const sheet = document.getElementById('bookingSheet');
+  if (!sheet) return;
+
+  const backdrop    = document.getElementById('sheetBackdrop');
+  const closeBtn    = document.getElementById('sheetClose');
+  const form        = document.getElementById('bookingForm');
+  const steps       = sheet.querySelectorAll('.step');
+  const dots        = sheet.querySelectorAll('.step-dot');
+  const barFill     = document.getElementById('stepBarFill');
+  const backBtn     = document.getElementById('sheetBack');
+  const nextBtn     = document.getElementById('sheetNext');
+  const confirmBtn  = document.getElementById('sheetConfirm');
+  const reviewList  = document.getElementById('reviewList');
+  const reviewTotal = document.getElementById('reviewTotal');
+
+  const q = (s) => form.querySelector(s);
+  const checkIn  = q('[name="check_in"]');
+  const checkOut = q('[name="check_out"]');
+  const nameEl   = q('[name="guest_name"]');
+  const emailEl  = q('[name="guest_email"]');
+  const phoneEl  = q('[name="guest_phone"]');
+  const guestsEl = q('[name="number_of_guests"]');
+  const msgEl    = q('[name="message"]');
+
+  let currentStep = 1;
+
+  // ============================================================
+  // OPEN / CLOSE
+  // ============================================================
+  function openSheet(step = 1) {
+    document.body.classList.add('sheet-open');
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+    goToStep(step);
+    setTimeout(() => {
+      const first = sheet.querySelector('.step-' + step + ' .form-control');
+      if (first) first.focus();
+    }, 420);
+  }
+  function closeSheet() {
+    sheet.classList.remove('open');
+    backdrop.classList.remove('open');
+    document.body.classList.remove('sheet-open');
+  }
+
+  document.querySelectorAll('.js-open-sheet, a[href*="/book"]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      openSheet(1);
+    });
+  });
+
+  closeBtn.addEventListener('click', closeSheet);
+  backdrop.addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+  });
+
+  // ============================================================
+  // STEP NAVIGATION
+  // ============================================================
+  // ============================================================
+  // STEP NAVIGATION
+  // ============================================================
+  function goToStep(n) {
+    currentStep = n;
+    steps.forEach(s => s.classList.toggle('active', Number(s.dataset.step) === n));
+    dots.forEach(d => {
+      const num = Number(d.dataset.step);
+      d.classList.toggle('active', num === n);
+      d.classList.toggle('done', num < n);
+    });
+    barFill.style.width = ((n / 3) * 100) + '%';
+
+    // Visibility — controlled ONLY here via inline style.display.
+    // Step 1:        Next only
+    // Step 2:        Back + Next
+    // Step 3:        Back + Confirm
+    backBtn.style.display    = n > 1 ? 'flex' : 'none';
+    nextBtn.style.display    = n < 3 ? 'flex' : 'none';
+    confirmBtn.style.display = n === 3 ? 'flex' : 'none';
+
+    if (n === 3) renderReview();
+
+    // Reset scroll to top of body on every step change
+    const body = sheet.querySelector('.sheet-body');
+    if (body) body.scrollTop = 0;
+  }
+  // ============================================================
+  // PER-STEP VALIDATION
+  // ============================================================
+  function validateStep1() {
+    if (!checkIn.value || !checkOut.value) {
+      alert('Please pick check-in and check-out dates.');
+      return false;
+    }
+    if (new Date(checkOut.value) <= new Date(checkIn.value)) {
+      alert('Check-out must be after check-in.');
+      return false;
+    }
+    return true;
+  }
+  function validateStep2() {
+    if (!nameEl.value.trim())  { nameEl.focus();  return false; }
+    if (!emailEl.value.trim()) { emailEl.focus(); return false; }
+    if (!phoneEl.value.trim()) { phoneEl.focus(); return false; }
+    if (!guestsEl.value || Number(guestsEl.value) < 1) {
+      guestsEl.focus(); return false;
+    }
+    return true;
+  }
+
+  nextBtn.addEventListener('click', () => {
+    if (currentStep === 1 && !validateStep1()) return;
+    if (currentStep === 2 && !validateStep2()) return;
+    if (currentStep < 3) goToStep(currentStep + 1);
+  });
+  backBtn.addEventListener('click', () => {
+    if (currentStep > 1) goToStep(currentStep - 1);
+  });
+
+  // ============================================================
+  // REVIEW RENDER
+  // ============================================================
+  function renderReview() {
+    const rows = [
+      ['Check-in',  checkIn.value  || '—'],
+      ['Check-out', checkOut.value || '—'],
+      ['Nights',    document.getElementById('nightsCount')?.textContent || '—'],
+      ['Guests',    guestsEl.value || '—'],
+      ['Name',      nameEl.value   || '—'],
+      ['Email',     emailEl.value  || '—'],
+      ['Phone',     phoneEl.value  || '—'],
+      ['Message',   msgEl.value    || '—'],
+    ];
+    reviewList.innerHTML = rows.map(([l, v]) =>
+      '<li><span class="label">' + l + '</span><span class="value">' + esc(String(v)) + '</span></li>'
+    ).join('');
+    reviewTotal.textContent =
+      document.getElementById('totalPrice')?.textContent || '0.00';
+  }
+  function esc(s) {
+    return s.replace(/[&<>"']/g, c => ({
+      '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+    }[c]));
+  }
+
+  // ============================================================
+  // PRICE CALCULATION
+  // ============================================================
+  let pricePerNight = 0;
+  const ppnEl = document.getElementById('pricePerNight');
+  if (ppnEl) {
+    pricePerNight = parseFloat(ppnEl.textContent.replace(/,/g, '')) || 0;
+  }
+
+  function toISO(d) {
+    const y = d.getFullYear(),
+          m = String(d.getMonth() + 1).padStart(2, '0'),
+          dd = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + dd;
+  }
+
+  function calcTotal() {
+    const sum = document.getElementById('priceSummary');
+    if (!checkIn || !checkOut) return;
+    if (!checkIn.value || !checkOut.value) {
+      sum.style.display = 'none'; return;
+    }
+    const nights = Math.round(
+      (new Date(checkOut.value + 'T00:00:00') -
+       new Date(checkIn.value  + 'T00:00:00')) / 86400000
+    );
+    if (nights > 0 && pricePerNight > 0) {
+      const wasHidden = sum.style.display === 'none' || !sum.style.display;
+      sum.style.display = 'block';
+      document.getElementById('nightsCount').textContent = nights;
+      document.getElementById('totalPrice').textContent =
+        (nights * pricePerNight).toFixed(2)
+          .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      // When the summary first appears, gently scroll it into view
+      if (wasHidden) {
+        requestAnimationFrame(() => {
+          sum.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+      }
+    } else {
+      sum.style.display = 'none';
+    }
+  }
+
+  function setupDates() {
+    if (!checkIn || !checkOut) return;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    checkIn.min = toISO(today);
+    const tm = new Date(today); tm.setDate(tm.getDate() + 1);
+    checkOut.min = toISO(tm);
+
+    checkIn.addEventListener('change', () => {
+      const n = new Date(checkIn.value + 'T00:00:00');
+      n.setDate(n.getDate() + 1);
+      checkOut.min = toISO(n);
+      if (checkOut.value && checkOut.value <= checkIn.value) {
+        checkOut.value = '';
+      }
+      calcTotal();
+    });
+    checkOut.addEventListener('change', calcTotal);
+    calcTotal();
+  }
+
+  // ============================================================
+  // DOUBLE-SUBMIT GUARD
+  // ============================================================
+  form.addEventListener('submit', (e) => {
+    if (!form.checkValidity()) { e.preventDefault(); return; }
+    confirmBtn.disabled = true;
+    confirmBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Sending...';
+    setTimeout(() => {
+      confirmBtn.disabled = false;
+      confirmBtn.innerHTML = '<i class="fa fa-calendar-check-o"></i> Confirm Booking';
+    }, 12000);
+  });
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  document.addEventListener('DOMContentLoaded', () => {
+    setupDates();
+    const hasErr = !!form.querySelector('.error-message');
+    if (hasErr) {
+      const guestErr =
+        nameEl.closest('.form-group')?.querySelector('.error-message') ||
+        emailEl.closest('.form-group')?.querySelector('.error-message') ||
+        phoneEl.closest('.form-group')?.querySelector('.error-message');
+      openSheet(guestErr ? 2 : 1);
+    }
+  });
+})();
 </script>
 
 {% endblock %}

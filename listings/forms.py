@@ -344,7 +344,6 @@ class BookingForm(forms.ModelForm):
             'class': 'form-control',
             'type': 'date',
             'id': 'check_in',
-            'min': date.today().isoformat(),
         }),
         label='Check-in Date',
         required=True,
@@ -410,6 +409,9 @@ class BookingForm(forms.ModelForm):
         self.user = kwargs.pop('user', None)
         super().__init__(*args, **kwargs)
 
+        # Fresh min date per request (import-time value goes stale)
+        self.fields['check_in'].widget.attrs['min'] = date.today().isoformat()
+
         # Prefill guest info for logged-in users
         if self.user and self.user.is_authenticated:
             if not self.initial.get('guest_email'):
@@ -427,7 +429,15 @@ class BookingForm(forms.ModelForm):
         check_in = cleaned.get('check_in')
         check_out = cleaned.get('check_out')
         guests = cleaned.get('number_of_guests')
+        listing_id = cleaned.get('listing_id')
 
+        # Ensure submitted listing_id matches the listing we loaded
+        if self.listing and listing_id and int(listing_id) != self.listing.id:
+            raise forms.ValidationError(
+                'Listing mismatch — please reload the page and try again.'
+            )
+
+        # Date range + stay constraints
         if check_in and check_out:
             if check_out <= check_in:
                 self.add_error('check_out', 'Check-out must be after check-in.')
@@ -447,6 +457,7 @@ class BookingForm(forms.ModelForm):
                             f'Maximum stay is {max_stay} night(s).'
                         )
 
+        # Guest capacity
         if guests and self.listing and getattr(self.listing, 'guests', None):
             if guests > self.listing.guests:
                 self.add_error(

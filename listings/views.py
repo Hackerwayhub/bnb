@@ -284,15 +284,15 @@ def listing_list(request, location_slug=None):
             )
     else:
         if selected_location != 'all':
-            title = f'BnB,Staycations & Holiday homes in {display_location_name}'
+            title = f'BnB, Staycations & Holiday homes in {display_location_name}'
             meta = (
-                f'BnB, staycations & holiday homes in {display_location_name}. '
+                f'BnB, Staycations & holiday homes in {display_location_name}. '
                 f'Browse verified listings with photos, amenities, and booking details.'
             )
         else:
-            title = 'BnB,Staycations & Holiday homes in Kenya!'
+            title = 'BnB, Staycations & Holiday homes in Kenya!'
             meta = (
-                'BnB, staycations & Holiday homes  in Kenya! '
+                'BnB, Staycations & Holiday homes  in Kenya! '
                 'Browse verified listings with photos, amenities, and booking details.'
             )
 
@@ -598,24 +598,31 @@ def booking_confirmation(request, booking_id):
     }
     return render(request, 'booking_confirmation.html', context)
 
-
 @login_required
 def my_listings(request):
     listings = Listing.objects.filter(user=request.user).order_by('-created_at')
 
     active_listings = listings.filter(is_approved=True)
     featured_listings = listings.filter(listing_type='featured')
+    free_listings = listings.exclude(listing_type='featured')
 
     context = {
         'listings': listings,
         'active_listings': active_listings,
         'featured_listings': featured_listings,
+
+        # ---- Counts for the KPI cards + Boost gauge ----
+        'listings_count': listings.count(),
+        'approved_listings_count': active_listings.count(),
+        'featured_listings_count': featured_listings.count(),
+        'free_listings_count': free_listings.count(),
+        'total_views': sum((l.views_count or 0) for l in listings),
+
         'pending_bookings': 0,
         'title': 'My Listings ~ BnB.co.ke',
         'page_title': 'My Listings',
     }
     return render(request, 'listings/my_listings.html', context)
-
 
 @login_required
 def edit_listing(request, listing_id):

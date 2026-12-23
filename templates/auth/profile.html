@@ -1386,6 +1386,140 @@
             scroll-behavior: auto !important;
         }
     }
+
+      /* ==========================================================================
+   BOOST — clickable gauge, boost button, featured badge
+   ========================================================================== */
+
+/* Clickable gauge */
+.gauge-clickable {
+    cursor: pointer;
+    transition: all var(--dur) var(--ease-out);
+    position: relative;
+}
+.gauge-clickable:hover {
+    background: rgba(245, 158, 11, 0.10);
+    border-color: rgba(245, 158, 11, 0.35);
+    transform: translateY(-3px);
+    box-shadow: 0 12px 28px -10px rgba(245, 158, 11, 0.35);
+}
+.gauge-clickable:active {
+    transform: translateY(-1px) scale(0.98);
+}
+.gauge-clickable:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+}
+.gauge-hint {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--amber);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: -4px;
+}
+.gauge-hint i { font-size: 9px; }
+
+/* Amber gauge fill (matches the hint/badge color) */
+.gauge-fill.amber { stroke: var(--amber); }
+
+/* Boost button on free listing cards */
+.action-btn.boost {
+    grid-column: span 2;
+    background: linear-gradient(135deg, #F59E0B, #D4A017);
+    color: #fff;
+    border-color: #D4A017;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px -4px rgba(245, 158, 11, 0.5);
+}
+.action-btn.boost:hover {
+    background: linear-gradient(135deg, #D97706, #B45309);
+    border-color: #D97706;
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -6px rgba(245, 158, 11, 0.6);
+}
+.action-btn.boost i { font-size: 12px; }
+
+/* Featured package badge shown on featured listings (instead of Boost button) */
+.featured-package-badge {
+    grid-column: span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: var(--r-sm);
+    background: linear-gradient(135deg, rgba(253, 230, 138, 0.85), rgba(212, 160, 23, 0.25));
+    border: 1px solid rgba(212, 160, 23, 0.5);
+    color: #78350F;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    min-height: 38px;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+}
+.featured-package-badge i { color: #92400E; font-size: 11px; }
+.featured-package-badge .pkg-sub {
+    font-weight: 600;
+    opacity: 0.85;
+    font-size: 10px;
+}
+
+/* Filter active chip shown above the listings grid */
+.listings-filter-bar {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    background: rgba(245, 158, 11, 0.10);
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    border-radius: var(--r-md);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #92400E;
+}
+.listings-filter-bar.active { display: flex; }
+.listings-filter-bar .filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: #fff;
+    border: 1px solid rgba(245, 158, 11, 0.4);
+    border-radius: var(--r-full);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #78350F;
+}
+.listings-filter-bar .filter-chip i {
+    color: var(--amber);
+    font-size: 10px;
+}
+.listings-filter-bar .filter-clear {
+    margin-left: auto;
+    background: transparent;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    border-radius: var(--r-full);
+    padding: 4px 12px;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #78350F;
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+    font-family: inherit;
+}
+.listings-filter-bar .filter-clear:hover {
+    background: #fff;
+    border-color: var(--amber);
+}
   </style>
 </head>
 <body>
@@ -1536,11 +1670,7 @@
                 <div class="kpi-value">{{ total_views|default:0 }}</div>
                 <div class="kpi-label">Total Views</div>
             </div>
-            <div class="kpi-card">
-                <span class="kpi-icon amber"><i class="fa-solid fa-crown"></i></span>
-                <div class="kpi-value">{{ featured_listings_count|default:0 }}</div>
-                <div class="kpi-label">Featured</div>
-            </div>
+
         </section>
 
         <!-- ============================================
@@ -1562,18 +1692,36 @@
                         {% endif %}
                     {% endwith %}
 
-                    <div class="gauge-item">
-                        <div class="gauge-ring">
-                            <svg viewBox="0 0 96 96">
-                                <circle class="gauge-track" cx="48" cy="48" r="40"/>
-                                <circle class="gauge-fill" cx="48" cy="48" r="40"
-                                        stroke-dasharray="251.33"
-                                        style="stroke-dashoffset: calc(251.33 - (251.33 * {{ approval_pct|default:0 }}) / 100);"/>
-                            </svg>
-                            <div class="gauge-value">{{ approval_pct|default:0 }}%</div>
-                        </div>
-                        <div class="gauge-label">Approval Rate</div>
-                    </div>
+
+
+                    {# ---- BOOST ADS GAUGE — replaces Approval Rate ---- #}
+{# shows how many free listings are eligible to be boosted #}
+{% with free_count=free_listings_count|default:0 total=listings_count|default:0 %}
+    {% if total > 0 %}
+        {% widthratio free_count total 100 as boost_pct %}
+    {% else %}
+        {% widthratio 0 1 100 as boost_pct %}
+    {% endif %}
+    <div class="gauge-item gauge-clickable"
+         id="boostAdsGauge"
+         role="button"
+         tabindex="0"
+         onclick="filterToFreeListings()"
+         title="Click to see your free listings — these are eligible for a Boost">
+        <div class="gauge-ring">
+            <svg viewBox="0 0 96 96">
+                <circle class="gauge-track" cx="48" cy="48" r="40"/>
+                <circle class="gauge-fill amber" cx="48" cy="48" r="40"
+                        stroke-dasharray="251.33"
+                        style="stroke-dashoffset: calc(251.33 - (251.33 * {{ boost_pct|default:0 }}) / 100);"/>
+            </svg>
+            <div class="gauge-value">{{ free_count }}</div>
+        </div>
+        <div class="gauge-label">Boost Ads, reach bigger audience</div>
+
+    </div>
+{% endwith %}
+
 
                     <div class="gauge-item">
                         <div class="gauge-ring">
@@ -1660,24 +1808,54 @@
                                                 Price on request
                                             {% endif %}
                                         </div>
+
                                         <div class="listing-actions">
-                                            <a href="{{ listing.get_absolute_url }}" class="action-btn view">
-                                                <i class="fa-solid fa-eye"></i> View
-                                            </a>
-                                            <a href="{% url 'edit_bnb_listing' listing.id %}" class="action-btn edit">
-                                                <i class="fa-solid fa-pen"></i> Edit
-                                            </a>
-                                            <button type="button" class="action-btn copy"
-                                                    data-copy-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}"
-                                                    onclick="copyListingLink(this.dataset.copyUrl)"
-                                                    title="Copy link to listing"
-                                                    aria-label="Copy link to listing">
-                                                <i class="fa-solid fa-link"></i> Copy
-                                            </button>
-                                            <button type="button" class="action-btn delete" onclick="confirmDelete({{ listing.id }})">
-                                                <i class="fa-solid fa-trash"></i> Delete
-                                            </button>
-                                        </div>
+
+    {# Always: View / Edit / Copy / Delete #}
+    <a href="{{ listing.get_absolute_url }}" class="action-btn view">
+        <i class="fa-solid fa-eye"></i> View
+    </a>
+    <a href="{% url 'edit_bnb_listing' listing.id %}" class="action-btn edit">
+        <i class="fa-solid fa-pen"></i> Edit
+    </a>
+    <button type="button" class="action-btn copy"
+            data-copy-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}"
+            onclick="copyListingLink(this.dataset.copyUrl)"
+            title="Copy link to listing"
+            aria-label="Copy link to listing">
+        <i class="fa-solid fa-link"></i> Copy
+    </button>
+    <button type="button" class="action-btn delete" onclick="confirmDelete({{ listing.id }})">
+        <i class="fa-solid fa-trash"></i> Delete
+    </button>
+
+    {# ---- 5th row: Boost button (free listings) OR package badge (featured) ---- #}
+    {% if listing.listing_type == 'featured' %}
+        {# Featured listing → show its current ad package, not a Boost button #}
+        <div class="featured-package-badge"
+             title="This listing already has an active featured package">
+            <i class="fa-solid fa-crown"></i>
+            Featured
+
+        </div>
+    {% else %}
+        {# Free listing → show the Boost button #}
+        <button type="button"
+                class="action-btn boost"
+                data-listing-id="{{ listing.id }}"
+                data-listing-title="{{ listing.title }}"
+                data-listing-url="{{ request.scheme }}://{{ request.get_host }}{{ listing.get_absolute_url }}"
+                data-listing-location="{{ listing.get_location_display }}"
+                data-listing-status="{% if listing.is_approved %}approved{% else %}pending{% endif %}"
+                onclick="openBoostEmail(this)"
+                title="Boost this listing — get 3× more views"
+                aria-label="Boost this listing">
+            <i class="fa-solid fa-rocket"></i> Boost This Listing
+        </button>
+    {% endif %}
+
+</div>
+
                                     </div>
                                 </div>
                             {% endfor %}
@@ -2144,6 +2322,135 @@
 
 })();
 </script>
+<script>
 
+    // ============================================
+// BOOST ADS — gauge click, filter, boost email
+// ============================================
+var BOOST_EMAIL = 'booking.bnb.co.ke@gmail.com';
+var _freeFilterActive = false;
+
+// ---------- Click "Boost Ads" gauge → filter to free listings ----------
+window.filterToFreeListings = function () {
+    _freeFilterActive = true;
+
+    // Make sure we're on the Listings tab
+    if (typeof window.switchTab === 'function') {
+        window.switchTab('listings', false);
+    }
+
+    var grid = document.getElementById('listingsGrid');
+    var bar  = document.getElementById('listingsFilterBar');
+    if (!grid) return;
+
+    // Hide every card whose listing is NOT free (i.e. featured)
+    grid.querySelectorAll('.listing-card').forEach(function (card) {
+        var isFeatured = !!card.querySelector('.featured-package-badge');
+        card.style.display = isFeatured ? 'none' : '';
+    });
+
+    if (bar) bar.classList.add('active');
+
+    // Scroll the listings grid into view
+    setTimeout(function () {
+        var target = document.getElementById('listings-tab') || grid;
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+};
+
+// ---------- Clear the free-only filter ----------
+window.clearFreeListingsFilter = function () {
+    _freeFilterActive = false;
+
+    var grid = document.getElementById('listingsGrid');
+    var bar  = document.getElementById('listingsFilterBar');
+    if (grid) {
+        grid.querySelectorAll('.listing-card').forEach(function (card) {
+            card.style.display = '';
+        });
+    }
+    if (bar) bar.classList.remove('active');
+};
+
+// ---------- Open Boost email with prefilled subject + body ----------
+window.openBoostEmail = function (btn) {
+    var id       = btn.dataset.listingId       || '';
+    var title    = btn.dataset.listingTitle    || 'Listing';
+    var url      = btn.dataset.listingUrl      || '';
+    var location = btn.dataset.listingLocation || '';
+    var status   = btn.dataset.listingStatus   || 'pending';
+
+    if (status === 'pending') {
+        alert('This listing is still pending approval. Please wait for it to be approved before requesting a boost.');
+        return;
+    }
+
+    var subject = 'Boost Request — ' + title + ' (ID #' + id + ')';
+
+    // Host info from server-rendered template
+    var hostName  = '{{ user.get_full_name|default:user.username|escapejs }}';
+    var hostEmail = '{{ user.email|default:""|escapejs }}';
+    var hostPhone = '{{ user.profile.phone|default:""|escapejs }}';
+    var hostWa    = '{{ user.profile.whatsapp|default:""|escapejs }}';
+
+    var body = [
+        'Hello bnb.co.ke team,',
+        '',
+        'I would like to BOOST the following listing so it appears at the top of search results.',
+        '',
+        '── Listing details ──',
+        'Title:     ' + title,
+        'ID:        #' + id,
+        'Location:  ' + location,
+        'Link:      ' + url,
+        '',
+        '── Featured package I want ──',
+        '  [ ] Featured 30 days — KES 1,000',
+        '  [ ] Featured 90 days — KES 2,500 (Save KES 500)',
+        '  [ ] Custom package (please advise)',
+        '',
+        '── Host details ──',
+        'Name:      ' + (hostName || '(not set)'),
+        'Email:     ' + (hostEmail || '(not set)'),
+        'Phone:     ' + (hostPhone || '(not set)'),
+        'WhatsApp:  ' + (hostWa    || '(not set)'),
+        '',
+        '── Request ──',
+        'Please send me an M-Pesa payment link for the package above.',
+        'I confirm that:',
+        '  • This listing is approved and live on bnb.co.ke',
+        '  • The contact details above are accurate',
+        '  • I understand the boost activates after payment is confirmed',
+        '',
+        'Thank you.',
+        hostName || ''
+    ].join('\n');
+
+    // mailto with subject + body
+    var mailto = 'mailto:' + BOOST_EMAIL
+               + '?subject=' + encodeURIComponent(subject)
+               + '&body='    + encodeURIComponent(body);
+
+    // Open the email client
+    window.location.href = mailto;
+
+    // Fallback toast — if the mail client doesn't open, the user can copy details
+    setTimeout(function () {
+        showCopyToast('If your mail app didn\'t open, email ' + BOOST_EMAIL);
+    }, 800);
+};
+
+// ---------- Keyboard support for the gauge (Enter / Space) ----------
+document.addEventListener('DOMContentLoaded', function () {
+    var gauge = document.getElementById('boostAdsGauge');
+    if (!gauge) return;
+    gauge.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            filterToFreeListings();
+        }
+    });
+});
+</script>
 </body>
 </html>

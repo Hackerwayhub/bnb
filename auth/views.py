@@ -253,7 +253,7 @@ def profile(request):
         'featured_listings_count': featured_listings_count,
         'total_views': total_views,
         'total_bookings': total_bookings,
-        'title': 'Host Dashboard | bnb.co.ke',
+        'title': 'Host Dashboard ',
         'page_title': 'My Profile'
     }
     return render(request, 'auth/profile.html', context)
@@ -318,7 +318,7 @@ def my_listings(request):
         'listings_count': listings.count(),
         'total_views': total_views,
         'total_bookings': total_bookings,
-        'title': 'mylistings | bnb.co.ke',
+        'title': 'mylistings ',
         'page_title': 'My Listings'
     }
     return render(request, 'auth/profile.html', context)

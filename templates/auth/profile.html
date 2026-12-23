@@ -1520,6 +1520,126 @@
     background: #fff;
     border-color: var(--amber);
 }
+
+      /* ==========================================================================
+   KPI PROMO CARD — "Boost a listing" upsell card
+   ========================================================================== */
+.kpi-promo-card {
+    background: linear-gradient(135deg,
+        rgba(245, 158, 11, 0.14) 0%,
+        rgba(212, 160, 23, 0.10) 60%,
+        rgba(253, 230, 138, 0.28) 100%);
+    border-color: rgba(245, 158, 11, 0.42);
+    position: relative;
+}
+.kpi-promo-card::after {
+    /* subtle shine — override the generic white overlay from .kpi-card::after */
+    background: linear-gradient(135deg,
+        rgba(255,255,255,0.55) 0%,
+        transparent 45%);
+    opacity: 0.7;
+}
+.kpi-promo-card:hover {
+    background: linear-gradient(135deg,
+        rgba(245, 158, 11, 0.22) 0%,
+        rgba(212, 160, 23, 0.18) 60%,
+        rgba(253, 230, 138, 0.38) 100%);
+    border-color: rgba(245, 158, 11, 0.7);
+    box-shadow:
+        0 20px 48px -12px rgba(245, 158, 11, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+.kpi-promo-card .kpi-icon.amber {
+    background: rgba(245, 158, 11, 0.25);
+    color: #B45309;
+}
+.kpi-promo-title {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #78350F;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+}
+.kpi-promo-sub {
+    font-size: 11px;
+    font-weight: 600;
+    color: #92400E;
+    opacity: 0.9;
+    line-height: 1.3;
+    position: relative;
+    z-index: 1;
+}
+.kpi-promo-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #78350F;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: auto;
+    padding-top: 4px;
+    position: relative;
+    z-index: 1;
+    transition: gap 0.2s var(--ease-out);
+}
+.kpi-promo-card:hover .kpi-promo-cta {
+    gap: 9px;
+}
+.kpi-promo-cta i {
+    font-size: 9px;
+    transition: transform 0.2s var(--ease-out);
+}
+.kpi-promo-card:hover .kpi-promo-cta i {
+    transform: translateX(2px);
+}
+
+/* ==========================================================================
+   KPI GRID — mobile fix: 5th (promo) card spans full width
+   ========================================================================== */
+@media (max-width: 639px) {
+    /* Grid is 2 cols on mobile → 4 cards fill 2 rows, 5th sits alone.
+       Make the 5th (promo card) span both columns so it's edge-to-edge. */
+    .kpi-grid > .kpi-promo-card {
+        grid-column: 1 / -1;
+    }
+
+    /* Optional: on 2-col mobile, the promo card can be tighter vertical rhythm */
+    .kpi-promo-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+    }
+    .kpi-promo-card .kpi-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .kpi-promo-card .kpi-promo-title {
+        font-size: 0.95rem;
+        margin-bottom: 2px;
+    }
+    .kpi-promo-card .kpi-promo-sub {
+        font-size: 11px;
+    }
+    .kpi-promo-card .kpi-promo-cta {
+        margin-top: 0;
+        margin-left: auto;
+        padding-top: 0;
+        white-space: nowrap;
+    }
+}
+
+/* Slightly tighten the promo card on mobile so it doesn't dominate */
+@media (max-width: 640px) {
+    .kpi-promo-title { font-size: 0.95rem; }
+    .kpi-promo-sub   { font-size: 10.5px; }
+}
   </style>
 </head>
 <body>
@@ -1650,29 +1770,42 @@
              KPI GRID — independent glass cards
              ============================================ -->
         <section class="kpi-grid" aria-label="Key metrics">
-            <div class="kpi-card" onclick="switchTab('listings')" role="button" tabindex="0">
-                <span class="kpi-icon red"><i class="fa-solid fa-house"></i></span>
-                <div class="kpi-value">{{ listings_count|default:0 }}</div>
-                <div class="kpi-label">Total Listings</div>
-            </div>
-            <div class="kpi-card" onclick="switchTab('bookings')" role="button" tabindex="0">
-                <span class="kpi-icon blue"><i class="fa-solid fa-calendar-check"></i></span>
-                <div class="kpi-value">{{ user.user_bookings.count|default:0 }}</div>
-                <div class="kpi-label">Inquiries</div>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></span>
-                <div class="kpi-value">{{ approved_listings_count|default:0 }}</div>
-                <div class="kpi-label">Approved</div>
-            </div>
-            <div class="kpi-card">
-                <span class="kpi-icon purple"><i class="fa-solid fa-eye"></i></span>
-                <div class="kpi-value">{{ total_views|default:0 }}</div>
-                <div class="kpi-label">Total Views</div>
-            </div>
+    <div class="kpi-card" onclick="switchTab('listings')" role="button" tabindex="0">
+        <span class="kpi-icon red"><i class="fa-solid fa-house"></i></span>
+        <div class="kpi-value">{{ listings_count|default:0 }}</div>
+        <div class="kpi-label">Total Listings</div>
+    </div>
+    <div class="kpi-card" onclick="switchTab('bookings')" role="button" tabindex="0">
+        <span class="kpi-icon blue"><i class="fa-solid fa-calendar-check"></i></span>
+        <div class="kpi-value">{{ user.user_bookings.count|default:0 }}</div>
+        <div class="kpi-label">Inquiries</div>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></span>
+        <div class="kpi-value">{{ approved_listings_count|default:0 }}</div>
+        <div class="kpi-label">Approved</div>
+    </div>
+    <div class="kpi-card">
+        <span class="kpi-icon purple"><i class="fa-solid fa-eye"></i></span>
+        <div class="kpi-value">{{ total_views|default:0 }}</div>
+        <div class="kpi-label">Total Views</div>
+    </div>
 
-        </section>
+    {# ---- PROMO CARD: Try a Boosted / Paid / Featured listing ---- #}
 
+    <div class="kpi-card kpi-promo-card"
+         onclick="filterToFreeListings()"
+         role="button"
+         tabindex="0"
+         title="Boost a listing to appear at the top of search results">
+        <span class="kpi-icon amber"><i class="fa-solid fa-rocket"></i></span>
+        <div class="kpi-promo-title">Boost a listing</div>
+        <div class="kpi-promo-sub">Try paid / featured placement</div>
+        <span class="kpi-promo-cta">
+            Check your free listings to Get started <i class="fa-solid fa-arrow-right"></i>
+        </span>
+    </div>
+</section>
         <!-- ============================================
              ANALYTICS ROW — gauges + quick stats
              ============================================ -->
@@ -1694,11 +1827,11 @@
 
 
 
-                    {# ---- BOOST ADS GAUGE — replaces Approval Rate ---- #}
-{# shows how many free listings are eligible to be boosted #}
-{% with free_count=free_listings_count|default:0 total=listings_count|default:0 %}
+                  {# ---- BOOSTED UNITS GAUGE — replaces Approval Rate ---- #}
+{# shows how many of the host's listings are currently boosted (featured) #}
+{% with boosted=featured_listings_count|default:0 total=listings_count|default:0 %}
     {% if total > 0 %}
-        {% widthratio free_count total 100 as boost_pct %}
+        {% widthratio boosted total 100 as boost_pct %}
     {% else %}
         {% widthratio 0 1 100 as boost_pct %}
     {% endif %}
@@ -1707,7 +1840,7 @@
          role="button"
          tabindex="0"
          onclick="filterToFreeListings()"
-         title="Click to see your free listings — these are eligible for a Boost">
+         title="Number of units currently boosted (featured). Click to boost more.">
         <div class="gauge-ring">
             <svg viewBox="0 0 96 96">
                 <circle class="gauge-track" cx="48" cy="48" r="40"/>
@@ -1715,10 +1848,12 @@
                         stroke-dasharray="251.33"
                         style="stroke-dashoffset: calc(251.33 - (251.33 * {{ boost_pct|default:0 }}) / 100);"/>
             </svg>
-            <div class="gauge-value">{{ free_count }}</div>
+            <div class="gauge-value">{{ boosted }}</div>
         </div>
-        <div class="gauge-label">Boost Ads, reach bigger audience</div>
-
+        <div class="gauge-label">Boosted Units</div>
+        <div class="gauge-hint">
+            <i class="fa-solid fa-rocket"></i> Boost more of your free listing units
+        </div>
     </div>
 {% endwith %}
 

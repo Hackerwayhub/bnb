@@ -1794,7 +1794,7 @@
     {# ---- PROMO CARD: Try a Boosted / Paid / Featured listing ---- #}
 
     <div class="kpi-card kpi-promo-card"
-         onclick="filterToFreeListings()"
+         onclick="switchTab('listings')"
          role="button"
          tabindex="0"
          title="Boost a listing to appear at the top of search results">
@@ -1802,7 +1802,7 @@
         <div class="kpi-promo-title">Boost a listing</div>
         <div class="kpi-promo-sub">Try paid / featured placement</div>
         <span class="kpi-promo-cta">
-            Check your free listings to Get started <i class="fa-solid fa-arrow-right"></i>
+            Get started <i class="fa-solid fa-arrow-right"></i>
         </span>
     </div>
 </section>
@@ -2540,9 +2540,11 @@ window.openBoostEmail = function (btn) {
         'Link:      ' + url,
         '',
         '── Featured package I want ──',
-        '  [ ] Featured 30 days — KES 1,000',
-        '  [ ] Featured 90 days — KES 2,500 (Save KES 500)',
-        '  [ ] Custom package (please advise)',
+        '  [ ] studio 30 days — KES 1,500',
+         '  [ ] one bedroom 30 days — KES 2,500',
+          '  [ ] Two bedroom 30 days — KES 3,500',
+        '  [ ] Three bedroom 30 days — KES 4,500',
+        '  [ ] Custom package (please advise)5000+',
         '',
         '── Host details ──',
         'Name:      ' + (hostName || '(not set)'),

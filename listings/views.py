@@ -40,14 +40,14 @@ CATEGORY_MAP = {
         'url_name': 'bnb_list',
     },
 
-
     'safari': {
-        'transaction_types': ['safari_stay'],
+        # Staycations category now also displays BnB / shortlet listings
+        'transaction_types': ['safari_stay', 'shortlet', 'bnb'],
         'name': 'Staycations',
         'tagline': 'Staycations, Lodges, & safari stays',
         'icon': 'fa-binoculars',
         'accent': '#8B5A2B',
-        'seo_heading': 'Staycations, Lodges, & safari stays',
+        'seo_heading': 'Staycations, Lodges, Safari Stays & BnBs',
         'url_name': 'safari_list',
     },
 
@@ -136,6 +136,9 @@ def prepare_listing_context(request, queryset, context_extra=None, category=None
     listings_for_template = []
 
     if category == 'all':
+        # No dedup: BnB / shortlet listings now appear in BOTH the BnB
+        # section and the Staycations section on the homepage, because
+        # CATEGORY_MAP['safari'] includes 'shortlet' and 'bnb'.
         def _section(types, limit=6):
             items = [
                 l for l in all_listings_shuffled
@@ -554,6 +557,7 @@ def book_via_whatsapp(request):
     }
     return render(request, 'listings/book_via_whatsapp.html', context)
 
+
 def booking_view(request, listing_id):
     """
     Legacy booking page — now redirects to the listing detail page,
@@ -598,22 +602,26 @@ def booking_confirmation(request, booking_id):
     }
     return render(request, 'booking_confirmation.html', context)
 
+
 @login_required
 def my_listings(request):
     listings = Listing.objects.filter(user=request.user).order_by('-created_at')
 
     active_listings = listings.filter(is_approved=True)
+    pending_review_listings = listings.filter(is_approved=False)
     featured_listings = listings.filter(listing_type='featured')
     free_listings = listings.exclude(listing_type='featured')
 
     context = {
         'listings': listings,
         'active_listings': active_listings,
+        'pending_review_listings': pending_review_listings,
         'featured_listings': featured_listings,
 
         # ---- Counts for the KPI cards + Boost gauge ----
         'listings_count': listings.count(),
         'approved_listings_count': active_listings.count(),
+        'pending_review_count': pending_review_listings.count(),
         'featured_listings_count': featured_listings.count(),
         'free_listings_count': free_listings.count(),
         'total_views': sum((l.views_count or 0) for l in listings),
@@ -623,6 +631,7 @@ def my_listings(request):
         'page_title': 'My Listings',
     }
     return render(request, 'listings/my_listings.html', context)
+
 
 @login_required
 def edit_listing(request, listing_id):
@@ -679,8 +688,50 @@ def edit_listing(request, listing_id):
                     listing.image_8.delete(save=False)
                 listing.image_8 = None
 
+            # ⬇️ Any edit sends the listing back to the review queue.
+            # Set BEFORE form.save() so the flag is persisted.
+            was_approved = listing.is_approved
+            listing.is_approved = False
+
             form.save()
-            messages.success(request, 'Listing updated successfully!')
+
+            # Notify admin that an edited listing needs re-approval.
+            # (Only when it was previously live — new pending listings
+            # are already in the queue from submit_listing.)
+            if was_approved:
+                try:
+                    send_mail(
+                        subject=f'Listing edited — needs re-approval: {listing.title}',
+                        message=(
+                            f'Host {listing.host_name} ({request.user.email}) '
+                            f'edited a previously-approved listing.\n\n'
+                            f'{listing.title}\n'
+                            f'https://bnb.co.ke/listing/{listing.slug}/\n\n'
+                            f'The listing has been set to is_approved=False '
+                            f'and is awaiting manual review.'
+                        ),
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=['booking.bnb.co.ke@gmail.com'],
+                        fail_silently=True,
+                    )
+                except Exception:
+                    logger.exception(
+                        f'Failed to send re-approval email for listing {listing.id}'
+                    )
+
+                messages.success(
+                    request,
+                    'Listing updated successfully! Because you edited a live '
+                    'listing, it has been sent back for review and will be '
+                    're-approved within 24 hours.'
+                )
+            else:
+                messages.success(
+                    request,
+                    'Listing updated successfully! It is still awaiting review '
+                    'and will be approved within 24 hours.'
+                )
+
             return redirect('my_bnb_listings')
     else:
         form = ListingSubmissionForm(instance=listing, user=request.user)
@@ -724,6 +775,7 @@ def delete_listing(request, listing_id):
         'page_title': 'Delete Listing',
     }
     return render(request, 'listings/delete_listing.html', context)
+
 
 def listing_detail(request, slug):
     """
@@ -916,7 +968,6 @@ def listing_detail(request, slug):
         'share_url': share_url,
     }
     return render(request, 'listings/listing_detail.html', context)
-
 
 
 # ============================================================================

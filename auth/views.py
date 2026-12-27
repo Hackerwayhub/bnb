@@ -69,6 +69,7 @@ def register(request):
                     f"Welcome to bnb.co.ke, {username}!\n\n"
                     f"Thanks for joining. You can now:\n"
                     f"• Create and manage property listings\n"
+                    f"• Try paid / feature listings and generate more direct leads for your units\n"
                     f"• Book verified BnB stays and staycations\n"
                     f"• Manage your profile and bookings\n\n"
                     f"Create your first listing: {welcome_context['listings_url']}\n"

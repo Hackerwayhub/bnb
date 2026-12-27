@@ -457,7 +457,6 @@ def holiday_homes_list(request):
 # ============================================================================
 # LISTING MANAGEMENT VIEWS
 # ============================================================================
-
 @login_required
 def submit_listing(request):
     if request.method == 'POST':
@@ -502,6 +501,95 @@ def submit_listing(request):
             listing.save()
             form.save_m2m()
 
+            # ============================================================
+            # EMAILS — admin notification + host confirmation (plain text)
+            # ============================================================
+            approval_window = "2 hours" if listing_type == 'featured' else "24 hours"
+            admin_url = request.build_absolute_uri(
+                f"/admin/listings/listing/{listing.id}/change/"
+            )
+            public_url = request.build_absolute_uri(listing.get_absolute_url())
+            my_listings_url = request.build_absolute_uri(
+                reverse('my_bnb_listings')
+            )
+
+            # ---- 1) Admin notification ----
+            try:
+                admin_recipients = getattr(
+                    settings, 'LISTING_NOTIFY_EMAILS',
+                    ['booking.bnb.co.ke@gmail.com']
+                )
+                admin_subject = f'New listing submitted: {listing.title}'
+                admin_message = (
+                    f'A new listing has been submitted and is awaiting review.\n\n'
+                    f'Title: {listing.title}\n'
+                    f'Type: {listing.get_property_type_display()}\n'
+                    f'Category: {listing.get_transaction_type_display()}\n'
+                    f'Location: {listing.get_location_display()} — {listing.specific_location}\n'
+                    f'Host: {listing.host_name} ({listing.host_email or "no email"})\n'
+                    f'Phone: {listing.host_phone} / WhatsApp: {listing.host_whatsapp}\n'
+                    f'Listing type: {listing.listing_type}\n'
+                    f'Price: {listing.price or "—"}\n\n'
+                    f'Review in admin: {admin_url}\n'
+                    f'Public page (once approved): {public_url}\n'
+                )
+
+                send_mail(
+                    subject=admin_subject,
+                    message=admin_message,
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=admin_recipients,
+                    fail_silently=False,
+                )
+                logger.info(
+                    f'New-listing admin email sent for listing {listing.id} '
+                    f'to {admin_recipients}'
+                )
+            except Exception as e:
+                logger.exception(
+                    f'Failed to send new-listing admin email for listing '
+                    f'{listing.id}: {e}'
+                )
+
+            # ---- 2) Host confirmation ----
+            if listing.host_email:
+                try:
+                    host_subject = f'We received your listing: {listing.title}'
+                    featured_note = (
+                        'You will be contacted about payment for the featured '
+                        'placement before it goes live.\n\n'
+                        if listing_type == 'featured' else ''
+                    )
+                    host_message = (
+                        f'Hi {listing.host_name},\n\n'
+                        f'Thanks for submitting "{listing.title}" on bnb.co.ke.\n\n'
+                        f'Our team will review it and approve it within '
+                        f'{approval_window}.\n\n'
+                        f'{featured_note}'
+                        f'You can track its status here: {my_listings_url}\n\n'
+                        f'Questions? Just reply to this email or call '
+                        f'+254798246467.\n\n'
+                        f'— The bnb.co.ke team'
+                    )
+
+                    send_mail(
+                        subject=host_subject,
+                        message=host_message,
+                        from_email=settings.DEFAULT_FROM_EMAIL,
+                        recipient_list=[listing.host_email],
+                        fail_silently=False,
+                    )
+                    logger.info(
+                        f'Host confirmation email sent for listing '
+                        f'{listing.id} to {listing.host_email}'
+                    )
+                except Exception as e:
+                    logger.exception(
+                        f'Failed to send host confirmation email for listing '
+                        f'{listing.id}: {e}'
+                    )
+
+            # ---- Success messages for the host (UI) ----
             if listing_type == 'featured':
                 messages.success(
                     request,
@@ -543,7 +631,6 @@ def submit_listing(request):
         'featured_price': 3000.00,
     }
     return render(request, 'listings/create_listing.html', context)
-
 
 def book_via_whatsapp(request):
     context = {

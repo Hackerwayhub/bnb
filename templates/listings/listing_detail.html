@@ -1079,12 +1079,15 @@ body.sheet-open { overflow: hidden; }
 </style>
 
 <!-- ============================================
-     FLOATING BACK BUTTON (same level as hamburger)
+     FLOATING BACK BUTTON (returns to previous page)
      ============================================ -->
 <div class="back-rail">
-  <a href="{% url 'home' %}" class="back-pill" aria-label="Back to all listings">
+  <a href="{% url 'home' %}"
+     class="back-pill"
+     id="backPill"
+     aria-label="Go back to previous page">
     <i class="fa fa-arrow-left" aria-hidden="true"></i>
-    <span class="back-label"> </span>
+    <span class="back-label"></span>
   </a>
 </div>
 
@@ -1642,6 +1645,29 @@ body.sheet-open { overflow: hidden; }
   <script src="{% static 'js/bootstrap.js' %}"></script>
   <script src="{% static 'js/ekko-lightbox.min.js' %}"></script>
   <script src="{% static 'js/custom.js' %}"></script>
+
+<script>
+// ============================================
+// BACK BUTTON — return to previous filter page
+// Falls back to home when no same-site referrer.
+// ============================================
+(function () {
+  const backPill = document.getElementById('backPill');
+  if (!backPill) return;
+
+  backPill.addEventListener('click', function (e) {
+    if (document.referrer) {
+      try {
+        const ref = new URL(document.referrer);
+        if (ref.origin === window.location.origin) {
+          e.preventDefault();
+          window.history.back();
+        }
+      } catch (_) { /* invalid referrer — let the href fall through */ }
+    }
+  });
+})();
+</script>
 
 <script>
 // ============================================

@@ -287,15 +287,15 @@ def listing_list(request, location_slug=None):
             )
     else:
         if selected_location != 'all':
-            title = f'BnB, Staycations & Holiday homes in {display_location_name}'
+            title = f'BnB, staycations & holiday homes in {display_location_name}'
             meta = (
-                f'BnB, Staycations & holiday homes in {display_location_name}. '
+                f'BnB, staycations & holiday homes in {display_location_name}. '
                 f'Browse verified listings with photos, amenities, and booking details.'
             )
         else:
-            title = 'BnB, Staycations & Holiday homes in Kenya!'
+            title = 'BnB, staycations & holiday homes in Kenya!'
             meta = (
-                'BnB, Staycations & Holiday homes  in Kenya! '
+                'BnB, staycations & holiday homes  in Kenya! '
                 'Browse verified listings with photos, amenities, and booking details.'
             )
 

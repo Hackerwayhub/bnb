@@ -1,15 +1,129 @@
-{% extends "base.html" %}
-{% load static %}
-
-{% block title %}Bad Request - BnB Kenya{% endblock %}
-
-{% block content %}
-<div class="error-page-container">
-    <div class="error-code">400</div>
-    <h1>Bad Request</h1>
-    <p>Your browser sent a request that this server could not understand.</p>
-    <div class="error-actions">
-        <a href="{% url 'home' %}" class="btn btn-primary">Go to Homepage</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bad Request — bnb.co.ke</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f7f5f2;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 720px; width: 100%; text-align: center; }
+        .code {
+            font-size: clamp(96px, 22vw, 180px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, #1976D2 0%, #64B5F6 60%, #BBDEFB 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: #1a1a1a;
+            color: #fff;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        .warn-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #1976D2, #64B5F6);
+            margin: 0 auto 20px;
+            box-shadow: 0 6px 20px rgba(25, 118, 210, 0.35);
+        }
+        .warn-icon svg { width: 30px; height: 30px; fill: #fff; }
+        h1 {
+            font-size: clamp(24px, 4vw, 34px);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+        p {
+            font-size: 17px;
+            line-height: 1.65;
+            color: #555;
+            max-width: 480px;
+            margin: 0 auto 36px;
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary {
+            background: #1976D2;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(25, 118, 210, 0.35);
+        }
+        .btn-primary:hover {
+            background: #0D47A1;
+            box-shadow: 0 6px 20px rgba(25, 118, 210, 0.45);
+        }
+        .footer {
+            margin-top: 40px;
+            font-size: 13px;
+            color: #999;
+        }
+        @media (max-width: 480px) {
+            .actions { flex-direction: column; align-items: stretch; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="code">400</div>
+        <div class="badge">Bad Request</div>
+        <div class="warn-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/>
+            </svg>
+        </div>
+        <h1>That request didn't look right</h1>
+        <p>
+            Your browser sent something we couldn't process — often caused by an
+            outdated link, a malformed form submission, or a corrupted cookie.
+            Try going back and submitting again.
+        </p>
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Go to Homepage</a>
+        </div>
+        <div class="footer">bnb.co.ke — verified stays across Kenya</div>
     </div>
-</div>
-{% endblock %}
+</body>
+</html>

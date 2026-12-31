@@ -1,16 +1,157 @@
-{% extends "base.html" %}
-{% load static %}
-
-{% block title %}Page Not Found - BnB Kenya{% endblock %}
-
-{% block content %}
-<div class="error-page-container">
-    <div class="error-code">404</div>
-    <h1>Oops! This page doesn't exist</h1>
-    <p>The listing or page you're looking for may have been removed, renamed, or is temporarily unavailable.</p>
-    <div class="error-actions">
-        <a href="{% url 'home' %}" class="btn btn-primary">Go to Homepage</a>
-        <a href="{% url 'listings:list' %}" class="btn btn-secondary">Browse Stays</a>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found — bnb.co.ke</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f7f5f2;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .wrap { max-width: 720px; width: 100%; text-align: center; }
+        .code {
+            font-size: clamp(96px, 22vw, 180px);
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            background: linear-gradient(135deg, #D32F2F 0%, #FF6B6B 60%, #FFB199 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: #1a1a1a;
+            color: #fff;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: clamp(24px, 4vw, 34px);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: 16px;
+            color: #1a1a1a;
+        }
+        p {
+            font-size: 17px;
+            line-height: 1.65;
+            color: #555;
+            max-width: 480px;
+            margin: 0 auto 36px;
+        }
+        .actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 48px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 14px 28px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 15px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:active { transform: translateY(1px); }
+        .btn-primary {
+            background: #D32F2F;
+            color: #fff;
+            box-shadow: 0 4px 14px rgba(211, 47, 47, 0.35);
+        }
+        .btn-primary:hover {
+            background: #B71C1C;
+            box-shadow: 0 6px 20px rgba(211, 47, 47, 0.45);
+        }
+        .btn-secondary {
+            background: #fff;
+            color: #1a1a1a;
+            border: 1.5px solid #1a1a1a;
+        }
+        .btn-secondary:hover { background: #1a1a1a; color: #fff; }
+        .suggestions {
+            border-top: 1px solid #e0ddd8;
+            padding-top: 28px;
+        }
+        .suggestions-label {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 16px;
+        }
+        .links {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: 14px;
+        }
+        .links a {
+            color: #D32F2F;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 6px 0;
+            border-bottom: 1.5px solid transparent;
+            transition: border-color 0.15s ease;
+        }
+        .links a:hover { border-bottom-color: #D32F2F; }
+        .footer {
+            margin-top: 40px;
+            font-size: 13px;
+            color: #999;
+        }
+        @media (max-width: 480px) {
+            .actions { flex-direction: column; align-items: stretch; }
+            .btn { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="code">404</div>
+        <div class="badge">Page Not Found</div>
+        <h1>This stay has checked out</h1>
+        <p>
+            The listing or page you're looking for may have been removed,
+            renamed, or is temporarily unavailable. Let's get you back to
+            somewhere comfortable.
+        </p>
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Go to Homepage</a>
+            <a href="/listings/" class="btn btn-secondary">Browse Stays</a>
+        </div>
+        <div class="suggestions">
+            <div class="suggestions-label">Popular destinations</div>
+            <div class="links">
+                <a href="/listings/">All Listings</a>
+                <a href="/bnb/">BnB Stays</a>
+                <a href="/safari/">Staycations</a>
+                <a href="/holiday-homes/">Holiday Homes</a>
+            </div>
+        </div>
+        <div class="footer">bnb.co.ke — verified stays across Kenya</div>
     </div>
-</div>
-{% endblock %}
+</body>
+</html>

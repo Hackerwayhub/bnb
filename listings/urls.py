@@ -1,10 +1,12 @@
 # listings/urls.py
-
+from django.views.generic import RedirectView
 from django.urls import path
 from . import views
 from django.views.generic import TemplateView
 
 urlpatterns = [
+    path('listings/', RedirectView.as_view(url='/', permanent=False)),
+    path('listings', RedirectView.as_view(url='/', permanent=False)),
     # ── MASTER LIST (all 3 categories, with filters) ──
     path('', views.listing_list, name='home'),
 

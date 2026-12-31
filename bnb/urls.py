@@ -36,6 +36,12 @@ urlpatterns = [
     ),
 ]
 
+# Custom error handlers
+handler400 = 'bnb.views.custom_bad_request'
+handler403 = 'bnb.views.custom_permission_denied'
+handler404 = 'bnb.views.custom_page_not_found'
+handler500 = 'bnb.views.custom_server_error'
+
 # Serve static files during development
 urlpatterns += staticfiles_urlpatterns()
 

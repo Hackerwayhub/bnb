@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Bad Request - BnB Kenya{% endblock %}
+
+{% block content %}
+<div class="error-page-container">
+    <div class="error-code">400</div>
+    <h1>Bad Request</h1>
+    <p>Your browser sent a request that this server could not understand.</p>
+    <div class="error-actions">
+        <a href="{% url 'home' %}" class="btn btn-primary">Go to Homepage</a>
+    </div>
+</div>
+{% endblock %}

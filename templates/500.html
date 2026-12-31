@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Server Error - BnB Kenya{% endblock %}
+
+{% block content %}
+<div class="error-page-container">
+    <div class="error-code">500</div>
+    <h1>Something went wrong on our end</h1>
+    <p>We're experiencing a temporary issue. Our team has been notified and is working to fix it.</p>
+    <div class="error-actions">
+        <a href="{% url 'home' %}" class="btn btn-primary">Go to Homepage</a>
+        <a href="mailto:booking.bnb.co.ke@gmail.com" class="btn btn-secondary">Contact Support</a>
+    </div>
+</div>
+{% endblock %}

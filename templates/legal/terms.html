@@ -2,8 +2,8 @@
 {% load static %}
 
 {% block extra_head %}
-  <meta name="description" content="Terms of Service for bnb.co.ke — the rules and guidelines for using our BnB booking platform, safari services, and travel experiences in Kenya.">
-  <title>Terms of Service </title>
+  <meta name="description" content="Terms of Service for bnb.co.ke — the rules and guidelines for using our BnB booking platform, safari services, featured listings, and travel experiences in Kenya.">
+  <title>Terms of Service</title>
 {% endblock %}
 
 {% block content %}
@@ -304,6 +304,48 @@ body {
 }
 .terms-callout.success i { color: var(--terms-green); }
 
+/* Pricing table */
+.terms-pricing-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 20px;
+    font-size: 14px;
+}
+
+.terms-pricing-table th,
+.terms-pricing-table td {
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--terms-border);
+}
+
+.terms-pricing-table th {
+    font-weight: 700;
+    color: var(--terms-navy);
+    background: var(--terms-bg);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.terms-pricing-table td:last-child {
+    font-weight: 700;
+    color: var(--terms-navy);
+    white-space: nowrap;
+}
+
+.terms-pricing-table tr:last-child td {
+    border-bottom: none;
+}
+
+@media (max-width: 520px) {
+    .terms-pricing-table th,
+    .terms-pricing-table td {
+        padding: 10px 8px;
+        font-size: 13px;
+    }
+}
+
 /* ============================================
    CONTACT CARD (at end)
    ============================================ */
@@ -383,7 +425,7 @@ body {
     <h1>Terms of Service</h1>
     <p>Please read these terms carefully before using bnb.co.ke. By accessing or using our platform, you agree to be bound by these terms.</p>
     <div class="terms-updated">
-      <i class="fa fa-calendar"></i> Last updated: November 2025
+      <i class="fa fa-calendar"></i> Last updated: January 2026
     </div>
   </div>
 
@@ -396,13 +438,15 @@ body {
       <li><a href="#accounts"><i class="fa fa-chevron-right"></i> 3. User Accounts</a></li>
       <li><a href="#bookings"><i class="fa fa-chevron-right"></i> 4. Bookings & Payments</a></li>
       <li><a href="#cancellations"><i class="fa fa-chevron-right"></i> 5. Cancellations & Refunds</a></li>
-      <li><a href="#hosts"><i class="fa fa-chevron-right"></i> 6. Host Obligations</a></li>
-      <li><a href="#guest-conduct"><i class="fa fa-chevron-right"></i> 7. Guest Conduct</a></li>
-      <li><a href="#prohibited"><i class="fa fa-chevron-right"></i> 8. Prohibited Activities</a></li>
-      <li><a href="#liability"><i class="fa fa-chevron-right"></i> 9. Limitation of Liability</a></li>
-      <li><a href="#intellectual"><i class="fa fa-chevron-right"></i> 10. Intellectual Property</a></li>
-      <li><a href="#modifications"><i class="fa fa-chevron-right"></i> 11. Modifications</a></li>
-      <li><a href="#contact"><i class="fa fa-chevron-right"></i> 12. Contact Us</a></li>
+      <li><a href="#featured"><i class="fa fa-chevron-right"></i> 6. Featured / Paid Listings</a></li>
+      <li><a href="#hosts"><i class="fa fa-chevron-right"></i> 7. Host Obligations</a></li>
+      <li><a href="#payouts"><i class="fa fa-chevron-right"></i> 8. Host Payouts & Taxes</a></li>
+      <li><a href="#guest-conduct"><i class="fa fa-chevron-right"></i> 9. Guest Conduct</a></li>
+      <li><a href="#prohibited"><i class="fa fa-chevron-right"></i> 10. Prohibited Activities</a></li>
+      <li><a href="#liability"><i class="fa fa-chevron-right"></i> 11. Limitation of Liability</a></li>
+      <li><a href="#intellectual"><i class="fa fa-chevron-right"></i> 12. Intellectual Property</a></li>
+      <li><a href="#modifications"><i class="fa fa-chevron-right"></i> 13. Modifications</a></li>
+      <li><a href="#contact"><i class="fa fa-chevron-right"></i> 14. Contact Us</a></li>
     </ul>
   </div>
 
@@ -420,12 +464,13 @@ body {
     <!-- 2 -->
     <div class="terms-section" id="services">
       <h2><span class="section-num">2</span> Our Services</h2>
-      <p>bnb.co.ke is a platform that connects guests with verified hosts offering BnB , staycations, holiday homes, safari experiences, and travel services across Kenya.</p>
+      <p>bnb.co.ke is a platform that connects guests with verified hosts offering BnB, staycations, holiday homes, safari experiences, and travel services across Kenya.</p>
       <p>We provide the following core services:</p>
       <ul>
         <li>Discovery and booking of verified short-term rental properties</li>
         <li>Curated safari and travel packages with partner lodges</li>
         <li>Car hire and airport transfer coordination</li>
+        <li>Featured listing placements for hosts seeking greater visibility</li>
         <li>Investment advisory services for property owners</li>
         <li>Community content and travel resources</li>
       </ul>
@@ -482,9 +527,72 @@ body {
       </div>
     </div>
 
-    <!-- 6 -->
+    <!-- 6 — FEATURED / PAID LISTINGS (NEW) -->
+    <div class="terms-section" id="featured">
+      <h2><span class="section-num">6</span> Featured / Paid Listings</h2>
+      <p>bnb.co.ke offers optional paid placement packages ("Featured Listings") that give hosts enhanced visibility on the Platform. Featured Listings are a promotional tool only — they do not guarantee bookings, inquiries, or revenue.</p>
+
+      <h3>Current Pricing</h3>
+      <p>Featured Listing fees are charged per listing and are payable in Kenyan Shillings (KES). Current rates are:</p>
+
+      <table class="terms-pricing-table">
+        <thead>
+          <tr>
+            <th>Property Type</th>
+            <th>Featured Listing Fee</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Studio</td>
+            <td>KES 1,500</td>
+          </tr>
+          <tr>
+            <td>1 Bedroom</td>
+            <td>KES 2,500</td>
+          </tr>
+          <tr>
+            <td>2 Bedroom</td>
+            <td>KES 3,500</td>
+          </tr>
+          <tr>
+            <td>3 Bedroom</td>
+            <td>KES 4,500</td>
+          </tr>
+          <tr>
+            <td>Villas, large homes &amp; custom properties</td>
+            <td>Custom quote</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>For villas, large holiday homes, safari lodges, and properties with unusual configurations, featured pricing is determined on a case-by-case basis. Contact us for a custom quote before making payment.</p>
+
+      <h3>What Featured Listings Do</h3>
+      <ul>
+        <li>Place the listing in a highlighted position within its relevant category or search results</li>
+        <li>Apply a visual "Featured" indicator to the listing card</li>
+        <li>Increase the listing's exposure to guests browsing the Platform</li>
+      </ul>
+
+      <h3>What Featured Listings Do Not Do</h3>
+      <ul>
+        <li>Guarantee any specific number of views, inquiries, or confirmed bookings</li>
+        <li>Override guest reviews, ratings, or host responsiveness as ranking factors</li>
+        <li>Protect a host from removal if the listing violates these Terms or our content standards</li>
+      </ul>
+
+      <div class="terms-callout warning">
+        <i class="fa fa-triangle-exclamation"></i>
+        <div><strong>Fees are non-refundable once the Featured Listing placement has gone live.</strong> If a listing is removed for violating these Terms, the featured fee is forfeited. If bnb.co.ke cancels a featured placement before it goes live, a full refund will be issued.</div>
+      </div>
+
+      <p>Featured Listing fees are separate from any booking commissions, service fees, or payment processing charges that may apply to confirmed reservations. We reserve the right to adjust featured pricing at any time; changes will apply to placements purchased after the new rates take effect.</p>
+    </div>
+
+    <!-- 7 -->
     <div class="terms-section" id="hosts">
-      <h2><span class="section-num">6</span> Host Obligations</h2>
+      <h2><span class="section-num">7</span> Host Obligations</h2>
       <p>If you list a property on bnb.co.ke, you agree that:</p>
       <ul>
         <li>You have the legal right to rent the property short-term</li>
@@ -498,9 +606,27 @@ body {
       <p>We reserve the right to remove listings that violate these obligations or that are reported for misrepresentation.</p>
     </div>
 
-    <!-- 7 -->
+    <!-- 8 — HOST PAYOUTS & TAXES (NEW) -->
+    <div class="terms-section" id="payouts">
+      <h2><span class="section-num">8</span> Host Payouts & Taxes</h2>
+      <p>Host earnings are released after a guest's stay has been completed, or as otherwise stated in the applicable listing agreement. Payouts may be subject to deductions for service fees, refunds, chargebacks, or amounts owed to bnb.co.ke or guests.</p>
+      <p>Hosts are solely responsible for:</p>
+      <ul>
+        <li>Declaring all rental income to the Kenya Revenue Authority (KRA)</li>
+        <li>Providing a valid KRA PIN where required for tax withholding purposes</li>
+        <li>Paying any income tax, withholding tax, tourism levy, or other applicable taxes on their earnings</li>
+        <li>Maintaining accurate payout details in their account settings</li>
+      </ul>
+      <div class="terms-callout info">
+        <i class="fa fa-circle-info"></i>
+        <div>Where required by Kenyan law, bnb.co.ke may withhold tax from host earnings. Hosts without a valid KRA PIN on file may be subject to a higher withholding rate. We will communicate any withholding applied to your account.</div>
+      </div>
+      <p>Payout method availability depends on the options currently enabled in your account. M-Pesa withdrawals may remain pending while the mobile money provider processes the request. If a withdrawal fails, the amount may be returned to your available wallet balance.</p>
+    </div>
+
+    <!-- 9 -->
     <div class="terms-section" id="guest-conduct">
-      <h2><span class="section-num">7</span> Guest Conduct</h2>
+      <h2><span class="section-num">9</span> Guest Conduct</h2>
       <p>As a guest on bnb.co.ke, you agree to:</p>
       <ul>
         <li>Respect the property, its neighbours, and any building rules</li>
@@ -512,9 +638,9 @@ body {
       <p>You may be held responsible for any damage caused to the property by yourself or your guests during your stay.</p>
     </div>
 
-    <!-- 8 -->
+    <!-- 10 -->
     <div class="terms-section" id="prohibited">
-      <h2><span class="section-num">8</span> Prohibited Activities</h2>
+      <h2><span class="section-num">10</span> Prohibited Activities</h2>
       <p>The following activities are strictly prohibited on the Platform:</p>
       <ul>
         <li>Posting false, misleading, or fraudulent listings</li>
@@ -528,9 +654,9 @@ body {
       <p>Violations may result in immediate account termination and legal action where appropriate.</p>
     </div>
 
-    <!-- 9 -->
+    <!-- 11 -->
     <div class="terms-section" id="liability">
-      <h2><span class="section-num">9</span> Limitation of Liability</h2>
+      <h2><span class="section-num">11</span> Limitation of Liability</h2>
       <p>bnb.co.ke acts as an intermediary between guests and hosts. While we verify listings and support both parties, we are not the owner or operator of any listed property.</p>
       <p>To the maximum extent permitted by Kenyan law, bnb.co.ke is not liable for:</p>
       <ul>
@@ -543,25 +669,25 @@ body {
       <p>Guests and hosts are encouraged to obtain appropriate travel insurance and property insurance.</p>
     </div>
 
-    <!-- 10 -->
+    <!-- 12 -->
     <div class="terms-section" id="intellectual">
-      <h2><span class="section-num">10</span> Intellectual Property</h2>
+      <h2><span class="section-num">12</span> Intellectual Property</h2>
       <p>All content on bnb.co.ke — including text, images, logos, and design — is owned by bnb.co.ke or its licensors and protected by copyright and trademark laws.</p>
       <p>By posting content (photos, descriptions, reviews) on the Platform, you grant us a non-exclusive, worldwide, royalty-free license to use, display, and distribute that content in connection with operating the Platform.</p>
       <p>You may not reproduce, copy, or redistribute our content without prior written permission.</p>
     </div>
 
-    <!-- 11 -->
+    <!-- 13 -->
     <div class="terms-section" id="modifications">
-      <h2><span class="section-num">11</span> Modifications to Terms</h2>
+      <h2><span class="section-num">13</span> Modifications to Terms</h2>
       <p>We may update these Terms from time to time. When we do, we will revise the "Last updated" date at the top of this page.</p>
       <p>Material changes will be communicated via email or a prominent notice on the Platform. By continuing to use bnb.co.ke after changes take effect, you agree to the revised Terms.</p>
       <p>These Terms are governed by the laws of Kenya. Any disputes shall be resolved in the courts of Kenya.</p>
     </div>
 
-    <!-- 12 -->
+    <!-- 14 -->
     <div class="terms-section" id="contact">
-      <h2><span class="section-num">12</span> Contact Us</h2>
+      <h2><span class="section-num">14</span> Contact Us</h2>
       <p>If you have any questions about these Terms, please contact us:</p>
       <ul>
         <li><strong>Email:</strong> <a href="mailto:booking.bnb.co.ke@gmail.com">booking.bnb.co.ke@gmail.com</a></li>
@@ -573,7 +699,7 @@ body {
     <!-- Contact CTA -->
     <div class="terms-contact">
       <h3>Still have questions?</h3>
-      <p>Our team is happy to walk you through anything in these terms.</p>
+      <p>Our team is happy to walk you through anything in these terms — including featured listing pricing and host payouts.</p>
       <div class="terms-contact-links">
         <a href="https://wa.me/254798246467?text=Hi%20bnb.co.ke!%20I%20have%20a%20question%20about%20the%20Terms%20of%20Service."
            target="_blank" rel="noopener" class="terms-contact-btn wa">

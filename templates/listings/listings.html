@@ -18,7 +18,6 @@
 
 
 {% block content %}
-
 <style>
 /* ============================================================
    TABLE OF CONTENTS
@@ -1116,7 +1115,7 @@
   transform: translateX(2px);
 }
 
-/* Scroll row: tighter gap, no bottom divider, subtle scrollbar */
+/* Scroll row: tighter gap, no bottom divider, scrollbar hidden until scrolling */
 .section-scroll-row {
   display: flex;
   gap: var(--space-4);
@@ -1126,8 +1125,38 @@
   scroll-snap-type: x mandatory;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+
+  /* Hide the scrollbar entirely by default */
+  scrollbar-width: none;         /* Firefox */
+  -ms-overflow-style: none;      /* IE/Edge legacy */
+}
+
+.section-scroll-row::-webkit-scrollbar {
+  height: 0;
+  background: transparent;
+}
+
+/* While actively scrolling, reveal a subtle thumb */
+.section-scroll-row.is-scrolling {
   scrollbar-width: thin;
   scrollbar-color: #d6d1c4 transparent;
+}
+
+.section-scroll-row.is-scrolling::-webkit-scrollbar {
+  height: 5px;
+}
+
+.section-scroll-row.is-scrolling::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.section-scroll-row.is-scrolling::-webkit-scrollbar-thumb {
+  background: #e0dbd0;
+  border-radius: var(--radius-sm);
+}
+
+.section-scroll-row.is-scrolling::-webkit-scrollbar-thumb:hover {
+  background: #cfc8ba;
 }
 
 @media (min-width: 992px) {
@@ -1135,14 +1164,6 @@
     padding-bottom: var(--space-2);
   }
 }
-
-.section-scroll-row::-webkit-scrollbar { height: 5px; }
-.section-scroll-row::-webkit-scrollbar-track { background: transparent; }
-.section-scroll-row::-webkit-scrollbar-thumb {
-  background: #e0dbd0;
-  border-radius: var(--radius-sm);
-}
-.section-scroll-row::-webkit-scrollbar-thumb:hover { background: #cfc8ba; }
 
 .section-card {
   flex: 0 0 auto;
@@ -2187,6 +2208,43 @@ body.is-scrolled .logo-section {
   window.addEventListener('orientationchange', sync, { passive: true });
 })();
 
+</script>
+
+<script>
+/* ---------- SECTION SCROLL ROW: fade scrollbar in while scrolling ---------- */
+(function () {
+  const HIDE_DELAY = 900; // ms after last scroll event before hiding
+
+  function bindRow(row) {
+    let timer = null;
+
+    function show() {
+      row.classList.add('is-scrolling');
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () {
+        row.classList.remove('is-scrolling');
+        timer = null;
+      }, HIDE_DELAY);
+    }
+
+    row.addEventListener('scroll', show, { passive: true });
+
+    // Briefly reveal on pointer enter so desktop users know it's scrollable
+    row.addEventListener('pointerenter', function () {
+      if (row.scrollWidth > row.clientWidth + 1) show();
+    });
+  }
+
+  function init() {
+    document.querySelectorAll('.section-scroll-row').forEach(bindRow);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 </script>
 {% endblock %}
 

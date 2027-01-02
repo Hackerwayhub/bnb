@@ -93,8 +93,8 @@ class BlogCategoryView(PublishedPostMixin, ListView):
         ctx['category'] = self.category
         ctx['categories'] = Category.objects.all()
         if self.category:
-            ctx['title'] = f'{self.category.name}  Welcome to Kenya'
+            ctx['title'] = f'{self.category.name}  | bnb.co.ke'
             ctx['meta_description'] = self.category.description or (
-                f'Articles about {self.category.name} on  Welcome Kenya .'
+                f'Articles about {self.category.name} on   bnb.co.ke .'
             )
         return ctx

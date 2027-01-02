@@ -34,7 +34,7 @@ class BlogListView(PublishedPostMixin, ListView):
         ctx['categories'] = Category.objects.all()
         ctx['featured_posts'] = self.published_queryset().filter(featured=True)[:3]
         ctx['search_query'] = self.request.GET.get('q', '')
-        ctx['title'] = 'bnb.co.ke'
+        ctx['title'] = ' | bnb.co.ke'
         ctx['meta_description'] = (
             'Stories, guides, and inspiration from across Kenya — safaris, beaches, '
             'stays, and travel tips from the bnb.co.ke team.'
